@@ -4,11 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
-export type DropdownLinkItem = {
-  id: string;
-  label: React.ReactNode;
-  href: string;
-};
+export type DropdownLinkItem =
+  | {
+      id: string;
+      label: React.ReactNode;
+      href: string;
+      action?: never;
+    }
+  | {
+      id: string;
+      label: React.ReactNode;
+      action: (formData: FormData) => void | Promise<void>;
+      href?: never;
+    };
 
 type DropdownLinkProps = {
   label: React.ReactNode;
@@ -84,20 +92,32 @@ export function DropdownLink({
               : "absolute right-0 z-20 mt-2 w-48 rounded-md border border-zinc-200 bg-white shadow-md"
           }
         >
-          {items.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                onNavigate?.();
-              }}
-              className="flex w-full items-center rounded-lg px-3 py-2 text-sm transition hover:bg-zinc-100"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {items.map((item) =>
+            item.action ? (
+              <form key={item.id} action={item.action}>
+                <button
+                  type="submit"
+                  role="menuitem"
+                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100"
+                >
+                  {item.label}
+                </button>
+              </form>
+            ) : (
+              <Link
+                key={item.id}
+                href={item.href}
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+                className="flex w-full items-center rounded-lg px-3 py-2 text-sm transition hover:bg-zinc-100"
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </div>
       )}
     </div>

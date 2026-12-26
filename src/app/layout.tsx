@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-import { Header } from "@/components/Header"; 
-
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
@@ -21,14 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${spaceGrotesk.variable} h-full antialiased`}
     >
-
-      <body className="min-h-full flex flex-col">
-
-        <Header />
-        {children}
-
-      </body>
-
+      <body className="min-h-screen flex flex-col">{children}</body>
     </html>
   );
 }

@@ -1,0 +1,2420 @@
+[
+  {
+    "id": "table.study_presets",
+    "label": "Create table \"study_presets\"",
+    "summary": "Creates table \"study_presets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "study_presets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"study_presets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_presets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"study_presets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"study_presets\"",
+        "sql": "CREATE TABLE \"public\".\"study_presets\" (\n  \"algorithm_version\" text DEFAULT 'fsrs-6.6.2' NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"desired_retention\" float8 DEFAULT 0.9 NOT NULL,\n  \"fsrs_parameters\" jsonb,\n  \"id\" SERIAL NOT NULL,\n  \"learning_steps_seconds\" int4[] DEFAULT ARRAY[60, 600]::int4[] NOT NULL,\n  \"maximum_interval_days\" int4 DEFAULT 36500 NOT NULL,\n  \"maximum_reviews_per_day\" int4 DEFAULT 200 NOT NULL,\n  \"name\" text NOT NULL,\n  \"new_cards_per_day\" int4 DEFAULT 20 NOT NULL,\n  \"relearning_steps_seconds\" int4[] DEFAULT ARRAY[600]::int4[] NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"study_presets_learning_steps_seconds_elem_not_null_993de1bc\" CHECK (array_position(\"learning_steps_seconds\", NULL) IS NULL),\n  CONSTRAINT \"study_presets_relearning_steps_seconds_elem_not_null_907757bd\" CHECK (array_position(\"relearning_steps_seconds\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"study_presets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"study_presets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"study_presets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.study_set_schedules",
+    "label": "Create table \"study_set_schedules\"",
+    "summary": "Creates table \"study_set_schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"study_set_schedules\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"study_set_schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"study_set_schedules\"",
+        "sql": "CREATE TABLE \"public\".\"study_set_schedules\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"preset_id\" int4 NOT NULL,\n  \"study_set_id\" int4 NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  PRIMARY KEY (\"user_id\", \"study_set_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"study_set_schedules\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"study_set_schedules\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.flashcard_progress.difficulty",
+    "label": "Add column \"difficulty\" to \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "difficulty",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"difficulty\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "difficulty"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"difficulty\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"difficulty\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\" ADD COLUMN \"difficulty\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"difficulty\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "difficulty"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"difficulty\" on \"flashcard_progress\""
+        }
+      },
+      {
+        "description": "verify column \"difficulty\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "difficulty",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.flashcard_progress.learning_step",
+    "label": "Add column \"learning_step\" to \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "learning_step",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"learning_step\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "learning_step"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"learning_step\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"learning_step\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\" ADD COLUMN \"learning_step\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"learning_step\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "learning_step"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"learning_step\" on \"flashcard_progress\""
+        }
+      },
+      {
+        "description": "verify column \"learning_step\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "learning_step",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.flashcard_progress.scheduled_days",
+    "label": "Add column \"scheduled_days\" to \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "scheduled_days",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"scheduled_days\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "scheduled_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"scheduled_days\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"scheduled_days\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\" ADD COLUMN \"scheduled_days\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"scheduled_days\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "scheduled_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"scheduled_days\" on \"flashcard_progress\""
+        }
+      },
+      {
+        "description": "verify column \"scheduled_days\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "scheduled_days",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"scheduled_days\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "scheduled_days",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.flashcard_progress.stability",
+    "label": "Add column \"stability\" to \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "stability",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"stability\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "stability"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"stability\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"stability\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\" ADD COLUMN \"stability\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"stability\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "stability"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"stability\" on \"flashcard_progress\""
+        }
+      },
+      {
+        "description": "verify column \"stability\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "stability",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.flashcard_progress.state",
+    "label": "Add column \"state\" to \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "state",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"state\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "state"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"state\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"state\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\" ADD COLUMN \"state\" text DEFAULT 'new' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"state\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "state"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"state\" on \"flashcard_progress\""
+        }
+      },
+      {
+        "description": "verify column \"state\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "state",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"state\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcard_progress",
+          "state",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.difficulty",
+    "label": "Add column \"difficulty\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "difficulty",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"difficulty\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "difficulty"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"difficulty\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"difficulty\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"difficulty\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"difficulty\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "difficulty"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"difficulty\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"difficulty\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "difficulty",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.elapsed_days",
+    "label": "Add column \"elapsed_days\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "elapsed_days",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"elapsed_days\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "elapsed_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"elapsed_days\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"elapsed_days\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"elapsed_days\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"elapsed_days\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "elapsed_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"elapsed_days\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"elapsed_days\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "elapsed_days",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.learning_step_after",
+    "label": "Add column \"learning_step_after\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "learning_step_after",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"learning_step_after\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "learning_step_after"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"learning_step_after\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"learning_step_after\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"learning_step_after\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"learning_step_after\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "learning_step_after"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"learning_step_after\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"learning_step_after\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "learning_step_after",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.learning_step_before",
+    "label": "Add column \"learning_step_before\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "learning_step_before",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"learning_step_before\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "learning_step_before"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"learning_step_before\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"learning_step_before\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"learning_step_before\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"learning_step_before\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "learning_step_before"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"learning_step_before\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"learning_step_before\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "learning_step_before",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.next_due_at",
+    "label": "Add column \"next_due_at\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "next_due_at",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"next_due_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "next_due_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"next_due_at\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"next_due_at\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"next_due_at\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"next_due_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "next_due_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"next_due_at\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"next_due_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "next_due_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.previous_difficulty",
+    "label": "Add column \"previous_difficulty\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "previous_difficulty",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"previous_difficulty\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_difficulty"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"previous_difficulty\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"previous_difficulty\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"previous_difficulty\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"previous_difficulty\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_difficulty"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"previous_difficulty\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"previous_difficulty\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_difficulty",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.previous_due_at",
+    "label": "Add column \"previous_due_at\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "previous_due_at",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"previous_due_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_due_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"previous_due_at\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"previous_due_at\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"previous_due_at\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"previous_due_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_due_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"previous_due_at\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"previous_due_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_due_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.previous_scheduled_days",
+    "label": "Add column \"previous_scheduled_days\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "previous_scheduled_days",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"previous_scheduled_days\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_scheduled_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"previous_scheduled_days\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"previous_scheduled_days\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"previous_scheduled_days\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"previous_scheduled_days\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_scheduled_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"previous_scheduled_days\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"previous_scheduled_days\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_scheduled_days",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.previous_stability",
+    "label": "Add column \"previous_stability\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "previous_stability",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"previous_stability\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_stability"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"previous_stability\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"previous_stability\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"previous_stability\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"previous_stability\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_stability"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"previous_stability\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"previous_stability\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "previous_stability",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.review_state_after",
+    "label": "Add column \"review_state_after\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "review_state_after",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"review_state_after\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "review_state_after"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"review_state_after\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"review_state_after\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"review_state_after\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"review_state_after\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "review_state_after"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"review_state_after\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"review_state_after\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "review_state_after",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.review_state_before",
+    "label": "Add column \"review_state_before\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "review_state_before",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"review_state_before\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "review_state_before"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"review_state_before\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"review_state_before\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"review_state_before\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"review_state_before\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "review_state_before"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"review_state_before\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"review_state_before\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "review_state_before",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.scheduled_days",
+    "label": "Add column \"scheduled_days\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "scheduled_days",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"scheduled_days\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "scheduled_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"scheduled_days\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"scheduled_days\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"scheduled_days\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"scheduled_days\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "scheduled_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"scheduled_days\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"scheduled_days\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "scheduled_days",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.scheduled_interval_seconds",
+    "label": "Add column \"scheduled_interval_seconds\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "scheduled_interval_seconds",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"scheduled_interval_seconds\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "scheduled_interval_seconds"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"scheduled_interval_seconds\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"scheduled_interval_seconds\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"scheduled_interval_seconds\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"scheduled_interval_seconds\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "scheduled_interval_seconds"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"scheduled_interval_seconds\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"scheduled_interval_seconds\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "scheduled_interval_seconds",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_attempts.stability",
+    "label": "Add column \"stability\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "stability",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"stability\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "stability"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"stability\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"stability\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"stability\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"stability\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "stability"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"stability\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"stability\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "stability",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_sessions.day_rollover_hour",
+    "label": "Add column \"day_rollover_hour\" to \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "day_rollover_hour",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"day_rollover_hour\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "day_rollover_hour"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"day_rollover_hour\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"day_rollover_hour\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\" ADD COLUMN \"day_rollover_hour\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"day_rollover_hour\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "day_rollover_hour"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"day_rollover_hour\" on \"study_sessions\""
+        }
+      },
+      {
+        "description": "verify column \"day_rollover_hour\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "day_rollover_hour",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_sessions.study_preset_id",
+    "label": "Add column \"study_preset_id\" to \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "study_preset_id",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"study_preset_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "study_preset_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"study_preset_id\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"study_preset_id\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\" ADD COLUMN \"study_preset_id\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"study_preset_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "study_preset_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"study_preset_id\" on \"study_sessions\""
+        }
+      },
+      {
+        "description": "verify column \"study_preset_id\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "study_preset_id",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_sessions.time_zone",
+    "label": "Add column \"time_zone\" to \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "time_zone",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"time_zone\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "time_zone"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"time_zone\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"time_zone\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\" ADD COLUMN \"time_zone\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"time_zone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "time_zone"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"time_zone\" on \"study_sessions\""
+        }
+      },
+      {
+        "description": "verify column \"time_zone\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "time_zone",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.day_rollover_hour",
+    "label": "Add column \"day_rollover_hour\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "day_rollover_hour",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"day_rollover_hour\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "day_rollover_hour"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"day_rollover_hour\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"day_rollover_hour\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"day_rollover_hour\" int4 DEFAULT 4 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"day_rollover_hour\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "day_rollover_hour"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"day_rollover_hour\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"day_rollover_hour\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "day_rollover_hour",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"day_rollover_hour\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "day_rollover_hour",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.time_zone",
+    "label": "Add column \"time_zone\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "time_zone",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"time_zone\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "time_zone"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"time_zone\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"time_zone\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"time_zone\" text DEFAULT 'UTC' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"time_zone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "time_zone"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"time_zone\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"time_zone\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "time_zone",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"time_zone\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "time_zone",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.flashcard_progress.flashcard_progress_state_check_75024d8c",
+    "label": "Add check constraint \"flashcard_progress_state_check_75024d8c\" on \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "flashcard_progress_state_check_75024d8c",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"flashcard_progress_state_check_75024d8c\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcard_progress_state_check_75024d8c",
+          "public",
+          "\"public\".\"flashcard_progress\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"flashcard_progress_state_check_75024d8c\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"flashcard_progress_state_check_75024d8c\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\" ADD CONSTRAINT \"flashcard_progress_state_check_75024d8c\" CHECK (\"state\" IN ('new', 'learning', 'review', 'relearning'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"flashcard_progress_state_check_75024d8c\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "flashcard_progress_state_check_75024d8c",
+          "public",
+          "\"public\".\"flashcard_progress\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.study_attempts.study_attempts_review_state_after_check_48fbc5a6",
+    "label": "Add check constraint \"study_attempts_review_state_after_check_48fbc5a6\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "study_attempts_review_state_after_check_48fbc5a6",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"study_attempts_review_state_after_check_48fbc5a6\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_attempts_review_state_after_check_48fbc5a6",
+          "public",
+          "\"public\".\"study_attempts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"study_attempts_review_state_after_check_48fbc5a6\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"study_attempts_review_state_after_check_48fbc5a6\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD CONSTRAINT \"study_attempts_review_state_after_check_48fbc5a6\" CHECK (\"review_state_after\" IN ('new', 'learning', 'review', 'relearning'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"study_attempts_review_state_after_check_48fbc5a6\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "study_attempts_review_state_after_check_48fbc5a6",
+          "public",
+          "\"public\".\"study_attempts\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.study_attempts.study_attempts_review_state_before_check_93767061",
+    "label": "Add check constraint \"study_attempts_review_state_before_check_93767061\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "study_attempts_review_state_before_check_93767061",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"study_attempts_review_state_before_check_93767061\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_attempts_review_state_before_check_93767061",
+          "public",
+          "\"public\".\"study_attempts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"study_attempts_review_state_before_check_93767061\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"study_attempts_review_state_before_check_93767061\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD CONSTRAINT \"study_attempts_review_state_before_check_93767061\" CHECK (\"review_state_before\" IN ('new', 'learning', 'review', 'relearning'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"study_attempts_review_state_before_check_93767061\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "study_attempts_review_state_before_check_93767061",
+          "public",
+          "\"public\".\"study_attempts\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.study_presets.study_presets_user_id_id_key",
+    "label": "Add unique constraint on \"study_presets\" (user_id, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "study_presets_user_id_id_key",
+        "table": "study_presets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"study_presets_user_id_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_presets_user_id_id_key",
+          "public",
+          "\"public\".\"study_presets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"study_presets_user_id_id_key\" on \"study_presets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"study_presets_user_id_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"study_presets\" ADD CONSTRAINT \"study_presets_user_id_id_key\" UNIQUE (\"user_id\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"study_presets_user_id_id_key\" exists on (user_id, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "study_presets_user_id_id_key",
+          "public",
+          "\"public\".\"study_presets\"",
+          "u",
+          "[\"user_id\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.study_presets.study_presets_user_id_name_key",
+    "label": "Add unique constraint on \"study_presets\" (user_id, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "study_presets_user_id_name_key",
+        "table": "study_presets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"study_presets_user_id_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_presets_user_id_name_key",
+          "public",
+          "\"public\".\"study_presets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"study_presets_user_id_name_key\" on \"study_presets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"study_presets_user_id_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"study_presets\" ADD CONSTRAINT \"study_presets_user_id_name_key\" UNIQUE (\"user_id\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"study_presets_user_id_name_key\" exists on (user_id, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "study_presets_user_id_name_key",
+          "public",
+          "\"public\".\"study_presets\"",
+          "u",
+          "[\"user_id\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flashcard_progress.flashcard_progress_user_id_state_next_review_at_idx_487b9c57",
+    "label": "Create index \"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\" on \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flashcard_progress_user_id_state_next_review_at_idx_487b9c57",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\"",
+        "sql": "CREATE INDEX \"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\" ON \"public\".\"flashcard_progress\" (\"user_id\", \"state\", \"next_review_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\" exists on \"flashcard_progress\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_user_id_state_next_review_at_idx_487b9c57\"",
+          "i",
+          "I",
+          "\"public\".\"flashcard_progress\"",
+          "btree",
+          "[\"user_id\",\"state\",\"next_review_at\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_presets.study_presets_user_id_idx_6c952402",
+    "label": "Create index \"study_presets_user_id_idx_6c952402\" on \"study_presets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_presets_user_id_idx_6c952402",
+        "table": "study_presets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_presets_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_presets_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_presets_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_presets_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"study_presets_user_id_idx_6c952402\" ON \"public\".\"study_presets\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_presets_user_id_idx_6c952402\" exists on \"study_presets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_presets_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"study_presets\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_sessions.study_sessions_study_preset_id_idx_056377e9",
+    "label": "Create index \"study_sessions_study_preset_id_idx_056377e9\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_sessions_study_preset_id_idx_056377e9",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_sessions_study_preset_id_idx_056377e9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_study_preset_id_idx_056377e9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_sessions_study_preset_id_idx_056377e9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_sessions_study_preset_id_idx_056377e9\"",
+        "sql": "CREATE INDEX \"study_sessions_study_preset_id_idx_056377e9\" ON \"public\".\"study_sessions\" (\"study_preset_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_sessions_study_preset_id_idx_056377e9\" exists on \"study_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_study_preset_id_idx_056377e9\"",
+          "i",
+          "I",
+          "\"public\".\"study_sessions\"",
+          "btree",
+          "[\"study_preset_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_sessions.study_sessions_user_id_study_preset_id_idx_1ebae99f",
+    "label": "Create index \"study_sessions_user_id_study_preset_id_idx_1ebae99f\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_sessions_user_id_study_preset_id_idx_1ebae99f",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_sessions_user_id_study_preset_id_idx_1ebae99f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_user_id_study_preset_id_idx_1ebae99f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_sessions_user_id_study_preset_id_idx_1ebae99f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_sessions_user_id_study_preset_id_idx_1ebae99f\"",
+        "sql": "CREATE INDEX \"study_sessions_user_id_study_preset_id_idx_1ebae99f\" ON \"public\".\"study_sessions\" (\"user_id\", \"study_preset_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_sessions_user_id_study_preset_id_idx_1ebae99f\" exists on \"study_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_user_id_study_preset_id_idx_1ebae99f\"",
+          "i",
+          "I",
+          "\"public\".\"study_sessions\"",
+          "btree",
+          "[\"user_id\",\"study_preset_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_set_schedules.study_set_schedules_study_set_id_idx_177dfdf7",
+    "label": "Create index \"study_set_schedules_study_set_id_idx_177dfdf7\" on \"study_set_schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_set_schedules_study_set_id_idx_177dfdf7",
+        "table": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_set_schedules_study_set_id_idx_177dfdf7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules_study_set_id_idx_177dfdf7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_set_schedules_study_set_id_idx_177dfdf7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_set_schedules_study_set_id_idx_177dfdf7\"",
+        "sql": "CREATE INDEX \"study_set_schedules_study_set_id_idx_177dfdf7\" ON \"public\".\"study_set_schedules\" (\"study_set_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_set_schedules_study_set_id_idx_177dfdf7\" exists on \"study_set_schedules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules_study_set_id_idx_177dfdf7\"",
+          "i",
+          "I",
+          "\"public\".\"study_set_schedules\"",
+          "btree",
+          "[\"study_set_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_set_schedules.study_set_schedules_user_id_idx_6c952402",
+    "label": "Create index \"study_set_schedules_user_id_idx_6c952402\" on \"study_set_schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_set_schedules_user_id_idx_6c952402",
+        "table": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_set_schedules_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_set_schedules_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_set_schedules_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"study_set_schedules_user_id_idx_6c952402\" ON \"public\".\"study_set_schedules\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_set_schedules_user_id_idx_6c952402\" exists on \"study_set_schedules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"study_set_schedules\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_set_schedules.study_set_schedules_user_id_preset_id_idx_3a3bc72f",
+    "label": "Create index \"study_set_schedules_user_id_preset_id_idx_3a3bc72f\" on \"study_set_schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_set_schedules_user_id_preset_id_idx_3a3bc72f",
+        "table": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_set_schedules_user_id_preset_id_idx_3a3bc72f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules_user_id_preset_id_idx_3a3bc72f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_set_schedules_user_id_preset_id_idx_3a3bc72f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_set_schedules_user_id_preset_id_idx_3a3bc72f\"",
+        "sql": "CREATE INDEX \"study_set_schedules_user_id_preset_id_idx_3a3bc72f\" ON \"public\".\"study_set_schedules\" (\"user_id\", \"preset_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_set_schedules_user_id_preset_id_idx_3a3bc72f\" exists on \"study_set_schedules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules_user_id_preset_id_idx_3a3bc72f\"",
+          "i",
+          "I",
+          "\"public\".\"study_set_schedules\"",
+          "btree",
+          "[\"user_id\",\"preset_id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_presets.study_presets_user_id_fkey",
+    "label": "Add foreign key \"study_presets_user_id_fkey\" on \"study_presets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_presets_user_id_fkey",
+        "table": "study_presets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_presets_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_presets_user_id_fkey",
+          "public",
+          "\"public\".\"study_presets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_presets_user_id_fkey\" on \"study_presets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_presets_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_presets\"\nADD CONSTRAINT \"study_presets_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_presets_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_presets_user_id_fkey",
+          "public",
+          "\"public\".\"study_presets\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_sessions.study_sessions_user_id_study_preset_id_fkey",
+    "label": "Add foreign key \"study_sessions_user_id_study_preset_id_fkey\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_sessions_user_id_study_preset_id_fkey",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_sessions_user_id_study_preset_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_sessions_user_id_study_preset_id_fkey",
+          "public",
+          "\"public\".\"study_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_sessions_user_id_study_preset_id_fkey\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_sessions_user_id_study_preset_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\"\nADD CONSTRAINT \"study_sessions_user_id_study_preset_id_fkey\"\nFOREIGN KEY (\"user_id\", \"study_preset_id\")\nREFERENCES \"public\".\"study_presets\" (\"user_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_sessions_user_id_study_preset_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_sessions_user_id_study_preset_id_fkey",
+          "public",
+          "\"public\".\"study_sessions\"",
+          "f",
+          "[\"user_id\",\"study_preset_id\"]",
+          "\"public\".\"study_presets\"",
+          "[\"user_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_set_schedules.study_set_schedules_study_set_id_fkey",
+    "label": "Add foreign key \"study_set_schedules_study_set_id_fkey\" on \"study_set_schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_set_schedules_study_set_id_fkey",
+        "table": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_set_schedules_study_set_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_set_schedules_study_set_id_fkey",
+          "public",
+          "\"public\".\"study_set_schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_set_schedules_study_set_id_fkey\" on \"study_set_schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_set_schedules_study_set_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_set_schedules\"\nADD CONSTRAINT \"study_set_schedules_study_set_id_fkey\"\nFOREIGN KEY (\"study_set_id\")\nREFERENCES \"public\".\"study_sets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_set_schedules_study_set_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_set_schedules_study_set_id_fkey",
+          "public",
+          "\"public\".\"study_set_schedules\"",
+          "f",
+          "[\"study_set_id\"]",
+          "\"public\".\"study_sets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_set_schedules.study_set_schedules_user_id_fkey",
+    "label": "Add foreign key \"study_set_schedules_user_id_fkey\" on \"study_set_schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_set_schedules_user_id_fkey",
+        "table": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_set_schedules_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_set_schedules_user_id_fkey",
+          "public",
+          "\"public\".\"study_set_schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_set_schedules_user_id_fkey\" on \"study_set_schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_set_schedules_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_set_schedules\"\nADD CONSTRAINT \"study_set_schedules_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_set_schedules_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_set_schedules_user_id_fkey",
+          "public",
+          "\"public\".\"study_set_schedules\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_set_schedules.study_set_schedules_user_id_preset_id_fkey",
+    "label": "Add foreign key \"study_set_schedules_user_id_preset_id_fkey\" on \"study_set_schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_set_schedules_user_id_preset_id_fkey",
+        "table": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_set_schedules_user_id_preset_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_set_schedules_user_id_preset_id_fkey",
+          "public",
+          "\"public\".\"study_set_schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_set_schedules_user_id_preset_id_fkey\" on \"study_set_schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_set_schedules_user_id_preset_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_set_schedules\"\nADD CONSTRAINT \"study_set_schedules_user_id_preset_id_fkey\"\nFOREIGN KEY (\"user_id\", \"preset_id\")\nREFERENCES \"public\".\"study_presets\" (\"user_id\", \"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_set_schedules_user_id_preset_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_set_schedules_user_id_preset_id_fkey",
+          "public",
+          "\"public\".\"study_set_schedules\"",
+          "f",
+          "[\"user_id\",\"preset_id\"]",
+          "\"public\".\"study_presets\"",
+          "[\"user_id\",\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

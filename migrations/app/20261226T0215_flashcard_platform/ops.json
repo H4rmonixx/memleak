@@ -1,0 +1,2219 @@
+[
+  {
+    "id": "renameTable.User",
+    "label": "Rename table \"User\" to \"users\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      },
+      {
+        "description": "ensure table \"users\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename table \"User\" to \"users\"",
+        "sql": "ALTER TABLE \"public\".\"User\" RENAME TO \"users\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      },
+      {
+        "description": "verify table \"User\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "primaryKey.public.users.User_pkey.rename",
+    "label": "Rename primary key \"User_pkey\" to \"users_pkey\" on \"users\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "users_pkey",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_pkey",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"User_pkey\" on \"users\""
+        }
+      },
+      {
+        "description": "ensure constraint \"users_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_pkey",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"users_pkey\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename primary key \"User_pkey\" to \"users_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"users\" RENAME CONSTRAINT \"User_pkey\" TO \"users_pkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"users_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_pkey",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"users_pkey\" on \"users\""
+        }
+      },
+      {
+        "description": "verify constraint \"User_pkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_pkey",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_pkey\" on \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.public.users.User_email_key.rename",
+    "label": "Rename unique constraint \"User_email_key\" to \"users_email_key\" on \"users\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "users_email_key",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_email_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"User_email_key\" on \"users\""
+        }
+      },
+      {
+        "description": "ensure constraint \"users_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_email_key",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"users_email_key\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename unique constraint \"User_email_key\" to \"users_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"users\" RENAME CONSTRAINT \"User_email_key\" TO \"users_email_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"users_email_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "users_email_key",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"users_email_key\" on \"users\""
+        }
+      },
+      {
+        "description": "verify constraint \"User_email_key\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_email_key\" on \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.flashcard_progress",
+    "label": "Create table \"flashcard_progress\"",
+    "summary": "Creates table \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"flashcard_progress\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"flashcard_progress\"",
+        "sql": "CREATE TABLE \"public\".\"flashcard_progress\" (\n  \"ease_factor\" float8 DEFAULT 2.5 NOT NULL,\n  \"flashcard_id\" int4 NOT NULL,\n  \"interval_days\" int4 DEFAULT 0 NOT NULL,\n  \"lapses\" int4 DEFAULT 0 NOT NULL,\n  \"last_reviewed_at\" timestamptz(3),\n  \"next_review_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"repetitions\" int4 DEFAULT 0 NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  PRIMARY KEY (\"user_id\", \"flashcard_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"flashcard_progress\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"flashcard_progress\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.flashcards",
+    "label": "Create table \"flashcards\"",
+    "summary": "Creates table \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"flashcards\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"flashcards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"flashcards\"",
+        "sql": "CREATE TABLE \"public\".\"flashcards\" (\n  \"back\" text NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"front\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"position\" int4 DEFAULT 0 NOT NULL,\n  \"study_set_id\" int4 NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"flashcards\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcards\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"flashcards\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.login_sessions",
+    "label": "Create table \"login_sessions\"",
+    "summary": "Creates table \"login_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "login_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"login_sessions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"login_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"login_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"login_sessions\"",
+        "sql": "CREATE TABLE \"public\".\"login_sessions\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expires_at\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"revoked_at\" timestamptz(3),\n  \"token_hash\" text NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"login_sessions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"login_sessions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"login_sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.study_attempts",
+    "label": "Create table \"study_attempts\"",
+    "summary": "Creates table \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"study_attempts\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"study_attempts\"",
+        "sql": "CREATE TABLE \"public\".\"study_attempts\" (\n  \"answered_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"flashcard_id\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"is_correct\" bool NOT NULL,\n  \"rating\" text,\n  \"response_time_ms\" int4,\n  \"study_session_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"study_attempts_rating_check_b87cc3d3\" CHECK (\"rating\" IN ('again', 'hard', 'good', 'easy'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"study_attempts\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"study_attempts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.study_sessions",
+    "label": "Create table \"study_sessions\"",
+    "summary": "Creates table \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"study_sessions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"study_sessions\"",
+        "sql": "CREATE TABLE \"public\".\"study_sessions\" (\n  \"ended_at\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"mode\" text DEFAULT 'normal' NOT NULL,\n  \"started_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"study_set_id\" int4 NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"study_sessions_mode_check_1b2565eb\" CHECK (\"mode\" IN ('normal', 'spaced_repetition'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"study_sessions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"study_sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.study_set_shares",
+    "label": "Create table \"study_set_shares\"",
+    "summary": "Creates table \"study_set_shares\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "study_set_shares"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"study_set_shares\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_shares\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"study_set_shares\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"study_set_shares\"",
+        "sql": "CREATE TABLE \"public\".\"study_set_shares\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"permission\" text DEFAULT 'read' NOT NULL,\n  \"study_set_id\" int4 NOT NULL,\n  \"user_id\" int4 NOT NULL,\n  PRIMARY KEY (\"study_set_id\", \"user_id\"),\n  CONSTRAINT \"study_set_shares_permission_check_d2c425bb\" CHECK (\"permission\" IN ('read', 'edit'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"study_set_shares\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_shares\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"study_set_shares\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.study_sets",
+    "label": "Create table \"study_sets\"",
+    "summary": "Creates table \"study_sets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "study_sets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"study_sets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"study_sets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"study_sets\"",
+        "sql": "CREATE TABLE \"public\".\"study_sets\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"id\" SERIAL NOT NULL,\n  \"is_public\" bool DEFAULT false NOT NULL,\n  \"owner_id\" int4 NOT NULL,\n  \"title\" text NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"study_sets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"study_sets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.updated_at",
+    "label": "Add column \"updated_at\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updated_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"updated_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updated_at",
+          "timestamp(3) with time zone"
+        ]
+      },
+      {
+        "description": "verify column \"updated_at\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updated_at",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.users.password_hash",
+    "label": "Add column password_hash to users",
+    "summary": "Adds column password_hash to table users",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"password_hash\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "password_hash"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"password_hash\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"password_hash\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"password_hash\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"password_hash\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ALTER COLUMN \"password_hash\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"password_hash\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "password_hash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"password_hash\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"password_hash\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "password_hash",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"password_hash\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "password_hash"
+        ]
+      },
+      {
+        "description": "verify column \"password_hash\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "password_hash",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.login_sessions.login_sessions_token_hash_key",
+    "label": "Add unique constraint on \"login_sessions\" (token_hash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "login_sessions_token_hash_key",
+        "table": "login_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"login_sessions_token_hash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "login_sessions_token_hash_key",
+          "public",
+          "\"public\".\"login_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"login_sessions_token_hash_key\" on \"login_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"login_sessions_token_hash_key\"",
+        "sql": "ALTER TABLE \"public\".\"login_sessions\" ADD CONSTRAINT \"login_sessions_token_hash_key\" UNIQUE (\"token_hash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"login_sessions_token_hash_key\" exists on (token_hash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "login_sessions_token_hash_key",
+          "public",
+          "\"public\".\"login_sessions\"",
+          "u",
+          "[\"token_hash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flashcard_progress.flashcard_progress_flashcard_id_idx_7e7e4f48",
+    "label": "Create index \"flashcard_progress_flashcard_id_idx_7e7e4f48\" on \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flashcard_progress_flashcard_id_idx_7e7e4f48",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flashcard_progress_flashcard_id_idx_7e7e4f48\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_flashcard_id_idx_7e7e4f48\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flashcard_progress_flashcard_id_idx_7e7e4f48\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flashcard_progress_flashcard_id_idx_7e7e4f48\"",
+        "sql": "CREATE INDEX \"flashcard_progress_flashcard_id_idx_7e7e4f48\" ON \"public\".\"flashcard_progress\" (\"flashcard_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flashcard_progress_flashcard_id_idx_7e7e4f48\" exists on \"flashcard_progress\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_flashcard_id_idx_7e7e4f48\"",
+          "i",
+          "I",
+          "\"public\".\"flashcard_progress\"",
+          "btree",
+          "[\"flashcard_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flashcard_progress.flashcard_progress_user_id_idx_6c952402",
+    "label": "Create index \"flashcard_progress_user_id_idx_6c952402\" on \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flashcard_progress_user_id_idx_6c952402",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flashcard_progress_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flashcard_progress_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flashcard_progress_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"flashcard_progress_user_id_idx_6c952402\" ON \"public\".\"flashcard_progress\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flashcard_progress_user_id_idx_6c952402\" exists on \"flashcard_progress\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"flashcard_progress\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flashcard_progress.flashcard_progress_user_id_next_review_at_idx_8ea0b1b0",
+    "label": "Create index \"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\" on \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flashcard_progress_user_id_next_review_at_idx_8ea0b1b0",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\"",
+        "sql": "CREATE INDEX \"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\" ON \"public\".\"flashcard_progress\" (\"user_id\", \"next_review_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\" exists on \"flashcard_progress\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_progress_user_id_next_review_at_idx_8ea0b1b0\"",
+          "i",
+          "I",
+          "\"public\".\"flashcard_progress\"",
+          "btree",
+          "[\"user_id\",\"next_review_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flashcards.flashcards_study_set_id_idx_177dfdf7",
+    "label": "Create index \"flashcards_study_set_id_idx_177dfdf7\" on \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flashcards_study_set_id_idx_177dfdf7",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flashcards_study_set_id_idx_177dfdf7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcards_study_set_id_idx_177dfdf7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flashcards_study_set_id_idx_177dfdf7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flashcards_study_set_id_idx_177dfdf7\"",
+        "sql": "CREATE INDEX \"flashcards_study_set_id_idx_177dfdf7\" ON \"public\".\"flashcards\" (\"study_set_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flashcards_study_set_id_idx_177dfdf7\" exists on \"flashcards\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcards_study_set_id_idx_177dfdf7\"",
+          "i",
+          "I",
+          "\"public\".\"flashcards\"",
+          "btree",
+          "[\"study_set_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flashcards.flashcards_study_set_id_position_idx_8ab1800f",
+    "label": "Create index \"flashcards_study_set_id_position_idx_8ab1800f\" on \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flashcards_study_set_id_position_idx_8ab1800f",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flashcards_study_set_id_position_idx_8ab1800f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcards_study_set_id_position_idx_8ab1800f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flashcards_study_set_id_position_idx_8ab1800f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flashcards_study_set_id_position_idx_8ab1800f\"",
+        "sql": "CREATE INDEX \"flashcards_study_set_id_position_idx_8ab1800f\" ON \"public\".\"flashcards\" (\"study_set_id\", \"position\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flashcards_study_set_id_position_idx_8ab1800f\" exists on \"flashcards\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcards_study_set_id_position_idx_8ab1800f\"",
+          "i",
+          "I",
+          "\"public\".\"flashcards\"",
+          "btree",
+          "[\"study_set_id\",\"position\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.login_sessions.login_sessions_user_id_expires_at_idx_d5534b1f",
+    "label": "Create index \"login_sessions_user_id_expires_at_idx_d5534b1f\" on \"login_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "login_sessions_user_id_expires_at_idx_d5534b1f",
+        "table": "login_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"login_sessions_user_id_expires_at_idx_d5534b1f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"login_sessions_user_id_expires_at_idx_d5534b1f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"login_sessions_user_id_expires_at_idx_d5534b1f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"login_sessions_user_id_expires_at_idx_d5534b1f\"",
+        "sql": "CREATE INDEX \"login_sessions_user_id_expires_at_idx_d5534b1f\" ON \"public\".\"login_sessions\" (\"user_id\", \"expires_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"login_sessions_user_id_expires_at_idx_d5534b1f\" exists on \"login_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"login_sessions_user_id_expires_at_idx_d5534b1f\"",
+          "i",
+          "I",
+          "\"public\".\"login_sessions\"",
+          "btree",
+          "[\"user_id\",\"expires_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.login_sessions.login_sessions_user_id_idx_6c952402",
+    "label": "Create index \"login_sessions_user_id_idx_6c952402\" on \"login_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "login_sessions_user_id_idx_6c952402",
+        "table": "login_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"login_sessions_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"login_sessions_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"login_sessions_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"login_sessions_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"login_sessions_user_id_idx_6c952402\" ON \"public\".\"login_sessions\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"login_sessions_user_id_idx_6c952402\" exists on \"login_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"login_sessions_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"login_sessions\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_attempts.study_attempts_flashcard_id_answered_at_idx_f3f97a18",
+    "label": "Create index \"study_attempts_flashcard_id_answered_at_idx_f3f97a18\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_attempts_flashcard_id_answered_at_idx_f3f97a18",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_attempts_flashcard_id_answered_at_idx_f3f97a18\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_flashcard_id_answered_at_idx_f3f97a18\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_attempts_flashcard_id_answered_at_idx_f3f97a18\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_attempts_flashcard_id_answered_at_idx_f3f97a18\"",
+        "sql": "CREATE INDEX \"study_attempts_flashcard_id_answered_at_idx_f3f97a18\" ON \"public\".\"study_attempts\" (\"flashcard_id\", \"answered_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_attempts_flashcard_id_answered_at_idx_f3f97a18\" exists on \"study_attempts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_flashcard_id_answered_at_idx_f3f97a18\"",
+          "i",
+          "I",
+          "\"public\".\"study_attempts\"",
+          "btree",
+          "[\"flashcard_id\",\"answered_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_attempts.study_attempts_flashcard_id_idx_7e7e4f48",
+    "label": "Create index \"study_attempts_flashcard_id_idx_7e7e4f48\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_attempts_flashcard_id_idx_7e7e4f48",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_attempts_flashcard_id_idx_7e7e4f48\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_flashcard_id_idx_7e7e4f48\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_attempts_flashcard_id_idx_7e7e4f48\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_attempts_flashcard_id_idx_7e7e4f48\"",
+        "sql": "CREATE INDEX \"study_attempts_flashcard_id_idx_7e7e4f48\" ON \"public\".\"study_attempts\" (\"flashcard_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_attempts_flashcard_id_idx_7e7e4f48\" exists on \"study_attempts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_flashcard_id_idx_7e7e4f48\"",
+          "i",
+          "I",
+          "\"public\".\"study_attempts\"",
+          "btree",
+          "[\"flashcard_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_attempts.study_attempts_study_session_id_answered_at_idx_cc0cf837",
+    "label": "Create index \"study_attempts_study_session_id_answered_at_idx_cc0cf837\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_attempts_study_session_id_answered_at_idx_cc0cf837",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_attempts_study_session_id_answered_at_idx_cc0cf837\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_study_session_id_answered_at_idx_cc0cf837\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_attempts_study_session_id_answered_at_idx_cc0cf837\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_attempts_study_session_id_answered_at_idx_cc0cf837\"",
+        "sql": "CREATE INDEX \"study_attempts_study_session_id_answered_at_idx_cc0cf837\" ON \"public\".\"study_attempts\" (\"study_session_id\", \"answered_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_attempts_study_session_id_answered_at_idx_cc0cf837\" exists on \"study_attempts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_study_session_id_answered_at_idx_cc0cf837\"",
+          "i",
+          "I",
+          "\"public\".\"study_attempts\"",
+          "btree",
+          "[\"study_session_id\",\"answered_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_attempts.study_attempts_study_session_id_idx_295da207",
+    "label": "Create index \"study_attempts_study_session_id_idx_295da207\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_attempts_study_session_id_idx_295da207",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_attempts_study_session_id_idx_295da207\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_study_session_id_idx_295da207\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_attempts_study_session_id_idx_295da207\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_attempts_study_session_id_idx_295da207\"",
+        "sql": "CREATE INDEX \"study_attempts_study_session_id_idx_295da207\" ON \"public\".\"study_attempts\" (\"study_session_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_attempts_study_session_id_idx_295da207\" exists on \"study_attempts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_attempts_study_session_id_idx_295da207\"",
+          "i",
+          "I",
+          "\"public\".\"study_attempts\"",
+          "btree",
+          "[\"study_session_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_sessions.study_sessions_study_set_id_idx_177dfdf7",
+    "label": "Create index \"study_sessions_study_set_id_idx_177dfdf7\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_sessions_study_set_id_idx_177dfdf7",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_sessions_study_set_id_idx_177dfdf7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_study_set_id_idx_177dfdf7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_sessions_study_set_id_idx_177dfdf7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_sessions_study_set_id_idx_177dfdf7\"",
+        "sql": "CREATE INDEX \"study_sessions_study_set_id_idx_177dfdf7\" ON \"public\".\"study_sessions\" (\"study_set_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_sessions_study_set_id_idx_177dfdf7\" exists on \"study_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_study_set_id_idx_177dfdf7\"",
+          "i",
+          "I",
+          "\"public\".\"study_sessions\"",
+          "btree",
+          "[\"study_set_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_sessions.study_sessions_user_id_idx_6c952402",
+    "label": "Create index \"study_sessions_user_id_idx_6c952402\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_sessions_user_id_idx_6c952402",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_sessions_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_sessions_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_sessions_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"study_sessions_user_id_idx_6c952402\" ON \"public\".\"study_sessions\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_sessions_user_id_idx_6c952402\" exists on \"study_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"study_sessions\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_sessions.study_sessions_user_id_started_at_idx_beb66913",
+    "label": "Create index \"study_sessions_user_id_started_at_idx_beb66913\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_sessions_user_id_started_at_idx_beb66913",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_sessions_user_id_started_at_idx_beb66913\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_user_id_started_at_idx_beb66913\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_sessions_user_id_started_at_idx_beb66913\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_sessions_user_id_started_at_idx_beb66913\"",
+        "sql": "CREATE INDEX \"study_sessions_user_id_started_at_idx_beb66913\" ON \"public\".\"study_sessions\" (\"user_id\", \"started_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_sessions_user_id_started_at_idx_beb66913\" exists on \"study_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sessions_user_id_started_at_idx_beb66913\"",
+          "i",
+          "I",
+          "\"public\".\"study_sessions\"",
+          "btree",
+          "[\"user_id\",\"started_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_set_shares.study_set_shares_study_set_id_idx_177dfdf7",
+    "label": "Create index \"study_set_shares_study_set_id_idx_177dfdf7\" on \"study_set_shares\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_set_shares_study_set_id_idx_177dfdf7",
+        "table": "study_set_shares"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_set_shares_study_set_id_idx_177dfdf7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_shares_study_set_id_idx_177dfdf7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_set_shares_study_set_id_idx_177dfdf7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_set_shares_study_set_id_idx_177dfdf7\"",
+        "sql": "CREATE INDEX \"study_set_shares_study_set_id_idx_177dfdf7\" ON \"public\".\"study_set_shares\" (\"study_set_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_set_shares_study_set_id_idx_177dfdf7\" exists on \"study_set_shares\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_shares_study_set_id_idx_177dfdf7\"",
+          "i",
+          "I",
+          "\"public\".\"study_set_shares\"",
+          "btree",
+          "[\"study_set_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_set_shares.study_set_shares_user_id_idx_6c952402",
+    "label": "Create index \"study_set_shares_user_id_idx_6c952402\" on \"study_set_shares\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_set_shares_user_id_idx_6c952402",
+        "table": "study_set_shares"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_set_shares_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_shares_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_set_shares_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_set_shares_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"study_set_shares_user_id_idx_6c952402\" ON \"public\".\"study_set_shares\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_set_shares_user_id_idx_6c952402\" exists on \"study_set_shares\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_shares_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"study_set_shares\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_sets.study_sets_owner_id_idx_ade9f347",
+    "label": "Create index \"study_sets_owner_id_idx_ade9f347\" on \"study_sets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_sets_owner_id_idx_ade9f347",
+        "table": "study_sets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_sets_owner_id_idx_ade9f347\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sets_owner_id_idx_ade9f347\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_sets_owner_id_idx_ade9f347\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_sets_owner_id_idx_ade9f347\"",
+        "sql": "CREATE INDEX \"study_sets_owner_id_idx_ade9f347\" ON \"public\".\"study_sets\" (\"owner_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_sets_owner_id_idx_ade9f347\" exists on \"study_sets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sets_owner_id_idx_ade9f347\"",
+          "i",
+          "I",
+          "\"public\".\"study_sets\"",
+          "btree",
+          "[\"owner_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.study_sets.study_sets_owner_id_updated_at_idx_08c99452",
+    "label": "Create index \"study_sets_owner_id_updated_at_idx_08c99452\" on \"study_sets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "study_sets_owner_id_updated_at_idx_08c99452",
+        "table": "study_sets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"study_sets_owner_id_updated_at_idx_08c99452\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_sets_owner_id_updated_at_idx_08c99452\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"study_sets_owner_id_updated_at_idx_08c99452\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"study_sets_owner_id_updated_at_idx_08c99452\"",
+        "sql": "CREATE INDEX \"study_sets_owner_id_updated_at_idx_08c99452\" ON \"public\".\"study_sets\" (\"owner_id\", \"updated_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"study_sets_owner_id_updated_at_idx_08c99452\" exists on \"study_sets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"study_sets_owner_id_updated_at_idx_08c99452\"",
+          "i",
+          "I",
+          "\"public\".\"study_sets\"",
+          "btree",
+          "[\"owner_id\",\"updated_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.flashcard_progress.flashcard_progress_flashcard_id_fkey",
+    "label": "Add foreign key \"flashcard_progress_flashcard_id_fkey\" on \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "flashcard_progress_flashcard_id_fkey",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"flashcard_progress_flashcard_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcard_progress_flashcard_id_fkey",
+          "public",
+          "\"public\".\"flashcard_progress\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"flashcard_progress_flashcard_id_fkey\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"flashcard_progress_flashcard_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\"\nADD CONSTRAINT \"flashcard_progress_flashcard_id_fkey\"\nFOREIGN KEY (\"flashcard_id\")\nREFERENCES \"public\".\"flashcards\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"flashcard_progress_flashcard_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "flashcard_progress_flashcard_id_fkey",
+          "public",
+          "\"public\".\"flashcard_progress\"",
+          "f",
+          "[\"flashcard_id\"]",
+          "\"public\".\"flashcards\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.flashcard_progress.flashcard_progress_user_id_fkey",
+    "label": "Add foreign key \"flashcard_progress_user_id_fkey\" on \"flashcard_progress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "flashcard_progress_user_id_fkey",
+        "table": "flashcard_progress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"flashcard_progress_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcard_progress_user_id_fkey",
+          "public",
+          "\"public\".\"flashcard_progress\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"flashcard_progress_user_id_fkey\" on \"flashcard_progress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"flashcard_progress_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_progress\"\nADD CONSTRAINT \"flashcard_progress_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"flashcard_progress_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "flashcard_progress_user_id_fkey",
+          "public",
+          "\"public\".\"flashcard_progress\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.flashcards.flashcards_study_set_id_fkey",
+    "label": "Add foreign key \"flashcards_study_set_id_fkey\" on \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "flashcards_study_set_id_fkey",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"flashcards_study_set_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcards_study_set_id_fkey",
+          "public",
+          "\"public\".\"flashcards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"flashcards_study_set_id_fkey\" on \"flashcards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"flashcards_study_set_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"flashcards\"\nADD CONSTRAINT \"flashcards_study_set_id_fkey\"\nFOREIGN KEY (\"study_set_id\")\nREFERENCES \"public\".\"study_sets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"flashcards_study_set_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "flashcards_study_set_id_fkey",
+          "public",
+          "\"public\".\"flashcards\"",
+          "f",
+          "[\"study_set_id\"]",
+          "\"public\".\"study_sets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.login_sessions.login_sessions_user_id_fkey",
+    "label": "Add foreign key \"login_sessions_user_id_fkey\" on \"login_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "login_sessions_user_id_fkey",
+        "table": "login_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"login_sessions_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "login_sessions_user_id_fkey",
+          "public",
+          "\"public\".\"login_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"login_sessions_user_id_fkey\" on \"login_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"login_sessions_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"login_sessions\"\nADD CONSTRAINT \"login_sessions_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"login_sessions_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "login_sessions_user_id_fkey",
+          "public",
+          "\"public\".\"login_sessions\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_attempts.study_attempts_flashcard_id_fkey",
+    "label": "Add foreign key \"study_attempts_flashcard_id_fkey\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_attempts_flashcard_id_fkey",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_attempts_flashcard_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_attempts_flashcard_id_fkey",
+          "public",
+          "\"public\".\"study_attempts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_attempts_flashcard_id_fkey\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_attempts_flashcard_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\"\nADD CONSTRAINT \"study_attempts_flashcard_id_fkey\"\nFOREIGN KEY (\"flashcard_id\")\nREFERENCES \"public\".\"flashcards\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_attempts_flashcard_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_attempts_flashcard_id_fkey",
+          "public",
+          "\"public\".\"study_attempts\"",
+          "f",
+          "[\"flashcard_id\"]",
+          "\"public\".\"flashcards\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_attempts.study_attempts_study_session_id_fkey",
+    "label": "Add foreign key \"study_attempts_study_session_id_fkey\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_attempts_study_session_id_fkey",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_attempts_study_session_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_attempts_study_session_id_fkey",
+          "public",
+          "\"public\".\"study_attempts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_attempts_study_session_id_fkey\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_attempts_study_session_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\"\nADD CONSTRAINT \"study_attempts_study_session_id_fkey\"\nFOREIGN KEY (\"study_session_id\")\nREFERENCES \"public\".\"study_sessions\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_attempts_study_session_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_attempts_study_session_id_fkey",
+          "public",
+          "\"public\".\"study_attempts\"",
+          "f",
+          "[\"study_session_id\"]",
+          "\"public\".\"study_sessions\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_sessions.study_sessions_study_set_id_fkey",
+    "label": "Add foreign key \"study_sessions_study_set_id_fkey\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_sessions_study_set_id_fkey",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_sessions_study_set_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_sessions_study_set_id_fkey",
+          "public",
+          "\"public\".\"study_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_sessions_study_set_id_fkey\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_sessions_study_set_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\"\nADD CONSTRAINT \"study_sessions_study_set_id_fkey\"\nFOREIGN KEY (\"study_set_id\")\nREFERENCES \"public\".\"study_sets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_sessions_study_set_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_sessions_study_set_id_fkey",
+          "public",
+          "\"public\".\"study_sessions\"",
+          "f",
+          "[\"study_set_id\"]",
+          "\"public\".\"study_sets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_sessions.study_sessions_user_id_fkey",
+    "label": "Add foreign key \"study_sessions_user_id_fkey\" on \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_sessions_user_id_fkey",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_sessions_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_sessions_user_id_fkey",
+          "public",
+          "\"public\".\"study_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_sessions_user_id_fkey\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_sessions_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\"\nADD CONSTRAINT \"study_sessions_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_sessions_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_sessions_user_id_fkey",
+          "public",
+          "\"public\".\"study_sessions\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_set_shares.study_set_shares_study_set_id_fkey",
+    "label": "Add foreign key \"study_set_shares_study_set_id_fkey\" on \"study_set_shares\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_set_shares_study_set_id_fkey",
+        "table": "study_set_shares"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_set_shares_study_set_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_set_shares_study_set_id_fkey",
+          "public",
+          "\"public\".\"study_set_shares\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_set_shares_study_set_id_fkey\" on \"study_set_shares\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_set_shares_study_set_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_set_shares\"\nADD CONSTRAINT \"study_set_shares_study_set_id_fkey\"\nFOREIGN KEY (\"study_set_id\")\nREFERENCES \"public\".\"study_sets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_set_shares_study_set_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_set_shares_study_set_id_fkey",
+          "public",
+          "\"public\".\"study_set_shares\"",
+          "f",
+          "[\"study_set_id\"]",
+          "\"public\".\"study_sets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_set_shares.study_set_shares_user_id_fkey",
+    "label": "Add foreign key \"study_set_shares_user_id_fkey\" on \"study_set_shares\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_set_shares_user_id_fkey",
+        "table": "study_set_shares"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_set_shares_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_set_shares_user_id_fkey",
+          "public",
+          "\"public\".\"study_set_shares\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_set_shares_user_id_fkey\" on \"study_set_shares\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_set_shares_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_set_shares\"\nADD CONSTRAINT \"study_set_shares_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_set_shares_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_set_shares_user_id_fkey",
+          "public",
+          "\"public\".\"study_set_shares\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.study_sets.study_sets_owner_id_fkey",
+    "label": "Add foreign key \"study_sets_owner_id_fkey\" on \"study_sets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "study_sets_owner_id_fkey",
+        "table": "study_sets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"study_sets_owner_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_sets_owner_id_fkey",
+          "public",
+          "\"public\".\"study_sets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"study_sets_owner_id_fkey\" on \"study_sets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"study_sets_owner_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"study_sets\"\nADD CONSTRAINT \"study_sets_owner_id_fkey\"\nFOREIGN KEY (\"owner_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"study_sets_owner_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "study_sets_owner_id_fkey",
+          "public",
+          "\"public\".\"study_sets\"",
+          "f",
+          "[\"owner_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

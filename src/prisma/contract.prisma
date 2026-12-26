@@ -1,0 +1,240 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum StudyMode {
+  @@type("pg/text@1")
+
+  NORMAL = "normal"
+  SPACED_REPETITION = "spaced_repetition"
+}
+
+enum StudySetSharePermission {
+  @@type("pg/text@1")
+
+  READ = "read"
+  EDIT = "edit"
+}
+
+enum StudyReviewRating {
+  @@type("pg/text@1")
+
+  AGAIN = "again"
+  HARD = "hard"
+  GOOD = "good"
+  EASY = "easy"
+}
+
+enum StudyCardState {
+  @@type("pg/text@1")
+
+  NEW = "new"
+  LEARNING = "learning"
+  REVIEW = "review"
+  RELEARNING = "relearning"
+}
+
+model User {
+  id                Int                 @id @default(autoincrement())
+  email             String              @unique
+  name              String?
+  passwordHash      String              @map("password_hash")
+  timeZone          String              @default("UTC") @map("time_zone")
+  dayRolloverHour   Int                 @default(4) @map("day_rollover_hour")
+  createdAt         DateTime            @default(now()) @onCreate(now())
+  updatedAt         DateTime            @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  loginSessions     LoginSession[]
+  ownedStudySets    StudySet[]          @relation("StudySetOwner")
+  studySetShares    StudySetShare[]     @relation("StudySetShareUser")
+  studyPresets      StudyPreset[]       @relation("StudyPresetOwner")
+  studySetSchedules StudySetSchedule[]  @relation("StudySetScheduleUser")
+  studySessions     StudySession[]
+  flashcardProgress FlashcardProgress[]
+
+  @@map("users")
+}
+
+model LoginSession {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @onCreate(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("login_sessions")
+}
+
+model StudySet {
+  id            Int                @id @default(autoincrement())
+  ownerId       Int                @map("owner_id")
+  title         String
+  description   String?
+  isPublic      Boolean            @default(false) @map("is_public")
+  createdAt     DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     DateTime           @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  owner         User               @relation("StudySetOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  flashcards    Flashcard[]
+  shares        StudySetShare[]
+  schedules     StudySetSchedule[] @relation("StudySetScheduleSet")
+  studySessions StudySession[]
+
+  @@index([ownerId, updatedAt])
+  @@map("study_sets")
+}
+
+model Flashcard {
+  id         Int                 @id @default(autoincrement())
+  studySetId Int                 @map("study_set_id")
+  front      String
+  back       String
+  position   Int                 @default(0)
+  createdAt  DateTime            @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt  DateTime            @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  studySet   StudySet            @relation(fields: [studySetId], references: [id], onDelete: Cascade)
+  attempts   StudyAttempt[]
+  progress   FlashcardProgress[]
+
+  @@index([studySetId, position])
+  @@map("flashcards")
+}
+
+model StudySetShare {
+  studySetId Int                     @map("study_set_id")
+  userId     Int                     @map("user_id")
+  permission StudySetSharePermission @default(READ)
+  createdAt  DateTime                @default(now()) @onCreate(now()) @map("created_at")
+
+  studySet   StudySet                @relation(fields: [studySetId], references: [id], onDelete: Cascade)
+  user       User                    @relation("StudySetShareUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([studySetId, userId])
+  @@index([userId])
+  @@map("study_set_shares")
+}
+
+model StudySession {
+  id              Int            @id @default(autoincrement())
+  userId          Int            @map("user_id")
+  studySetId      Int            @map("study_set_id")
+  studyPresetId   Int?           @map("study_preset_id")
+  mode            StudyMode      @default(NORMAL)
+  timeZone        String?        @map("time_zone")
+  dayRolloverHour Int?           @map("day_rollover_hour")
+  startedAt       DateTime       @default(now()) @onCreate(now()) @map("started_at")
+  endedAt         DateTime?      @map("ended_at")
+
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studySet        StudySet       @relation(fields: [studySetId], references: [id], onDelete: Cascade)
+  studyPreset     StudyPreset?   @relation("StudyPresetSessions", fields: [userId, studyPresetId], references: [userId, id], onDelete: Restrict)
+  attempts        StudyAttempt[]
+
+  @@index([userId, startedAt])
+  @@index([studyPresetId])
+  @@map("study_sessions")
+}
+
+model StudyAttempt {
+  id                       Int                @id @default(autoincrement())
+  studySessionId           Int                @map("study_session_id")
+  flashcardId              Int                @map("flashcard_id")
+  isCorrect                Boolean            @map("is_correct")
+  rating                   StudyReviewRating?
+  reviewStateBefore        StudyCardState?    @map("review_state_before")
+  reviewStateAfter         StudyCardState?    @map("review_state_after")
+  learningStepBefore       Int?               @map("learning_step_before")
+  learningStepAfter        Int?               @map("learning_step_after")
+  elapsedDays              Int?               @map("elapsed_days")
+  previousScheduledDays    Int?               @map("previous_scheduled_days")
+  scheduledDays            Int?               @map("scheduled_days")
+  scheduledIntervalSeconds Int?               @map("scheduled_interval_seconds")
+  previousDueAt            DateTime?          @map("previous_due_at")
+  nextDueAt                DateTime?          @map("next_due_at")
+  previousStability        Float?             @map("previous_stability")
+  stability                Float?
+  previousDifficulty       Float?             @map("previous_difficulty")
+  difficulty               Float?
+  responseTimeMs           Int?               @map("response_time_ms")
+  answeredAt               DateTime           @default(now()) @onCreate(now()) @map("answered_at")
+
+  studySession             StudySession       @relation(fields: [studySessionId], references: [id], onDelete: Cascade)
+  flashcard                Flashcard          @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@index([studySessionId, answeredAt])
+  @@index([flashcardId, answeredAt])
+  @@map("study_attempts")
+}
+
+model StudyPreset {
+  id                     Int                   @id @default(autoincrement())
+  userId                 Int                   @map("user_id")
+  name                   String
+  algorithmVersion       String                @default("fsrs-6.6.2") @map("algorithm_version")
+  desiredRetention       Float                 @default(0.9) @map("desired_retention")
+  fsrsParameters         Json(storage: jsonb)? @map("fsrs_parameters")
+  learningStepsSeconds   Int[]                 @default([60, 600]) @map("learning_steps_seconds")
+  relearningStepsSeconds Int[]                 @default([600]) @map("relearning_steps_seconds")
+  maximumIntervalDays    Int                   @default(36500) @map("maximum_interval_days")
+  newCardsPerDay         Int                   @default(20) @map("new_cards_per_day")
+  maximumReviewsPerDay   Int                   @default(200) @map("maximum_reviews_per_day")
+  createdAt              DateTime              @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt              DateTime              @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  owner                  User                  @relation("StudyPresetOwner", fields: [userId], references: [id], onDelete: Cascade)
+  setSchedules           StudySetSchedule[]    @relation("StudySetSchedulePreset")
+  studySessions          StudySession[]        @relation("StudyPresetSessions")
+
+  @@unique([userId, name])
+  @@unique([userId, id])
+  @@map("study_presets")
+}
+
+model StudySetSchedule {
+  userId     Int         @map("user_id")
+  studySetId Int         @map("study_set_id")
+  presetId   Int         @map("preset_id")
+  createdAt  DateTime    @default(now()) @onCreate(now()) @map("created_at")
+
+  user       User        @relation("StudySetScheduleUser", fields: [userId], references: [id], onDelete: Cascade)
+  studySet   StudySet    @relation("StudySetScheduleSet", fields: [studySetId], references: [id], onDelete: Cascade)
+  preset     StudyPreset @relation("StudySetSchedulePreset", fields: [userId, presetId], references: [userId, id], onDelete: Cascade)
+
+  @@id([userId, studySetId])
+  @@index([userId, presetId])
+  @@map("study_set_schedules")
+}
+
+model FlashcardProgress {
+  userId             Int            @map("user_id")
+  flashcardId        Int            @map("flashcard_id")
+  nextReviewAt       DateTime       @default(now()) @onCreate(now()) @map("next_review_at")
+  lastReviewedAt     DateTime?      @map("last_reviewed_at")
+  state              StudyCardState @default(NEW)
+  learningStep       Int?           @map("learning_step")
+  stability          Float?
+  difficulty         Float?
+  scheduledDays      Int            @default(0) @map("scheduled_days")
+  /// Retained so existing SM-2 progress can be migrated without discarding its values.
+  legacyIntervalDays Int            @default(0) @map("interval_days")
+  /// Retained so existing SM-2 progress can be migrated without discarding its values.
+  legacyEaseFactor   Float          @default(2.5) @map("ease_factor")
+  repetitions        Int            @default(0)
+  lapses             Int            @default(0)
+  updatedAt          DateTime       @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcard          Flashcard      @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@id([userId, flashcardId])
+  @@index([userId, nextReviewAt])
+  @@index([userId, state, nextReviewAt])
+  @@map("flashcard_progress")
+}
