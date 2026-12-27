@@ -28,6 +28,10 @@
       "model": "StudySession",
       "namespace": "public"
     },
+    "study_set_pins": {
+      "model": "StudySetPin",
+      "namespace": "public"
+    },
     "study_set_schedules": {
       "model": "StudySetSchedule",
       "namespace": "public"
@@ -1303,6 +1307,21 @@
                   "namespace": "public"
                 }
               },
+              "pins": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studySetId"
+                  ]
+                },
+                "to": {
+                  "model": "StudySetPin",
+                  "namespace": "public"
+                }
+              },
               "schedules": {
                 "cardinality": "1:N",
                 "on": {
@@ -1375,6 +1394,83 @@
               },
               "namespaceId": "public",
               "table": "study_sets"
+            }
+          },
+          "StudySetPin": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "studySetId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "studySet": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studySetId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StudySet",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "studySetId": {
+                  "column": "study_set_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "study_set_pins"
             }
           },
           "StudySetSchedule": {
@@ -1683,6 +1779,21 @@
                 },
                 "to": {
                   "model": "StudySet",
+                  "namespace": "public"
+                }
+              },
+              "pinnedStudySets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "StudySetPin",
                   "namespace": "public"
                 }
               },
@@ -2841,6 +2952,99 @@
               },
               "uniques": []
             },
+            "study_set_pins": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "study_set_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "study_set_pins_study_set_id_idx_177dfdf7"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "study_set_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "study_set_pins"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "study_sets"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "study_set_pins_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "study_set_pins"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "study_set_id"
+                  ],
+                  "name": "study_set_pins_study_set_id_idx_177dfdf7",
+                  "prefix": "study_set_pins_study_set_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "study_set_pins_user_id_idx_6c952402",
+                  "prefix": "study_set_pins_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "user_id",
+                  "study_set_id"
+                ]
+              },
+              "uniques": []
+            },
             "study_set_schedules": {
               "columns": {
                 "created_at": {
@@ -3317,10 +3521,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "718e93d0c4102dadcf28071f3a1fa127668fa379b79abcc7ccbb6890304e2715"
+    "storageHash": "581d073bfb0ff2ff3bb95919104f5de9dff0d4d88bb29951f09bf43b4e0bc261"
   },
   "execution": {
-    "executionHash": "c063567384257df1a5f9b8c7c9150a32b4b5aaf19d6b7c04947bb086ca9b7e6b",
+    "executionHash": "754eb537f675e754fedc9bd9ac30b237281966870910c89b694579fa98b29521",
     "mutations": {
       "defaults": [
         {
@@ -3467,6 +3671,20 @@
           "ref": {
             "entry": "study_sessions",
             "field": "started_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "study_set_pins",
+            "field": "created_at",
             "namespace": "public"
           }
         },

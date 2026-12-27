@@ -49,6 +49,7 @@ model User {
   loginSessions     LoginSession[]
   ownedStudySets    StudySet[]          @relation("StudySetOwner")
   studySetShares    StudySetShare[]     @relation("StudySetShareUser")
+  pinnedStudySets   StudySetPin[]
   studyPresets      StudyPreset[]       @relation("StudyPresetOwner")
   studySetSchedules StudySetSchedule[]  @relation("StudySetScheduleUser")
   studySessions     StudySession[]
@@ -83,6 +84,7 @@ model StudySet {
   owner         User               @relation("StudySetOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   flashcards    Flashcard[]
   shares        StudySetShare[]
+  pins          StudySetPin[]
   schedules     StudySetSchedule[] @relation("StudySetScheduleSet")
   studySessions StudySession[]
 
@@ -119,6 +121,19 @@ model StudySetShare {
   @@id([studySetId, userId])
   @@index([userId])
   @@map("study_set_shares")
+}
+
+model StudySetPin {
+  userId     Int      @map("user_id")
+  studySetId Int      @map("study_set_id")
+  createdAt  DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studySet   StudySet @relation(fields: [studySetId], references: [id], onDelete: Cascade)
+
+  @@id([userId, studySetId])
+  @@index([studySetId])
+  @@map("study_set_pins")
 }
 
 model StudySession {

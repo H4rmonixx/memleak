@@ -132,6 +132,22 @@ async function seed() {
       });
     }
 
+    async function ensureStudySetPin(userId: number, studySetId: number) {
+      const existing = await tx.orm.public.StudySetPin.where({
+        userId,
+        studySetId,
+      }).first();
+
+      if (existing) {
+        return existing;
+      }
+
+      return tx.orm.public.StudySetPin.create({
+        userId,
+        studySetId,
+      });
+    }
+
     async function ensureFlashcards(
       studySetId: number,
       seeds: { front: string; back: string; position: number }[],
@@ -314,11 +330,23 @@ async function seed() {
       "A private set shared with the demo reader.",
       false,
     );
+    const readerPublicSet = await ensureStudySet(
+      reader.id,
+      "Spanish basics",
+      "A public starter set shared by the demo reader.",
+      true,
+    );
 
     await ensureStudySetSchedule(owner.id, publicSet.id, ownerPreset.id);
     await ensureStudySetSchedule(owner.id, sharedSet.id, ownerPreset.id);
     await ensureStudySetSchedule(reader.id, publicSet.id, readerPreset.id);
     await ensureStudySetSchedule(reader.id, sharedSet.id, readerPreset.id);
+    await ensureStudySetSchedule(
+      reader.id,
+      readerPublicSet.id,
+      readerPreset.id,
+    );
+    await ensureStudySetPin(reader.id, publicSet.id);
 
     const publicCards = await ensureFlashcards(publicSet.id, [
       { front: "hello", back: "cześć", position: 0 },
@@ -336,6 +364,11 @@ async function seed() {
         back: "Poproszę kawę.",
         position: 1,
       },
+    ]);
+    await ensureFlashcards(readerPublicSet.id, [
+      { front: "hola", back: "cześć", position: 0 },
+      { front: "por favor", back: "proszę", position: 1 },
+      { front: "gracias", back: "dziękuję", position: 2 },
     ]);
 
     const existingShare = await tx.orm.public.StudySetShare.where({

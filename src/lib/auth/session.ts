@@ -3,6 +3,11 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import {
+  isValidSessionToken,
+  SESSION_COOKIE_NAME,
+} from "@/lib/auth/session-cookie";
 import { db } from "@/prisma/db";
 
 export type CurrentUser = {
@@ -13,18 +18,9 @@ export type CurrentUser = {
 };
 
 const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
-const SESSION_COOKIE =
-  process.env["NODE_ENV"] === "production"
-    ? "__Host-memleak_session"
-    : "memleak_session";
-const SESSION_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 function hashSessionToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
-}
-
-function isSessionToken(token: string) {
-  return SESSION_TOKEN_PATTERN.test(token);
 }
 
 export async function createLoginSession(userId: number) {
@@ -38,7 +34,7 @@ export async function createLoginSession(userId: number) {
   });
 
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, token, {
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env["NODE_ENV"] === "production",
     sameSite: "lax",
@@ -49,9 +45,9 @@ export async function createLoginSession(userId: number) {
 }
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
 
-  if (!token || !isSessionToken(token)) {
+  if (!isValidSessionToken(token)) {
     return null;
   }
 
@@ -83,11 +79,20 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   };
 }
 
+export async function requireCurrentUser(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  return user;
+}
+
 export async function revokeCurrentSession() {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
-  if (token && isSessionToken(token)) {
+  if (isValidSessionToken(token)) {
     await db.orm.public.LoginSession
       .where({
         tokenHash: hashSessionToken(token),
@@ -96,5 +101,5 @@ export async function revokeCurrentSession() {
       .updateFirst({ revokedAt: new Date() });
   }
 
-  cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete(SESSION_COOKIE_NAME);
 }

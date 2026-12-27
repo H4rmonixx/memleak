@@ -1,0 +1,195 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from "react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+
+export type DropdownButtonItem = {
+  id: string;
+  label: ReactNode;
+  icon?: ReactNode;
+} & (
+  | {
+      href: string;
+      action?: never;
+      fields?: never;
+    }
+  | {
+      action: (formData: FormData) => void | Promise<void>;
+      fields?: readonly { name: string; value: string }[];
+      href?: never;
+    }
+);
+
+type DropdownButtonProps = {
+  label: ReactNode;
+  items: DropdownButtonItem[];
+  ariaLabel?: string;
+  buttonClassName?: string;
+  menuClassName?: string;
+  itemClassName?: string;
+  inline?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  showChevron?: boolean;
+  onNavigate?: () => void;
+};
+
+export function DropdownButton({
+  label,
+  items,
+  ariaLabel,
+  buttonClassName = "",
+  menuClassName,
+  itemClassName,
+  inline = false,
+  open: controlledOpen,
+  onOpenChange,
+  showChevron = true,
+  onNavigate,
+}: DropdownButtonProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const updateOpen = useCallback((nextOpen: boolean) => {
+    if (controlledOpen === undefined) {
+      setUncontrolledOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
+  }, [controlledOpen, onOpenChange]);
+
+  useEffect(() => {
+    if (!open || inline) {
+      return;
+    }
+
+    function closeOnOutsideClick(event: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        updateOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [inline, open, updateOpen]);
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Escape" || !open) {
+      return;
+    }
+
+    event.stopPropagation();
+    updateOpen(false);
+    if (inline) {
+      onNavigate?.();
+    } else {
+      triggerRef.current?.focus();
+    }
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      onKeyDown={handleKeyDown}
+      className={inline ? "w-full" : "relative inline-block text-left"}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => updateOpen(!open)}
+        className={`inline-flex cursor-pointer items-center ${
+          inline ? "w-full justify-between" : ""
+        } ${buttonClassName}`}
+      >
+        {label}
+        {showChevron && (
+          <ChevronDown
+            aria-hidden="true"
+            className={`h-4 w-4 transition-transform ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        )}
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className={
+            menuClassName ??
+            (inline
+              ? "mt-2 flex flex-col gap-1 border-l-2 border-violet-200"
+              : "absolute right-0 z-20 mt-2 w-48 rounded-md border border-zinc-200 bg-white shadow-md")
+          }
+        >
+          {items.map((item) =>
+            item.action ? (
+              <form key={item.id} action={item.action}>
+                {item.fields?.map((field) => (
+                  <input
+                    key={field.name}
+                    type="hidden"
+                    name={field.name}
+                    value={field.value}
+                  />
+                ))}
+                <button
+                  type="submit"
+                  role="menuitem"
+                  className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+                >
+                  {item.icon && (
+                    <span
+                      aria-hidden="true"
+                      className="flex shrink-0 items-center"
+                    >
+                      {item.icon}
+                    </span>
+                  )}
+                  {item.label}
+                </button>
+              </form>
+            ) : (
+              <Link
+                key={item.id}
+                href={item.href}
+                role="menuitem"
+                onClick={() => {
+                  updateOpen(false);
+                  onNavigate?.();
+                }}
+                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+              >
+                {item.icon && (
+                  <span
+                    aria-hidden="true"
+                    className="flex shrink-0 items-center"
+                  >
+                    {item.icon}
+                  </span>
+                )}
+                {item.label}
+              </Link>
+            ),
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

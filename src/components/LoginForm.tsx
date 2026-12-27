@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { loginAction } from "@/app/actions/auth";
+import { loginAction, type LoginActionState } from "@/app/actions/auth";
+import { FormField } from "@/components/forms/FormField";
 import { Logo } from "@/components/Logo";
 
-const initialState = { error: null as string | null };
+const initialState: LoginActionState = { error: null };
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginAction, initialState);
@@ -26,41 +27,24 @@ export function LoginForm() {
       </div>
 
       <form action={formAction} className="space-y-5">
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
-          >
-            Adres e-mail
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="username"
-            maxLength={254}
-            required
-            className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-violet-600 focus:ring-2 focus:ring-violet-100"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
-          >
-            Hasło
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            maxLength={1024}
-            required
-            className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-violet-600 focus:ring-2 focus:ring-violet-100"
-          />
-        </div>
+        <FormField
+          id="email"
+          name="email"
+          label="Adres e-mail"
+          type="email"
+          autoComplete="username"
+          maxLength={254}
+          required
+        />
+        <FormField
+          id="password"
+          name="password"
+          label="Hasło"
+          type="password"
+          autoComplete="current-password"
+          maxLength={1024}
+          required
+        />
 
         {state.error && (
           <p

@@ -32,14 +32,14 @@ export async function createStudySessionAction(
     studySetId > 2_147_483_647
   ) {
     return {
-      error: "Nieprawidłowy zestaw do nauki.",
+      error: "Invalid study set.",
       studySetId: null,
     };
   }
 
   if (rawMode !== "normal" && rawMode !== "spaced_repetition") {
     return {
-      error: "Nieprawidłowy tryb nauki.",
+      error: "Invalid study mode.",
       studySetId,
     };
   }
@@ -57,7 +57,7 @@ export async function createStudySessionAction(
 
     if (!sharedStudySet) {
       return {
-        error: "Nie masz dostępu do tego zestawu.",
+        error: "You don't have access to this study set.",
         studySetId,
       };
     }
@@ -81,7 +81,7 @@ export async function createStudySessionAction(
 
     if (studyPresetId === null) {
       return {
-        error: "Brak presetu FSRS przypisanego do tego użytkownika.",
+        error: "No FSRS preset is assigned to this user.",
         studySetId,
       };
     }
