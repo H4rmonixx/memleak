@@ -1,47 +1,61 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Activity, BookOpen, CircleCheck } from "lucide-react";
 import { DashboardHero } from "@/components/dashboard/DashboardHero";
+import { CreateStudySetModal } from "@/components/dashboard/CreateStudySetModal";
 import { PublicStudySetLibraryModal } from "@/components/dashboard/PublicStudySetLibraryModal";
+import { ShareStudySetModal } from "@/components/dashboard/ShareStudySetModal";
 import { StudySetPreviewModal } from "@/components/dashboard/StudySetPreviewModal";
 import { StudySetCollectionTabs } from "@/components/dashboard/StudySetCollectionTabs";
 import { countNoun } from "@/components/dashboard/countNoun";
-import type { DashboardStudySet } from "@/components/dashboard/types";
+import type {
+  DashboardFriend,
+  DashboardStudySet,
+} from "@/components/dashboard/types";
+
+type DashboardModal =
+  | { type: "public-library" }
+  | { type: "study-set-preview"; studySetId: number }
+  | { type: "share-study-set"; studySetId: number };
 
 export function StudySetDashboard({
   ownedSets,
   sharedSets,
   publicLibrarySets,
+  friends,
   completedSessionCount,
   activeSessionCount,
 }: {
   ownedSets: DashboardStudySet[];
   sharedSets: DashboardStudySet[];
   publicLibrarySets: DashboardStudySet[];
+  friends: DashboardFriend[];
   completedSessionCount: number;
   activeSessionCount: number;
 }) {
+  const router = useRouter();
   const pinnedPublicSets = publicLibrarySets.filter(
     (studySet) => studySet.isPinned,
   );
   const sets = [...ownedSets, ...sharedSets, ...publicLibrarySets];
-  const [selectedSetId, setSelectedSetId] = useState<number | null>(null);
-  const [libraryOpen, setLibraryOpen] = useState(false);
-  const selectedSet =
-    sets.find((studySet) => studySet.id === selectedSetId) ?? null;
+  const [modalStack, setModalStack] = useState<DashboardModal[]>([]);
+  const [createSetOpen, setCreateSetOpen] = useState(false);
 
   function selectStudySet(id: number) {
-    setSelectedSetId(id);
+    setModalStack((stack) => [
+      ...stack,
+      { type: "study-set-preview", studySetId: id },
+    ]);
   }
 
-  function closePreview() {
-    setSelectedSetId(null);
+  function closeTopModal() {
+    setModalStack((stack) => stack.slice(0, -1));
   }
 
-  function selectFromLibrary(id: number) {
-    setLibraryOpen(false);
-    setSelectedSetId(id);
+  function openLibrary() {
+    setModalStack((stack) => [...stack, { type: "public-library" }]);
   }
 
   return (
@@ -86,23 +100,72 @@ export function StudySetDashboard({
           sharedSets={sharedSets}
           pinnedPublicSets={pinnedPublicSets}
           onSelect={selectStudySet}
-          onOpenLibrary={() => setLibraryOpen(true)}
+          onOpenLibrary={openLibrary}
+          onCreateSet={() => setCreateSetOpen(true)}
         />
       </div>
 
-      {selectedSet && (
-        <StudySetPreviewModal
-          key={selectedSet.id}
-          studySet={selectedSet}
-          onClose={closePreview}
-        />
-      )}
-      {libraryOpen && (
-        <PublicStudySetLibraryModal
-          sets={publicLibrarySets}
-          onClose={() => setLibraryOpen(false)}
-          onSelect={selectFromLibrary}
-        />
+      {modalStack.map((modal, index) => {
+        const isActive = index === modalStack.length - 1;
+        const zIndex = 60 + (index + 1) * 10;
+
+        if (modal.type === "public-library") {
+          return (
+            <PublicStudySetLibraryModal
+              key={`public-library-${index}`}
+              sets={publicLibrarySets}
+              isActive={isActive}
+              onClose={closeTopModal}
+              onSelect={selectStudySet}
+              zIndex={zIndex}
+            />
+          );
+        }
+
+        const studySet = sets.find(
+          (set) => set.id === modal.studySetId,
+        );
+        if (!studySet) {
+          return null;
+        }
+
+        if (modal.type === "study-set-preview") {
+          return (
+            <StudySetPreviewModal
+              key={`study-set-preview-${index}`}
+              studySet={studySet}
+              isActive={isActive}
+              onClose={closeTopModal}
+              onShare={() =>
+                setModalStack((stack) => [
+                  ...stack,
+                  { type: "share-study-set", studySetId: studySet.id },
+                ])
+              }
+              onPlaySession={(sessionId, mode) =>
+                router.push(
+                  `/sets/${studySet.id}/flashcards?sessionId=${sessionId}&mode=${mode}`,
+                )
+              }
+              zIndex={zIndex}
+            />
+          );
+        }
+
+        return (
+          <ShareStudySetModal
+            key={`share-study-set-${index}`}
+            studySetId={studySet.id}
+            friends={friends}
+            sharedUserIds={studySet.sharedWithUserIds}
+            isActive={isActive}
+            onClose={closeTopModal}
+            zIndex={zIndex}
+          />
+        );
+      })}
+      {createSetOpen && (
+        <CreateStudySetModal onClose={() => setCreateSetOpen(false)} />
       )}
     </>
   );

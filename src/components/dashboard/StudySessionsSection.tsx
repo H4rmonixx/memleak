@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Plus } from "lucide-react";
 import {
   createStudySessionAction,
   type CreateStudySessionState,
 } from "@/app/actions/study-sessions";
 import { DropdownButton } from "@/components/DropdownButton";
-import { TabbedSection } from "@/components/TabbedSection";
-import type { TabbedSectionTab } from "@/components/TabbedSection";
+import { Select } from "@/components/Select";
+import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection";
 import { countNoun } from "@/components/dashboard/countNoun";
 import type { DashboardStudySession } from "@/components/dashboard/types";
 
@@ -22,11 +22,13 @@ export function StudySessionsSection({
   sessions,
   menuOpen,
   onMenuOpenChange,
+  onPlaySession,
 }: {
   studySetId: number;
   sessions: DashboardStudySession[];
   menuOpen: boolean;
   onMenuOpenChange: (open: boolean) => void;
+  onPlaySession: (sessionId: number, mode: "flashcards") => void;
 }) {
   const [actionState, formAction, pending] = useActionState(
     createStudySessionAction,
@@ -42,6 +44,7 @@ export function StudySessionsSection({
         <StudySessionList
           sessions={activeSessions}
           emptyMessage="No active study sessions."
+          onPlaySession={onPlaySession}
         />
       ),
     },
@@ -144,9 +147,11 @@ export function StudySessionsSection({
 function StudySessionList({
   sessions,
   emptyMessage,
+  onPlaySession,
 }: {
   sessions: DashboardStudySession[];
   emptyMessage: string;
+  onPlaySession?: (sessionId: number, mode: "flashcards") => void;
 }) {
   if (sessions.length === 0) {
     return (
@@ -181,8 +186,44 @@ function StudySessionList({
           >
             {session.endedAt ? "Completed" : "In progress"}
           </span>
+          {!session.endedAt && onPlaySession && (
+            <ActiveSessionActions
+              sessionId={session.id}
+              onPlay={(mode) => onPlaySession(session.id, mode)}
+            />
+          )}
         </li>
       ))}
     </ul>
+  );
+}
+
+function ActiveSessionActions({
+  sessionId,
+  onPlay,
+}: {
+  sessionId: number;
+  onPlay: (mode: "flashcards") => void;
+}) {
+  const [selectedMode, setSelectedMode] = useState<"flashcards">("flashcards");
+
+  return (
+    <div className="flex items-center gap-2">
+      <Select
+        id={`session-mode-${sessionId}`}
+        ariaLabel={`Study mode for session ${sessionId}`}
+        value={selectedMode}
+        options={[{ value: "flashcards", label: "Flashcards" }]}
+        onChange={setSelectedMode}
+        className="min-w-36"
+      />
+      <button
+        type="button"
+        onClick={() => onPlay(selectedMode)}
+        className="rounded-lg cursor-pointer bg-violet-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+      >
+        Play
+      </button>
+    </div>
   );
 }

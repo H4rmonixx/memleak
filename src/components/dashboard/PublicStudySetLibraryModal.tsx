@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { X } from "lucide-react";
+import { ModalBackdrop } from "@/components/ModalBackdrop";
+import { SearchInput } from "@/components/SearchInput";
 import { PublicStudySetPinButton } from "@/components/dashboard/PublicStudySetPinButton";
 import { StudySetGrid } from "@/components/dashboard/StudySetGrid";
 import type { DashboardStudySet } from "@/components/dashboard/types";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 export function PublicStudySetLibraryModal({
   sets,
+  isActive,
   onClose,
   onSelect,
+  zIndex,
 }: {
   sets: DashboardStudySet[];
+  isActive: boolean;
   onClose: () => void;
   onSelect: (id: number) => void;
+  zIndex?: number;
 }) {
   const [query, setQuery] = useState("");
   const filteredSets = useMemo(() => {
@@ -31,33 +38,22 @@ export function PublicStudySetLibraryModal({
     );
   }, [query, sets]);
 
-  useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    }
-
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  useEscapeKey(onClose, isActive);
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-6"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
+    <ModalBackdrop
+      className="z-[70]"
+      onClose={isActive ? onClose : undefined}
+      zIndex={zIndex}
     >
       <section
         role="dialog"
-        aria-modal="true"
+        aria-modal={isActive}
+        inert={!isActive}
         aria-labelledby="public-study-set-library-title"
         className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 sm:px-7">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-6 sm:px-7">
           <div>
             <h2
               id="public-study-set-library-title"
@@ -81,20 +77,14 @@ export function PublicStudySetLibraryModal({
             Pin public study sets to your dashboard while they remain owned by
             their creators.
           </p>
-          <label className="relative mb-5 block max-w-xl">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search sets or creators…"
-              aria-label="Search the public study set library"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-            />
-          </label>
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Search sets or creators…"
+            ariaLabel="Search the public study set library"
+            labelClassName="relative mb-5 block max-w-xl"
+            inputClassName="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+          />
 
           {filteredSets.length > 0 ? (
             <StudySetGrid
@@ -117,6 +107,6 @@ export function PublicStudySetLibraryModal({
           )}
         </div>
       </section>
-    </div>
+    </ModalBackdrop>
   );
 }

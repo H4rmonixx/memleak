@@ -134,7 +134,7 @@ export function DropdownButton({
           className={
             menuClassName ??
             (inline
-              ? "mt-2 flex flex-col gap-1 border-l-2 border-violet-200"
+              ? "mt-2 flex flex-col gap-1 border-violet-200"
               : "absolute right-0 z-20 mt-2 w-48 rounded-md border border-zinc-200 bg-white shadow-md")
           }
         >
@@ -152,6 +152,10 @@ export function DropdownButton({
                 <button
                   type="submit"
                   role="menuitem"
+                  onClick={() => {
+                    updateOpen(false);
+                    onNavigate?.();
+                  }}
                   className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
                 >
                   {item.icon && (

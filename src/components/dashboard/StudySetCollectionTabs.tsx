@@ -2,8 +2,8 @@
 
 import { BookOpen, Globe2, Share2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { TabbedSection } from "@/components/TabbedSection";
-import type { TabbedSectionTab } from "@/components/TabbedSection";
+import Link from "next/link";
+import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection";
 import { PublicStudySetPinButton } from "@/components/dashboard/PublicStudySetPinButton";
 import { StudySetSection } from "@/components/dashboard/StudySetSection";
 import type { DashboardStudySet } from "@/components/dashboard/types";
@@ -16,12 +16,14 @@ export function StudySetCollectionTabs({
   pinnedPublicSets,
   onSelect,
   onOpenLibrary,
+  onCreateSet,
 }: {
   ownedSets: DashboardStudySet[];
   sharedSets: DashboardStudySet[];
   pinnedPublicSets: DashboardStudySet[];
   onSelect: (id: number) => void;
   onOpenLibrary: () => void;
+  onCreateSet: () => void;
 }) {
   const tabs: {
     id: CollectionTab;
@@ -90,10 +92,19 @@ export function StudySetCollectionTabs({
               <button
                 type="button"
                 onClick={onOpenLibrary}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
               >
                 <Globe2 aria-hidden="true" className="size-4" />
                 Public library
+              </button>
+            ) : tab.id === "owned" ? (
+              <button
+                type="button"
+                onClick={onCreateSet}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+              >
+                <BookOpen aria-hidden="true" className="size-4" />
+                Create study set
               </button>
             ) : undefined
           }
@@ -105,7 +116,17 @@ export function StudySetCollectionTabs({
                     isPinned
                   />
                 )
-              : undefined
+              : tab.id === "owned"
+                ? (studySet) => (
+                    <Link
+                      href={`/sets/${studySet.id}/edit`}
+                      onClick={(event) => event.stopPropagation()}
+                      className="inline-flex cursor-pointer items-center justify-center rounded-md border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-800 transition hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+                    >
+                      Edit
+                    </Link>
+                  )
+                : undefined
           }
         />
       ),

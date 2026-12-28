@@ -5,6 +5,11 @@ export type DashboardStudySession = {
   endedAt: string | null;
 };
 
+export type DashboardFriend = {
+  id: number;
+  name: string | null;
+};
+
 export type DashboardStudySet = {
   id: number;
   title: string;
@@ -15,6 +20,7 @@ export type DashboardStudySet = {
   creatorName: string | null;
   permission: "read" | "edit" | null;
   isPinned: boolean;
+  sharedWithUserIds: number[];
   flashcards: {
     id: number;
     front: string;

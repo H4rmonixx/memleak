@@ -7,6 +7,7 @@ import type {
   DashboardStudySet,
 } from "@/components/dashboard/types";
 import { requireCurrentUser } from "@/lib/auth/session";
+import { listFriends } from "@/lib/friends/friendships";
 import { db } from "@/prisma/db";
 
 export default function DashboardPage() {
@@ -51,9 +52,11 @@ async function DashboardContent() {
     publicStudySets,
     studySetPins,
     studySessions,
+    friends,
   ] = await Promise.all([
       db.orm.public.StudySet.where({ ownerId: user.id })
         .select("id", "title", "description", "isPublic", "updatedAt")
+        .include("shares", (shares) => shares.select("userId"))
         .include("flashcards", (flashcards) =>
           flashcards
             .select("id", "front", "back", "position")
@@ -92,6 +95,7 @@ async function DashboardContent() {
         .select("id", "studySetId", "mode", "startedAt", "endedAt")
         .orderBy((studySession) => studySession.startedAt.desc())
         .all(),
+      listFriends(user.id),
     ]);
 
   const formatDate = new Intl.DateTimeFormat("en-US", {
@@ -127,12 +131,8 @@ async function DashboardContent() {
     creatorName: null,
     permission: null,
     isPinned: false,
-    flashcards: studySet.flashcards.map((flashcard) => ({
-      id: flashcard.id,
-      front: flashcard.front,
-      back: flashcard.back,
-      position: flashcard.position,
-    })),
+    sharedWithUserIds: studySet.shares.map((share) => share.userId),
+    flashcards: studySet.flashcards,
     sessions: sessionsBySet.get(studySet.id) ?? [],
   }));
 
@@ -154,12 +154,8 @@ async function DashboardContent() {
           creatorName: studySet.owner?.name ?? null,
           permission: share.permission,
           isPinned: false,
-          flashcards: studySet.flashcards.map((flashcard) => ({
-            id: flashcard.id,
-            front: flashcard.front,
-            back: flashcard.back,
-            position: flashcard.position,
-          })),
+          sharedWithUserIds: [],
+          flashcards: studySet.flashcards,
           sessions: sessionsBySet.get(studySet.id) ?? [],
         },
       ];
@@ -181,12 +177,8 @@ async function DashboardContent() {
       creatorName: studySet.owner?.name ?? null,
       permission: null,
       isPinned: pinnedStudySetIds.has(studySet.id),
-      flashcards: studySet.flashcards.map((flashcard) => ({
-        id: flashcard.id,
-        front: flashcard.front,
-        back: flashcard.back,
-        position: flashcard.position,
-      })),
+      sharedWithUserIds: [],
+      flashcards: studySet.flashcards,
       sessions: sessionsBySet.get(studySet.id) ?? [],
     }));
 
@@ -195,6 +187,7 @@ async function DashboardContent() {
       ownedSets={ownedSets}
       sharedSets={sharedSets}
       publicLibrarySets={publicLibrarySets}
+      friends={friends}
       completedSessionCount={completedSessionCount}
       activeSessionCount={activeSessionCount}
     />

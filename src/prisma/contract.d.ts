@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'581d073bfb0ff2ff3bb95919104f5de9dff0d4d88bb29951f09bf43b4e0bc261'>;
+  StorageHashBase<'d079b4e38f13dbcb21f22953a7d336e8ed711d5da76d69f4fbe766c14eb30a17'>;
 export type ExecutionHash =
-  ExecutionHashBase<'754eb537f675e754fedc9bd9ac30b237281966870910c89b694579fa98b29521'>;
+  ExecutionHashBase<'3ecb8473998b63164cac24be263817b9107c67e5a953d62435af0f29558773a4'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -422,6 +422,14 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'flashcard' | 'user';
   };
+  export type public_Friendship = {
+    createdAt: FieldOutputTypes['public']['Friendship']['createdAt'];
+    friendId: FieldOutputTypes['public']['Friendship']['friendId'];
+    userId: FieldOutputTypes['public']['Friendship']['userId'];
+    friend: public_User;
+    user: public_User;
+    readonly [RelationKeys]?: 'friend' | 'user';
+  };
   export type public_LoginSession = {
     createdAt: FieldOutputTypes['public']['LoginSession']['createdAt'];
     expiresAt: FieldOutputTypes['public']['LoginSession']['expiresAt'];
@@ -547,18 +555,22 @@ export namespace Models {
     timeZone: FieldOutputTypes['public']['User']['timeZone'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     flashcardProgress: public_FlashcardProgress[];
+    initiatedFriendships: public_Friendship[];
     loginSessions: public_LoginSession[];
     ownedStudySets: public_StudySet[];
     pinnedStudySets: public_StudySetPin[];
+    receivedFriendships: public_Friendship[];
     studyPresets: public_StudyPreset[];
     studySessions: public_StudySession[];
     studySetSchedules: public_StudySetSchedule[];
     studySetShares: public_StudySetShare[];
     readonly [RelationKeys]?:
       | 'flashcardProgress'
+      | 'initiatedFriendships'
       | 'loginSessions'
       | 'ownedStudySets'
       | 'pinnedStudySets'
+      | 'receivedFriendships'
       | 'studyPresets'
       | 'studySessions'
       | 'studySetSchedules'
@@ -570,6 +582,7 @@ export declare const models: {
   public: {
     Flashcard: Models.public_Flashcard;
     FlashcardProgress: Models.public_FlashcardProgress;
+    Friendship: Models.public_Friendship;
     LoginSession: Models.public_LoginSession;
     StudyAttempt: Models.public_StudyAttempt;
     StudyPreset: Models.public_StudyPreset;
@@ -854,6 +867,72 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'study_sets';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly friendships: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly friend_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['user_id', 'friend_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'friendships_friend_id_idx_c4c059a1';
+                  readonly prefix: 'friendships_friend_id_idx';
+                  readonly columns: readonly ['friend_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'friendships_user_id_idx_6c952402';
+                  readonly prefix: 'friendships_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'friendships';
+                    readonly columns: readonly ['friend_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'friendships';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1844,6 +1923,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Flashcard';
     };
+    readonly friendships: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Friendship';
+    };
     readonly login_sessions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LoginSession';
@@ -2079,6 +2162,55 @@ type ContractBase = Omit<
                 readonly stability: { readonly column: 'stability' };
                 readonly state: { readonly column: 'state' };
                 readonly updatedAt: { readonly column: 'updated_at' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly Friendship: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly friendId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly friend: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['friendId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'friendships';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly friendId: { readonly column: 'friend_id' };
                 readonly userId: { readonly column: 'user_id' };
               };
             };
@@ -2880,6 +3012,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly initiatedFriendships: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Friendship';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly loginSessions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2911,6 +3054,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly receivedFriendships: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Friendship';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['friendId'];
                 };
               };
               readonly studyPresets: {
@@ -3118,6 +3272,18 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'flashcards';
             readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'friendships';
+            readonly field: 'created_at';
             readonly namespace: 'public';
           };
         },

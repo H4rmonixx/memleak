@@ -1,44 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Share2, X } from "lucide-react";
+import Link from "next/link";
+import { ModalBackdrop } from "@/components/ModalBackdrop";
 import { FlashcardPreview } from "@/components/dashboard/FlashcardPreview";
 import { StudySessionsSection } from "@/components/dashboard/StudySessionsSection";
 import type { DashboardStudySet } from "@/components/dashboard/types";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 export function StudySetPreviewModal({
   studySet,
+  isActive,
   onClose,
+  onShare,
+  onPlaySession,
+  zIndex,
 }: {
   studySet: DashboardStudySet;
+  isActive: boolean;
   onClose: () => void;
+  onShare: () => void;
+  onPlaySession: (sessionId: number, mode: "flashcards") => void;
+  zIndex?: number;
 }) {
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
 
-  useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        if (sessionMenuOpen) {
-          setSessionMenuOpen(false);
-        } else {
-          onClose();
-        }
-      }
+  useEscapeKey(() => {
+    if (sessionMenuOpen) {
+      setSessionMenuOpen(false);
+    } else {
+      onClose();
     }
-
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [onClose, sessionMenuOpen]);
+  }, isActive);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6">
+    <ModalBackdrop
+      className="z-[80]"
+      onClose={isActive ? onClose : undefined}
+      zIndex={zIndex}
+    >
       <section
         role="dialog"
-        aria-modal="true"
+        aria-modal={isActive}
+        inert={!isActive}
         aria-labelledby="study-set-modal-title"
         className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
       >
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-violet-100 px-4 py-4 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-violet-100 px-4 py-6 sm:px-6">
           <div className="min-w-0">
             <h2
               id="study-set-modal-title"
@@ -67,14 +76,35 @@ export function StudySetPreviewModal({
               </p>
             )}
           </div>
-          <button
-            type="button"
-            aria-label="Close preview"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-700"
-          >
-            <X className="size-5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {studySet.ownership === "owned" && (
+              <>
+                <button
+                  type="button"
+                  onClick={onShare}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-violet-200 px-3 py-2 text-sm font-semibold text-violet-800 transition hover:border-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+                >
+                  <Share2 aria-hidden="true" className="size-4" />
+                  Share
+                </button>
+                <Link
+                  href={`/sets/${studySet.id}/edit`}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-violet-200 px-3 py-2 text-sm font-semibold text-violet-800 transition hover:border-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+                >
+                  <Pencil aria-hidden="true" className="size-4" />
+                  Edit
+                </Link>
+              </>
+            )}
+            <button
+              type="button"
+              aria-label="Close preview"
+              onClick={onClose}
+              className="cursor-pointer rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-700"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
         </div>
 
         <div className="overflow-y-auto bg-slate-50/70 p-4 sm:p-5">
@@ -85,6 +115,7 @@ export function StudySetPreviewModal({
               sessions={studySet.sessions}
               menuOpen={sessionMenuOpen}
               onMenuOpenChange={setSessionMenuOpen}
+              onPlaySession={onPlaySession}
             />
           </div>
           <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -95,6 +126,6 @@ export function StudySetPreviewModal({
           </div>
         </div>
       </section>
-    </div>
+    </ModalBackdrop>
   );
 }

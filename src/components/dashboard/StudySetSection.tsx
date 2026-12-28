@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Search } from "lucide-react";
+import { SearchInput } from "@/components/SearchInput";
 import { StudySetGrid } from "@/components/dashboard/StudySetGrid";
 import type { DashboardStudySet } from "@/components/dashboard/types";
 
@@ -52,33 +52,25 @@ export function StudySetSection({
     <section aria-labelledby={`${id}-title`} className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h2
-              id={`${id}-title`}
-              className="text-xl font-bold tracking-tight text-slate-950"
-            >
-              {title}
-            </h2>
-          </div>
+          <h2
+            id={`${id}-title`}
+            className="text-xl font-bold tracking-tight text-slate-950"
+          >
+            {title}
+          </h2>
           <p className="mt-1 text-sm text-slate-500">{description}</p>
         </div>
         {headerAction}
       </div>
 
-      <label className="relative block max-w-md">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={searchPlaceholder}
-          aria-label={`Search in section: ${title}`}
-          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-        />
-      </label>
+      <SearchInput
+        value={query}
+        onChange={setQuery}
+        placeholder={searchPlaceholder}
+        ariaLabel={`Search in section: ${title}`}
+        labelClassName="relative block max-w-md"
+        inputClassName="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+      />
 
       {filteredSets.length > 0 ? (
         <StudySetGrid

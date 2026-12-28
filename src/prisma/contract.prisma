@@ -46,16 +46,32 @@ model User {
   createdAt         DateTime            @default(now()) @onCreate(now())
   updatedAt         DateTime            @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
 
-  loginSessions     LoginSession[]
-  ownedStudySets    StudySet[]          @relation("StudySetOwner")
-  studySetShares    StudySetShare[]     @relation("StudySetShareUser")
-  pinnedStudySets   StudySetPin[]
-  studyPresets      StudyPreset[]       @relation("StudyPresetOwner")
-  studySetSchedules StudySetSchedule[]  @relation("StudySetScheduleUser")
-  studySessions     StudySession[]
-  flashcardProgress FlashcardProgress[]
+  loginSessions        LoginSession[]
+  ownedStudySets       StudySet[]          @relation("StudySetOwner")
+  initiatedFriendships Friendship[]     @relation("FriendshipInitiator")
+  receivedFriendships  Friendship[]        @relation("FriendshipReceiver")
+  studySetShares       StudySetShare[]     @relation("StudySetShareUser")
+  pinnedStudySets      StudySetPin[]
+  studyPresets         StudyPreset[]       @relation("StudyPresetOwner")
+  studySetSchedules    StudySetSchedule[]  @relation("StudySetScheduleUser")
+  studySessions        StudySession[]
+  flashcardProgress    FlashcardProgress[]
 
   @@map("users")
+}
+
+model Friendship {
+  userId    Int      @map("user_id")
+  friendId  Int      @map("friend_id")
+  createdAt DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  user      User     @relation("FriendshipInitiator", fields: [userId], references: [id], onDelete: Cascade)
+  friend    User     @relation("FriendshipReceiver", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@id([userId, friendId])
+  @@index([friendId])
+  @@check(expression: sql`user_id < friend_id`, name: "friendship_canonical_pair")
+  @@map("friendships")
 }
 
 model LoginSession {

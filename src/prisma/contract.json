@@ -12,6 +12,10 @@
       "model": "Flashcard",
       "namespace": "public"
     },
+    "friendships": {
+      "model": "Friendship",
+      "namespace": "public"
+    },
     "login_sessions": {
       "model": "LoginSession",
       "namespace": "public"
@@ -454,6 +458,83 @@
               },
               "namespaceId": "public",
               "table": "flashcard_progress"
+            }
+          },
+          "Friendship": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "friendId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "friend": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "friendId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "friendId": {
+                  "column": "friend_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "friendships"
             }
           },
           "LoginSession": {
@@ -1752,6 +1833,21 @@
                   "namespace": "public"
                 }
               },
+              "initiatedFriendships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Friendship",
+                  "namespace": "public"
+                }
+              },
               "loginSessions": {
                 "cardinality": "1:N",
                 "on": {
@@ -1794,6 +1890,21 @@
                 },
                 "to": {
                   "model": "StudySetPin",
+                  "namespace": "public"
+                }
+              },
+              "receivedFriendships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "friendId"
+                  ]
+                },
+                "to": {
+                  "model": "Friendship",
                   "namespace": "public"
                 }
               },
@@ -2216,6 +2327,106 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "friendships": {
+              "checks": [
+                {
+                  "expression": "user_id < friend_id",
+                  "name": "friendship_canonical_pair_c9d6cc28",
+                  "prefix": "friendship_canonical_pair"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "friend_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "friendships_friend_id_idx_c4c059a1"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "friend_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "friendships"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "friendships_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "friendships"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "friend_id"
+                  ],
+                  "name": "friendships_friend_id_idx_c4c059a1",
+                  "prefix": "friendships_friend_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "friendships_user_id_idx_6c952402",
+                  "prefix": "friendships_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "user_id",
+                  "friend_id"
                 ]
               },
               "uniques": []
@@ -3521,10 +3732,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "581d073bfb0ff2ff3bb95919104f5de9dff0d4d88bb29951f09bf43b4e0bc261"
+    "storageHash": "d079b4e38f13dbcb21f22953a7d336e8ed711d5da76d69f4fbe766c14eb30a17"
   },
   "execution": {
-    "executionHash": "754eb537f675e754fedc9bd9ac30b237281966870910c89b694579fa98b29521",
+    "executionHash": "3ecb8473998b63164cac24be263817b9107c67e5a953d62435af0f29558773a4",
     "mutations": {
       "defaults": [
         {
@@ -3594,6 +3805,20 @@
           "ref": {
             "entry": "flashcards",
             "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "friendships",
+            "field": "created_at",
             "namespace": "public"
           }
         },

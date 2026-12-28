@@ -1,6 +1,5 @@
 import { getCurrentUser } from "@/lib/auth/session";
-import { HeaderNavigation } from "@/components/HeaderNavigation";
-import type { HeaderUser } from "@/components/HeaderNavigation";
+import { HeaderNavigation, type HeaderUser } from "@/components/HeaderNavigation";
 
 export async function Header({
   user: initialUser,

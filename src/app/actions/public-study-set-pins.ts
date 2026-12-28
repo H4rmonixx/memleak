@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { parseDatabaseId } from "@/lib/parseDatabaseId";
 import { db } from "@/prisma/db";
 
 export type TogglePublicStudySetPinState = {
@@ -19,17 +20,8 @@ export async function togglePublicStudySetPinAction(
     redirect("/login");
   }
 
-  const rawStudySetId = formData.get("studySetId");
-  const studySetId =
-    typeof rawStudySetId === "string" && /^\d{1,10}$/.test(rawStudySetId)
-      ? Number(rawStudySetId)
-      : Number.NaN;
-
-  if (
-    !Number.isSafeInteger(studySetId) ||
-    studySetId < 1 ||
-    studySetId > 2_147_483_647
-  ) {
+  const studySetId = parseDatabaseId(formData.get("studySetId"));
+  if (studySetId === null) {
     return { error: "Invalid public study set.", studySetId: null };
   }
 

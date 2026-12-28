@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { canAccessStudySet } from "@/lib/authorization/study-sets";
 import { getCurrentUser } from "@/lib/auth/session";
+import { parseDatabaseId } from "@/lib/parseDatabaseId";
 import { db } from "@/prisma/db";
 
 export type CreateStudySessionState = {
@@ -19,18 +21,9 @@ export async function createStudySessionAction(
     redirect("/login");
   }
 
-  const rawStudySetId = formData.get("studySetId");
   const rawMode = formData.get("mode");
-  const studySetId =
-    typeof rawStudySetId === "string" && /^\d{1,10}$/.test(rawStudySetId)
-      ? Number(rawStudySetId)
-      : Number.NaN;
-
-  if (
-    !Number.isSafeInteger(studySetId) ||
-    studySetId < 1 ||
-    studySetId > 2_147_483_647
-  ) {
+  const studySetId = parseDatabaseId(formData.get("studySetId"));
+  if (studySetId === null) {
     return {
       error: "Invalid study set.",
       studySetId: null,
@@ -44,23 +37,12 @@ export async function createStudySessionAction(
     };
   }
 
-  const ownedStudySet = await db.orm.public.StudySet
-    .where({ id: studySetId, ownerId: user.id })
-    .select("id")
-    .first();
-
-  if (!ownedStudySet) {
-    const sharedStudySet = await db.orm.public.StudySetShare
-      .where({ userId: user.id, studySetId })
-      .select("permission")
-      .first();
-
-    if (!sharedStudySet) {
-      return {
-        error: "You don't have access to this study set.",
-        studySetId,
-      };
-    }
+  const hasAccess = await canAccessStudySet(user.id, studySetId);
+  if (!hasAccess) {
+    return {
+      error: "You don't have access to this study set.",
+      studySetId,
+    };
   }
 
   let studyPresetId: number | null = null;

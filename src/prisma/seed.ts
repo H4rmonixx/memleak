@@ -111,6 +111,23 @@ async function seed() {
       });
     }
 
+    async function ensureFriendship(firstUserId: number, secondUserId: number) {
+      if (firstUserId === secondUserId) {
+        throw new Error("A user cannot be friends with themselves.");
+      }
+
+      const userId = Math.min(firstUserId, secondUserId);
+      const friendId = Math.max(firstUserId, secondUserId);
+      const existing = await tx.orm.public.Friendship.where({
+        userId,
+        friendId,
+      }).first();
+
+      if (!existing) {
+        await tx.orm.public.Friendship.create({ userId, friendId });
+      }
+    }
+
     async function ensureStudySetSchedule(
       userId: number,
       studySetId: number,
@@ -315,6 +332,7 @@ async function seed() {
 
     const owner = await ensureUser("demo@memleak.local", "Demo Owner");
     const reader = await ensureUser("reader@memleak.local", "Demo Reader");
+    await ensureFriendship(owner.id, reader.id);
     const ownerPreset = await ensureStudyPreset(owner.id);
     const readerPreset = await ensureStudyPreset(reader.id);
 
