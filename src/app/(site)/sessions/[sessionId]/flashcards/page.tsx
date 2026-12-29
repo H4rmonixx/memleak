@@ -9,17 +9,10 @@ import { parseDatabaseId } from "@/lib/parseDatabaseId";
 import { db } from "@/prisma/db";
 
 type FlashcardsPageProps = {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{
-    sessionId?: string | string[];
-    mode?: string | string[];
-  }>;
+  params: Promise<{ sessionId: string }>;
 };
 
-export default function FlashcardsPage({
-  params,
-  searchParams,
-}: FlashcardsPageProps) {
+export default function FlashcardsPage({ params }: FlashcardsPageProps) {
   return (
     <main className="flex-1 bg-slate-50 px-4 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-5xl">
@@ -30,61 +23,48 @@ export default function FlashcardsPage({
             </p>
           }
         >
-          <FlashcardsContent params={params} searchParams={searchParams} />
+          <FlashcardsContent params={params} />
         </Suspense>
       </div>
     </main>
   );
 }
 
-async function FlashcardsContent({
-  params,
-  searchParams,
-}: FlashcardsPageProps) {
-  const [user, { id: rawStudySetId }, query] = await Promise.all([
+async function FlashcardsContent({ params }: FlashcardsPageProps) {
+  const [user, { sessionId: rawSessionId }] = await Promise.all([
     requireCurrentUser(),
     params,
-    searchParams,
   ]);
-  const studySetId = parseDatabaseId(rawStudySetId);
-  const sessionId = parseDatabaseId(query.sessionId);
+  const sessionId = parseDatabaseId(rawSessionId);
 
-  if (
-    studySetId === null ||
-    sessionId === null ||
-    query.mode !== "flashcards"
-  ) {
+  if (sessionId === null) {
     notFound();
   }
 
-  const [hasAccess, session] = await Promise.all([
-    canAccessStudySet(user.id, studySetId),
-    db.orm.public.StudySession.where({
-      id: sessionId,
-      studySetId,
-      userId: user.id,
-      endedAt: null,
-    })
-      .select("id", "mode")
-      .first(),
-  ]);
-
-  if (!hasAccess || !session) {
-    notFound();
-  }
-
-  const studySet = await db.orm.public.StudySet.where({ id: studySetId })
-    .select("id", "title")
-    .include("flashcards", (flashcards) =>
-      flashcards
-        .select("id", "front", "back", "position")
-        .orderBy((flashcard) => flashcard.position.asc()),
+  const session = await db.orm.public.StudySession
+    .where({ id: sessionId, userId: user.id, endedAt: null })
+    .select("id", "studySetId", "mode")
+    .include("studySet", (studySet) =>
+      studySet
+        .select("id", "title")
+        .include("flashcards", (flashcards) =>
+          flashcards
+            .select("id", "front", "back", "position")
+            .orderBy((flashcard) => flashcard.position.asc()),
+        ),
     )
     .first();
 
-  if (!studySet) {
+  if (!session?.studySet) {
     notFound();
   }
+
+  const hasAccess = await canAccessStudySet(user.id, session.studySetId);
+  if (!hasAccess) {
+    notFound();
+  }
+
+  const studySet = session.studySet;
 
   return (
     <>

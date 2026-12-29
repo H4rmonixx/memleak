@@ -25,6 +25,13 @@ export type DropdownButtonItem = {
       action: (formData: FormData) => void | Promise<void>;
       fields?: readonly { name: string; value: string }[];
       href?: never;
+      onSelect?: never;
+    }
+  | {
+      onSelect: () => void;
+      action?: never;
+      fields?: never;
+      href?: never;
     }
 );
 
@@ -169,6 +176,28 @@ export function DropdownButton({
                   {item.label}
                 </button>
               </form>
+            ) : "onSelect" in item ? (
+              <button
+                key={item.id}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  updateOpen(false);
+                  onNavigate?.();
+                  item.onSelect();
+                }}
+                className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+              >
+                {item.icon && (
+                  <span
+                    aria-hidden="true"
+                    className="flex shrink-0 items-center"
+                  >
+                    {item.icon}
+                  </span>
+                )}
+                {item.label}
+              </button>
             ) : (
               <Link
                 key={item.id}

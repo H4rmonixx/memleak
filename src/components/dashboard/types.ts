@@ -3,6 +3,7 @@ export type DashboardStudySession = {
   mode: "normal" | "spaced_repetition";
   startedAt: string;
   endedAt: string | null;
+  cancelledAt: string | null;
 };
 
 export type DashboardFriend = {

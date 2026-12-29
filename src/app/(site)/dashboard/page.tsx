@@ -8,6 +8,7 @@ import type {
 } from "@/components/dashboard/types";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { listFriends } from "@/lib/friends/friendships";
+import { DEFAULT_FSRS_SESSION_SETTINGS } from "@/lib/study/fsrs-settings";
 import { db } from "@/prisma/db";
 
 export default function DashboardPage() {
@@ -53,6 +54,7 @@ async function DashboardContent() {
     studySetPins,
     studySessions,
     friends,
+    defaultStudyPreset,
   ] = await Promise.all([
       db.orm.public.StudySet.where({ ownerId: user.id })
         .select("id", "title", "description", "isPublic", "updatedAt")
@@ -92,10 +94,20 @@ async function DashboardContent() {
         .select("studySetId")
         .all(),
       db.orm.public.StudySession.where({ userId: user.id })
-        .select("id", "studySetId", "mode", "startedAt", "endedAt")
+        .select("id", "studySetId", "mode", "startedAt", "endedAt", "cancelledAt")
         .orderBy((studySession) => studySession.startedAt.desc())
         .all(),
       listFriends(user.id),
+      db.orm.public.StudyPreset.where({ userId: user.id, name: "Default" })
+        .select(
+          "desiredRetention",
+          "learningStepsSeconds",
+          "relearningStepsSeconds",
+          "maximumIntervalDays",
+          "newCardsPerDay",
+          "maximumReviewsPerDay",
+        )
+        .first(),
     ]);
 
   const formatDate = new Intl.DateTimeFormat("en-US", {
@@ -112,14 +124,29 @@ async function DashboardContent() {
       mode: session.mode,
       startedAt: formatDate.format(session.startedAt),
       endedAt: session.endedAt ? formatDate.format(session.endedAt) : null,
+      cancelledAt: session.cancelledAt
+        ? formatDate.format(session.cancelledAt)
+        : null,
     });
     sessionsBySet.set(session.studySetId, sessions);
   }
 
   const completedSessionCount = studySessions.filter(
-    (session) => session.endedAt !== null,
+    (session) => session.endedAt !== null && session.cancelledAt === null,
   ).length;
-  const activeSessionCount = studySessions.length - completedSessionCount;
+  const activeSessionCount = studySessions.filter(
+    (session) => session.endedAt === null,
+  ).length;
+  const fsrsDefaults = defaultStudyPreset
+    ? {
+        desiredRetention: defaultStudyPreset.desiredRetention,
+        learningStepsSeconds: defaultStudyPreset.learningStepsSeconds,
+        relearningStepsSeconds: defaultStudyPreset.relearningStepsSeconds,
+        maximumIntervalDays: defaultStudyPreset.maximumIntervalDays,
+        newCardsPerDay: defaultStudyPreset.newCardsPerDay,
+        maximumReviewsPerDay: defaultStudyPreset.maximumReviewsPerDay,
+      }
+    : DEFAULT_FSRS_SESSION_SETTINGS;
 
   const ownedSets: DashboardStudySet[] = ownedStudySets.map((studySet) => ({
     id: studySet.id,
@@ -188,6 +215,7 @@ async function DashboardContent() {
       sharedSets={sharedSets}
       publicLibrarySets={publicLibrarySets}
       friends={friends}
+      fsrsDefaults={fsrsDefaults}
       completedSessionCount={completedSessionCount}
       activeSessionCount={activeSessionCount}
     />

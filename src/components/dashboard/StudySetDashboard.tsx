@@ -14,6 +14,7 @@ import type {
   DashboardFriend,
   DashboardStudySet,
 } from "@/components/dashboard/types";
+import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
 type DashboardModal =
   | { type: "public-library" }
@@ -25,6 +26,7 @@ export function StudySetDashboard({
   sharedSets,
   publicLibrarySets,
   friends,
+  fsrsDefaults,
   completedSessionCount,
   activeSessionCount,
 }: {
@@ -32,6 +34,7 @@ export function StudySetDashboard({
   sharedSets: DashboardStudySet[];
   publicLibrarySets: DashboardStudySet[];
   friends: DashboardFriend[];
+  fsrsDefaults: FsrsSessionSettings;
   completedSessionCount: number;
   activeSessionCount: number;
 }) {
@@ -134,6 +137,7 @@ export function StudySetDashboard({
             <StudySetPreviewModal
               key={`study-set-preview-${index}`}
               studySet={studySet}
+              fsrsDefaults={fsrsDefaults}
               isActive={isActive}
               onClose={closeTopModal}
               onShare={() =>
@@ -142,10 +146,8 @@ export function StudySetDashboard({
                   { type: "share-study-set", studySetId: studySet.id },
                 ])
               }
-              onPlaySession={(sessionId, mode) =>
-                router.push(
-                  `/sets/${studySet.id}/flashcards?sessionId=${sessionId}&mode=${mode}`,
-                )
+              onPlaySession={(sessionId) =>
+                router.push(`/sessions/${sessionId}/flashcards`)
               }
               zIndex={zIndex}
             />

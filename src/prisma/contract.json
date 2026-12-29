@@ -36,10 +36,6 @@
       "model": "StudySetPin",
       "namespace": "public"
     },
-    "study_set_schedules": {
-      "model": "StudySetSchedule",
-      "namespace": "public"
-    },
     "study_set_shares": {
       "model": "StudySetShare",
       "namespace": "public"
@@ -1038,23 +1034,6 @@
                   "namespace": "public"
                 }
               },
-              "setSchedules": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "userId",
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId",
-                    "presetId"
-                  ]
-                },
-                "to": {
-                  "model": "StudySetSchedule",
-                  "namespace": "public"
-                }
-              },
               "studySessions": {
                 "cardinality": "1:N",
                 "on": {
@@ -1121,6 +1100,16 @@
           },
           "StudySession": {
             "fields": {
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "dayRolloverHour": {
                 "nullable": true,
                 "type": {
@@ -1136,6 +1125,13 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "fsrsSettings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -1266,11 +1262,17 @@
             },
             "storage": {
               "fields": {
+                "cancelledAt": {
+                  "column": "cancelled_at"
+                },
                 "dayRolloverHour": {
                   "column": "day_rollover_hour"
                 },
                 "endedAt": {
                   "column": "ended_at"
+                },
+                "fsrsSettings": {
+                  "column": "fsrs_settings"
                 },
                 "id": {
                   "column": "id"
@@ -1400,21 +1402,6 @@
                 },
                 "to": {
                   "model": "StudySetPin",
-                  "namespace": "public"
-                }
-              },
-              "schedules": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "studySetId"
-                  ]
-                },
-                "to": {
-                  "model": "StudySetSchedule",
                   "namespace": "public"
                 }
               },
@@ -1552,111 +1539,6 @@
               },
               "namespaceId": "public",
               "table": "study_set_pins"
-            }
-          },
-          "StudySetSchedule": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "presetId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "studySetId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "userId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "preset": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId",
-                    "presetId"
-                  ],
-                  "targetFields": [
-                    "userId",
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "StudyPreset",
-                  "namespace": "public"
-                }
-              },
-              "studySet": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "studySetId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "StudySet",
-                  "namespace": "public"
-                }
-              },
-              "user": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "created_at"
-                },
-                "presetId": {
-                  "column": "preset_id"
-                },
-                "studySetId": {
-                  "column": "study_set_id"
-                },
-                "userId": {
-                  "column": "user_id"
-                }
-              },
-              "namespaceId": "public",
-              "table": "study_set_schedules"
             }
           },
           "StudySetShare": {
@@ -1935,21 +1817,6 @@
                 },
                 "to": {
                   "model": "StudySession",
-                  "namespace": "public"
-                }
-              },
-              "studySetSchedules": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
-                },
-                "to": {
-                  "model": "StudySetSchedule",
                   "namespace": "public"
                 }
               },
@@ -2978,6 +2845,14 @@
                 }
               ],
               "columns": {
+                "cancelled_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "day_rollover_hour": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -2990,6 +2865,11 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "fsrs_settings": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/int4@1",
@@ -3245,135 +3125,6 @@
                   ],
                   "name": "study_set_pins_user_id_idx_6c952402",
                   "prefix": "study_set_pins_user_id_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "user_id",
-                  "study_set_id"
-                ]
-              },
-              "uniques": []
-            },
-            "study_set_schedules": {
-              "columns": {
-                "created_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "preset_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "study_set_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "user_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "study_set_schedules_study_set_id_idx_177dfdf7"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "study_set_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "study_set_schedules"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "study_sets"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "study_set_schedules_user_id_idx_6c952402"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "user_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "study_set_schedules"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "study_set_schedules_user_id_preset_id_idx_3a3bc72f"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "user_id",
-                      "preset_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "study_set_schedules"
-                  },
-                  "target": {
-                    "columns": [
-                      "user_id",
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "study_presets"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "study_set_id"
-                  ],
-                  "name": "study_set_schedules_study_set_id_idx_177dfdf7",
-                  "prefix": "study_set_schedules_study_set_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "user_id"
-                  ],
-                  "name": "study_set_schedules_user_id_idx_6c952402",
-                  "prefix": "study_set_schedules_user_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "user_id",
-                    "preset_id"
-                  ],
-                  "name": "study_set_schedules_user_id_preset_id_idx_3a3bc72f",
-                  "prefix": "study_set_schedules_user_id_preset_id_idx",
                   "unique": false
                 }
               ],
@@ -3732,10 +3483,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d079b4e38f13dbcb21f22953a7d336e8ed711d5da76d69f4fbe766c14eb30a17"
+    "storageHash": "3dfedfcd17528c143feb471183d052263df3e0bd77ad2062d8f5e85ad1f5eec3"
   },
   "execution": {
-    "executionHash": "3ecb8473998b63164cac24be263817b9107c67e5a953d62435af0f29558773a4",
+    "executionHash": "d73efb964ebba297fd5a54a6c7212f537b8f1cb7b07b0a1e56b3ec7d74da7444",
     "mutations": {
       "defaults": [
         {
@@ -3909,20 +3660,6 @@
           },
           "ref": {
             "entry": "study_set_pins",
-            "field": "created_at",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "study_set_schedules",
             "field": "created_at",
             "namespace": "public"
           }

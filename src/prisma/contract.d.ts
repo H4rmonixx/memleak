@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d079b4e38f13dbcb21f22953a7d336e8ed711d5da76d69f4fbe766c14eb30a17'>;
+  StorageHashBase<'3dfedfcd17528c143feb471183d052263df3e0bd77ad2062d8f5e85ad1f5eec3'>;
 export type ExecutionHash =
-  ExecutionHashBase<'3ecb8473998b63164cac24be263817b9107c67e5a953d62435af0f29558773a4'>;
+  ExecutionHashBase<'d73efb964ebba297fd5a54a6c7212f537b8f1cb7b07b0a1e56b3ec7d74da7444'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -481,13 +481,14 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['StudyPreset']['updatedAt'];
     userId: FieldOutputTypes['public']['StudyPreset']['userId'];
     owner: public_User;
-    setSchedules: public_StudySetSchedule[];
     studySessions: public_StudySession[];
-    readonly [RelationKeys]?: 'owner' | 'setSchedules' | 'studySessions';
+    readonly [RelationKeys]?: 'owner' | 'studySessions';
   };
   export type public_StudySession = {
+    cancelledAt: FieldOutputTypes['public']['StudySession']['cancelledAt'];
     dayRolloverHour: FieldOutputTypes['public']['StudySession']['dayRolloverHour'];
     endedAt: FieldOutputTypes['public']['StudySession']['endedAt'];
+    fsrsSettings: FieldOutputTypes['public']['StudySession']['fsrsSettings'];
     id: FieldOutputTypes['public']['StudySession']['id'];
     mode: FieldOutputTypes['public']['StudySession']['mode'];
     startedAt: FieldOutputTypes['public']['StudySession']['startedAt'];
@@ -512,11 +513,9 @@ export namespace Models {
     flashcards: public_Flashcard[];
     owner: public_User;
     pins: public_StudySetPin[];
-    schedules: public_StudySetSchedule[];
     shares: public_StudySetShare[];
     studySessions: public_StudySession[];
-    readonly [RelationKeys]?:
-      'flashcards' | 'owner' | 'pins' | 'schedules' | 'shares' | 'studySessions';
+    readonly [RelationKeys]?: 'flashcards' | 'owner' | 'pins' | 'shares' | 'studySessions';
   };
   export type public_StudySetPin = {
     createdAt: FieldOutputTypes['public']['StudySetPin']['createdAt'];
@@ -525,16 +524,6 @@ export namespace Models {
     studySet: public_StudySet;
     user: public_User;
     readonly [RelationKeys]?: 'studySet' | 'user';
-  };
-  export type public_StudySetSchedule = {
-    createdAt: FieldOutputTypes['public']['StudySetSchedule']['createdAt'];
-    presetId: FieldOutputTypes['public']['StudySetSchedule']['presetId'];
-    studySetId: FieldOutputTypes['public']['StudySetSchedule']['studySetId'];
-    userId: FieldOutputTypes['public']['StudySetSchedule']['userId'];
-    preset: public_StudyPreset;
-    studySet: public_StudySet;
-    user: public_User;
-    readonly [RelationKeys]?: 'preset' | 'studySet' | 'user';
   };
   export type public_StudySetShare = {
     createdAt: FieldOutputTypes['public']['StudySetShare']['createdAt'];
@@ -562,7 +551,6 @@ export namespace Models {
     receivedFriendships: public_Friendship[];
     studyPresets: public_StudyPreset[];
     studySessions: public_StudySession[];
-    studySetSchedules: public_StudySetSchedule[];
     studySetShares: public_StudySetShare[];
     readonly [RelationKeys]?:
       | 'flashcardProgress'
@@ -573,7 +561,6 @@ export namespace Models {
       | 'receivedFriendships'
       | 'studyPresets'
       | 'studySessions'
-      | 'studySetSchedules'
       | 'studySetShares';
   };
 }
@@ -589,7 +576,6 @@ export declare const models: {
     StudySession: Models.public_StudySession;
     StudySet: Models.public_StudySet;
     StudySetPin: Models.public_StudySetPin;
-    StudySetSchedule: Models.public_StudySetSchedule;
     StudySetShare: Models.public_StudySetShare;
     User: Models.public_User;
   };
@@ -1355,6 +1341,13 @@ type ContractBase = Omit<
             };
             readonly study_sessions: {
               columns: {
+                readonly cancelled_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly day_rollover_hour: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1366,6 +1359,12 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: true;
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fsrs_settings: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -1556,96 +1555,6 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'users';
                     readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly study_set_schedules: {
-              columns: {
-                readonly created_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly preset_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly study_set_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly user_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['user_id', 'study_set_id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'study_set_schedules_study_set_id_idx_177dfdf7';
-                  readonly prefix: 'study_set_schedules_study_set_id_idx';
-                  readonly columns: readonly ['study_set_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'study_set_schedules_user_id_idx_6c952402';
-                  readonly prefix: 'study_set_schedules_user_id_idx';
-                  readonly columns: readonly ['user_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'study_set_schedules_user_id_preset_id_idx_3a3bc72f';
-                  readonly prefix: 'study_set_schedules_user_id_preset_id_idx';
-                  readonly columns: readonly ['user_id', 'preset_id'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'study_set_schedules';
-                    readonly columns: readonly ['study_set_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'study_sets';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'study_set_schedules';
-                    readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'study_set_schedules';
-                    readonly columns: readonly ['user_id', 'preset_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'study_presets';
-                    readonly columns: readonly ['user_id', 'id'];
                   };
                 },
               ];
@@ -1946,10 +1855,6 @@ type ContractBase = Omit<
     readonly study_set_pins: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'StudySetPin';
-    };
-    readonly study_set_schedules: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'StudySetSchedule';
     };
     readonly study_set_shares: {
       readonly namespace: 'public' & NamespaceId;
@@ -2508,17 +2413,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly setSchedules: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'StudySetSchedule';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['userId', 'id'];
-                  readonly targetFields: readonly ['userId', 'presetId'];
-                };
-              };
               readonly studySessions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2553,6 +2447,14 @@ type ContractBase = Omit<
           };
           readonly StudySession: {
             readonly fields: {
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly dayRolloverHour: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -2564,6 +2466,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly fsrsSettings: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -2648,8 +2554,10 @@ type ContractBase = Omit<
               readonly table: 'study_sessions';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly cancelledAt: { readonly column: 'cancelled_at' };
                 readonly dayRolloverHour: { readonly column: 'day_rollover_hour' };
                 readonly endedAt: { readonly column: 'ended_at' };
+                readonly fsrsSettings: { readonly column: 'fsrs_settings' };
                 readonly id: { readonly column: 'id' };
                 readonly mode: { readonly column: 'mode' };
                 readonly startedAt: { readonly column: 'started_at' };
@@ -2724,17 +2632,6 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'StudySetPin';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['studySetId'];
-                };
-              };
-              readonly schedules: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'StudySetSchedule';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2826,75 +2723,6 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
-                readonly studySetId: { readonly column: 'study_set_id' };
-                readonly userId: { readonly column: 'user_id' };
-              };
-            };
-          };
-          readonly StudySetSchedule: {
-            readonly fields: {
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly presetId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly studySetId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-            };
-            readonly relations: {
-              readonly preset: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'StudyPreset';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId', 'presetId'];
-                  readonly targetFields: readonly ['userId', 'id'];
-                };
-              };
-              readonly studySet: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'StudySet';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['studySetId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly user: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'study_set_schedules';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly presetId: { readonly column: 'preset_id' };
                 readonly studySetId: { readonly column: 'study_set_id' };
                 readonly userId: { readonly column: 'user_id' };
               };
@@ -3082,17 +2910,6 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'StudySession';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
-                };
-              };
-              readonly studySetSchedules: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'StudySetSchedule';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -3360,18 +3177,6 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'study_set_pins';
-            readonly field: 'created_at';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'study_set_schedules';
             readonly field: 'created_at';
             readonly namespace: 'public';
           };

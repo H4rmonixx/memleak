@@ -104,7 +104,7 @@ export function HeaderNavigation({ user }: { user: HeaderUser | null }) {
   }
 
   return (
-    <header className="relative z-20 bg-white px-4 py-5 sm:px-6 lg:px-8">
+    <header className="relative z-30 bg-white px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
         <div className="text-3xl font-bold">
           <Link href="/" className="flex items-center gap-3">
@@ -156,23 +156,30 @@ export function HeaderNavigation({ user }: { user: HeaderUser | null }) {
         </div>
       </div>
 
-      {drawerOpen && (
-        <>
-          <div
-            aria-hidden="true"
-            onClick={closeDrawer}
-            className="fixed inset-0 z-40 bg-slate-950/50"
-          />
-          <aside
-            id="header-menu-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="header-menu-title"
-            className="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-white shadow-2xl"
-          >
+      <>
+        <div
+          aria-hidden="true"
+          onClick={closeDrawer}
+          className={`fixed inset-0 z-40 bg-slate-950/50 transition-opacity duration-300 motion-reduce:transition-none ${
+            drawerOpen
+              ? "pointer-events-auto opacity-100"
+              : "pointer-events-none opacity-0"
+          }`}
+        />
+        <aside
+          id="header-menu-drawer"
+          role="dialog"
+          aria-modal={drawerOpen}
+          aria-hidden={!drawerOpen}
+          aria-labelledby="header-menu-title"
+          inert={!drawerOpen}
+          className={`fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-white shadow-2xl transition-[translate] duration-300 ease-out motion-reduce:transition-none ${
+            drawerOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
             <div className="flex items-center justify-between border-b border-violet-800 bg-violet-900 p-4 text-white">
               <div className="flex items-center gap-2">
-                <Logo />
+                <Logo className="w-12" />
                 <h2 id="header-menu-title" className="font-semibold">
                   Menu
                 </h2>
@@ -229,9 +236,8 @@ export function HeaderNavigation({ user }: { user: HeaderUser | null }) {
                 </ul>
               </div>
             </nav>
-          </aside>
-        </>
-      )}
+        </aside>
+      </>
     </header>
   );
 }

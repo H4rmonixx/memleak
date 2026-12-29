@@ -7,10 +7,12 @@ import { ModalBackdrop } from "@/components/ModalBackdrop";
 import { FlashcardPreview } from "@/components/dashboard/FlashcardPreview";
 import { StudySessionsSection } from "@/components/dashboard/StudySessionsSection";
 import type { DashboardStudySet } from "@/components/dashboard/types";
+import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 export function StudySetPreviewModal({
   studySet,
+  fsrsDefaults,
   isActive,
   onClose,
   onShare,
@@ -18,18 +20,20 @@ export function StudySetPreviewModal({
   zIndex,
 }: {
   studySet: DashboardStudySet;
+  fsrsDefaults: FsrsSessionSettings;
   isActive: boolean;
   onClose: () => void;
   onShare: () => void;
-  onPlaySession: (sessionId: number, mode: "flashcards") => void;
+  onPlaySession: (sessionId: number) => void;
   zIndex?: number;
 }) {
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
+  const [fsrsModalOpen, setFsrsModalOpen] = useState(false);
 
   useEscapeKey(() => {
     if (sessionMenuOpen) {
       setSessionMenuOpen(false);
-    } else {
+    } else if (!fsrsModalOpen) {
       onClose();
     }
   }, isActive);
@@ -113,8 +117,10 @@ export function StudySetPreviewModal({
               key={studySet.id}
               studySetId={studySet.id}
               sessions={studySet.sessions}
+              fsrsDefaults={fsrsDefaults}
               menuOpen={sessionMenuOpen}
               onMenuOpenChange={setSessionMenuOpen}
+              onFsrsModalOpenChange={setFsrsModalOpen}
               onPlaySession={onPlaySession}
             />
           </div>

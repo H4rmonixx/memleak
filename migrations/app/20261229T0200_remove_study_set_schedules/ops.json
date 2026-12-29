@@ -1,0 +1,47 @@
+[
+  {
+    "id": "dropTable.study_set_schedules",
+    "label": "Drop table \"study_set_schedules\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "study_set_schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"study_set_schedules\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"study_set_schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"study_set_schedules\"",
+        "sql": "DROP TABLE \"public\".\"study_set_schedules\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"study_set_schedules\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"study_set_schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"study_set_schedules\""
+        }
+      }
+    ]
+  }
+]

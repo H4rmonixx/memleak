@@ -37,23 +37,22 @@ enum StudyCardState {
 }
 
 model User {
-  id                Int                 @id @default(autoincrement())
-  email             String              @unique
-  name              String?
-  passwordHash      String              @map("password_hash")
-  timeZone          String              @default("UTC") @map("time_zone")
-  dayRolloverHour   Int                 @default(4) @map("day_rollover_hour")
-  createdAt         DateTime            @default(now()) @onCreate(now())
-  updatedAt         DateTime            @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  id                   Int                 @id @default(autoincrement())
+  email                String              @unique
+  name                 String?
+  passwordHash         String              @map("password_hash")
+  timeZone             String              @default("UTC") @map("time_zone")
+  dayRolloverHour      Int                 @default(4) @map("day_rollover_hour")
+  createdAt            DateTime            @default(now()) @onCreate(now())
+  updatedAt            DateTime            @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
 
   loginSessions        LoginSession[]
   ownedStudySets       StudySet[]          @relation("StudySetOwner")
-  initiatedFriendships Friendship[]     @relation("FriendshipInitiator")
+  initiatedFriendships Friendship[]        @relation("FriendshipInitiator")
   receivedFriendships  Friendship[]        @relation("FriendshipReceiver")
   studySetShares       StudySetShare[]     @relation("StudySetShareUser")
   pinnedStudySets      StudySetPin[]
   studyPresets         StudyPreset[]       @relation("StudyPresetOwner")
-  studySetSchedules    StudySetSchedule[]  @relation("StudySetScheduleUser")
   studySessions        StudySession[]
   flashcardProgress    FlashcardProgress[]
 
@@ -89,19 +88,18 @@ model LoginSession {
 }
 
 model StudySet {
-  id            Int                @id @default(autoincrement())
-  ownerId       Int                @map("owner_id")
+  id            Int             @id @default(autoincrement())
+  ownerId       Int             @map("owner_id")
   title         String
   description   String?
-  isPublic      Boolean            @default(false) @map("is_public")
-  createdAt     DateTime           @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt     DateTime           @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  isPublic      Boolean         @default(false) @map("is_public")
+  createdAt     DateTime        @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     DateTime        @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
 
-  owner         User               @relation("StudySetOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  owner         User            @relation("StudySetOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   flashcards    Flashcard[]
   shares        StudySetShare[]
   pins          StudySetPin[]
-  schedules     StudySetSchedule[] @relation("StudySetScheduleSet")
   studySessions StudySession[]
 
   @@index([ownerId, updatedAt])
@@ -153,19 +151,21 @@ model StudySetPin {
 }
 
 model StudySession {
-  id              Int            @id @default(autoincrement())
-  userId          Int            @map("user_id")
-  studySetId      Int            @map("study_set_id")
-  studyPresetId   Int?           @map("study_preset_id")
-  mode            StudyMode      @default(NORMAL)
-  timeZone        String?        @map("time_zone")
-  dayRolloverHour Int?           @map("day_rollover_hour")
-  startedAt       DateTime       @default(now()) @onCreate(now()) @map("started_at")
-  endedAt         DateTime?      @map("ended_at")
+  id              Int                   @id @default(autoincrement())
+  userId          Int                   @map("user_id")
+  studySetId      Int                   @map("study_set_id")
+  studyPresetId   Int?                  @map("study_preset_id")
+  mode            StudyMode             @default(NORMAL)
+  timeZone        String?               @map("time_zone")
+  dayRolloverHour Int?                  @map("day_rollover_hour")
+  fsrsSettings    Json(storage: jsonb)? @map("fsrs_settings")
+  startedAt       DateTime              @default(now()) @onCreate(now()) @map("started_at")
+  endedAt         DateTime?             @map("ended_at")
+  cancelledAt     DateTime?             @map("cancelled_at")
 
-  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  studySet        StudySet       @relation(fields: [studySetId], references: [id], onDelete: Cascade)
-  studyPreset     StudyPreset?   @relation("StudyPresetSessions", fields: [userId, studyPresetId], references: [userId, id], onDelete: Restrict)
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studySet        StudySet              @relation(fields: [studySetId], references: [id], onDelete: Cascade)
+  studyPreset     StudyPreset?          @relation("StudyPresetSessions", fields: [userId, studyPresetId], references: [userId, id], onDelete: Restrict)
   attempts        StudyAttempt[]
 
   @@index([userId, startedAt])
@@ -220,27 +220,11 @@ model StudyPreset {
   updatedAt              DateTime              @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
 
   owner                  User                  @relation("StudyPresetOwner", fields: [userId], references: [id], onDelete: Cascade)
-  setSchedules           StudySetSchedule[]    @relation("StudySetSchedulePreset")
   studySessions          StudySession[]        @relation("StudyPresetSessions")
 
   @@unique([userId, name])
   @@unique([userId, id])
   @@map("study_presets")
-}
-
-model StudySetSchedule {
-  userId     Int         @map("user_id")
-  studySetId Int         @map("study_set_id")
-  presetId   Int         @map("preset_id")
-  createdAt  DateTime    @default(now()) @onCreate(now()) @map("created_at")
-
-  user       User        @relation("StudySetScheduleUser", fields: [userId], references: [id], onDelete: Cascade)
-  studySet   StudySet    @relation("StudySetScheduleSet", fields: [studySetId], references: [id], onDelete: Cascade)
-  preset     StudyPreset @relation("StudySetSchedulePreset", fields: [userId, presetId], references: [userId, id], onDelete: Cascade)
-
-  @@id([userId, studySetId])
-  @@index([userId, presetId])
-  @@map("study_set_schedules")
 }
 
 model FlashcardProgress {

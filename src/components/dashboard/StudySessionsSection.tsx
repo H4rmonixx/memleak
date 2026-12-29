@@ -3,35 +3,68 @@
 import { useActionState, useState } from "react";
 import { Plus } from "lucide-react";
 import {
+  cancelStudySessionAction,
+  type CancelStudySessionState,
   createStudySessionAction,
   type CreateStudySessionState,
 } from "@/app/actions/study-sessions";
 import { DropdownButton } from "@/components/DropdownButton";
+import { CreateFsrsSessionModal } from "@/components/dashboard/CreateFsrsSessionModal";
+import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { Select } from "@/components/Select";
 import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection";
 import { countNoun } from "@/components/dashboard/countNoun";
 import type { DashboardStudySession } from "@/components/dashboard/types";
+import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
 const initialActionState: CreateStudySessionState = {
   error: null,
   studySetId: null,
 };
 
+const initialCancelState: CancelStudySessionState = { error: null };
+
 export function StudySessionsSection({
   studySetId,
   sessions,
+  fsrsDefaults,
   menuOpen,
   onMenuOpenChange,
+  onFsrsModalOpenChange,
   onPlaySession,
 }: {
   studySetId: number;
   sessions: DashboardStudySession[];
+  fsrsDefaults: FsrsSessionSettings;
   menuOpen: boolean;
   onMenuOpenChange: (open: boolean) => void;
-  onPlaySession: (sessionId: number, mode: "flashcards") => void;
+  onFsrsModalOpenChange: (open: boolean) => void;
+  onPlaySession: (sessionId: number) => void;
 }) {
   const [actionState, formAction, pending] = useActionState(
     createStudySessionAction,
+    initialActionState,
+  );
+  const [fsrsModalOpen, setFsrsModalOpen] = useState(false);
+  const [fsrsFormError, setFsrsFormError] = useState<string | null>(null);
+  async function createFsrsSession(
+    previousState: CreateStudySessionState,
+    formData: FormData,
+  ) {
+    const result = await createStudySessionAction(previousState, formData);
+    if (result.studySetId === studySetId) {
+      if (result.error === null) {
+        setFsrsModalOpen(false);
+        setFsrsFormError(null);
+        onFsrsModalOpenChange(false);
+      } else {
+        setFsrsFormError(result.error);
+      }
+    }
+    return result;
+  }
+  const [fsrsActionState, fsrsFormAction, fsrsPending] = useActionState(
+    createFsrsSession,
     initialActionState,
   );
   const activeSessions = sessions.filter((session) => !session.endedAt);
@@ -50,11 +83,11 @@ export function StudySessionsSection({
     },
     {
       id: "ended",
-      label: "Completed",
+      label: "History",
       content: (
         <StudySessionList
           sessions={endedSessions}
-          emptyMessage="No completed study sessions."
+          emptyMessage="No ended study sessions."
         />
       ),
     },
@@ -72,11 +105,11 @@ export function StudySessionsSection({
     {
       id: "fsrs",
       label: "FSRS reviews",
-      action: formAction,
-      fields: [
-        { name: "studySetId", value: String(studySetId) },
-        { name: "mode", value: "spaced_repetition" },
-      ],
+      onSelect: () => {
+        setFsrsFormError(null);
+        setFsrsModalOpen(true);
+        onFsrsModalOpenChange(true);
+      },
     },
   ];
 
@@ -127,6 +160,16 @@ export function StudySessionsSection({
         </p>
       )}
 
+      {fsrsActionState.studySetId === studySetId &&
+        fsrsActionState.error === null && (
+          <p
+            role="status"
+            className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+          >
+            FSRS session started.
+          </p>
+        )}
+
       {pending && (
         <p role="status" className="mb-3 text-sm text-slate-500">
           Starting session…
@@ -140,6 +183,20 @@ export function StudySessionsSection({
         defaultTabId="active"
         appearance="underline"
       />
+      {fsrsModalOpen && (
+        <CreateFsrsSessionModal
+          studySetId={studySetId}
+          settings={fsrsDefaults}
+          action={fsrsFormAction}
+          pending={fsrsPending}
+          error={fsrsFormError}
+          onClose={() => {
+            setFsrsFormError(null);
+            setFsrsModalOpen(false);
+            onFsrsModalOpenChange(false);
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -151,7 +208,7 @@ function StudySessionList({
 }: {
   sessions: DashboardStudySession[];
   emptyMessage: string;
-  onPlaySession?: (sessionId: number, mode: "flashcards") => void;
+  onPlaySession?: (sessionId: number) => void;
 }) {
   if (sessions.length === 0) {
     return (
@@ -162,39 +219,45 @@ function StudySessionList({
   }
 
   return (
-    <ul className="space-y-2">
-      {sessions.map((session) => (
-        <li
-          key={session.id}
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-slate-200 px-4 py-3 text-sm"
-        >
-          <div>
-            <p className="font-medium text-slate-900">
-              {session.mode === "normal" ? "Normal mode" : "FSRS reviews"}
-            </p>
-            <p className="mt-1 text-slate-500">
-              Started: {session.startedAt}
-              {session.endedAt ? ` · Ended: ${session.endedAt}` : ""}
-            </p>
-          </div>
-          <span
-            className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-              session.endedAt
-                ? "bg-slate-100 text-slate-600"
-                : "bg-emerald-50 text-emerald-700"
-            }`}
+    <div className="max-h-72 overflow-y-auto overscroll-contain pr-1">
+      <ul className="space-y-2">
+        {sessions.map((session) => (
+          <li
+            key={session.id}
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-slate-200 px-4 py-3 text-sm"
           >
-            {session.endedAt ? "Completed" : "In progress"}
-          </span>
-          {!session.endedAt && onPlaySession && (
-            <ActiveSessionActions
-              sessionId={session.id}
-              onPlay={(mode) => onPlaySession(session.id, mode)}
-            />
-          )}
-        </li>
-      ))}
-    </ul>
+            <div>
+              <p className="font-medium text-slate-900">
+                {session.mode === "normal" ? "Normal mode" : "FSRS reviews"}
+              </p>
+              <p className="mt-1 text-slate-500">
+                Started: {session.startedAt}
+                {session.endedAt ? ` · Ended: ${session.endedAt}` : ""}
+              </p>
+            </div>
+            <span
+              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                session.endedAt
+                  ? "bg-slate-100 text-slate-600"
+                  : "bg-emerald-50 text-emerald-700"
+              }`}
+            >
+              {session.cancelledAt
+                ? "Canceled"
+                : session.endedAt
+                  ? "Completed"
+                  : "In progress"}
+            </span>
+            {!session.endedAt && onPlaySession && (
+              <ActiveSessionActions
+                sessionId={session.id}
+                onPlay={() => onPlaySession(session.id)}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -203,12 +266,17 @@ function ActiveSessionActions({
   onPlay,
 }: {
   sessionId: number;
-  onPlay: (mode: "flashcards") => void;
+  onPlay: () => void;
 }) {
   const [selectedMode, setSelectedMode] = useState<"flashcards">("flashcards");
+  const [cancelState, cancelAction, cancelPending] = useActionState(
+    cancelStudySessionAction,
+    initialCancelState,
+  );
+  const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Select
         id={`session-mode-${sessionId}`}
         ariaLabel={`Study mode for session ${sessionId}`}
@@ -219,11 +287,40 @@ function ActiveSessionActions({
       />
       <button
         type="button"
-        onClick={() => onPlay(selectedMode)}
-        className="rounded-lg cursor-pointer bg-violet-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+        onClick={onPlay}
+        className="cursor-pointer rounded-lg bg-violet-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
       >
         Play
       </button>
+      <form action={cancelAction} className="inline-flex">
+        <input type="hidden" name="sessionId" value={sessionId} />
+        <button
+          type="button"
+          onClick={() => setShowCancelConfirmation(true)}
+          disabled={cancelPending}
+          className="cursor-pointer rounded-lg border border-rose-500 bg-white px-3 py-2 text-sm font-semibold text-rose-700 transition hover:border-rose-600 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 disabled:cursor-wait disabled:opacity-60"
+        >
+          {cancelPending ? "Canceling…" : "Cancel"}
+        </button>
+        {showCancelConfirmation && (
+          <ConfirmationModal
+            title="Cancel study session?"
+            description="Are you sure you want to cancel this active study session? It will remain in history but will not count as completed."
+            confirmLabel="Yes, cancel"
+            cancelLabel="No, keep it"
+            confirmButtonType="submit"
+            isPending={cancelPending}
+            error={cancelState.error}
+            variant="danger"
+            onCancel={() => setShowCancelConfirmation(false)}
+          />
+        )}
+      </form>
+      {cancelState.error && !showCancelConfirmation && (
+        <p role="alert" className="w-full text-xs text-rose-700">
+          {cancelState.error}
+        </p>
+      )}
     </div>
   );
 }

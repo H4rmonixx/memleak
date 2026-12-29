@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { hashPassword } from "../lib/auth/password.js";
 import { db } from "./db.js";
+import type { Models } from "./contract.d.js";
 
 const DEFAULT_SEED_PASSWORD = "ZAQ!2wsx";
 
@@ -22,6 +23,33 @@ type StudyReviewSnapshot = {
   previousDifficulty: number;
   difficulty: number;
 };
+
+type FsrsSettingsSnapshot = Pick<
+  Models.public_StudyPreset,
+  | "algorithmVersion"
+  | "desiredRetention"
+  | "fsrsParameters"
+  | "learningStepsSeconds"
+  | "relearningStepsSeconds"
+  | "maximumIntervalDays"
+  | "newCardsPerDay"
+  | "maximumReviewsPerDay"
+>;
+
+function createFsrsSettingsSnapshot(
+  preset: FsrsSettingsSnapshot,
+): FsrsSettingsSnapshot {
+  return {
+    algorithmVersion: preset.algorithmVersion,
+    desiredRetention: preset.desiredRetention,
+    fsrsParameters: preset.fsrsParameters,
+    learningStepsSeconds: preset.learningStepsSeconds,
+    relearningStepsSeconds: preset.relearningStepsSeconds,
+    maximumIntervalDays: preset.maximumIntervalDays,
+    newCardsPerDay: preset.newCardsPerDay,
+    maximumReviewsPerDay: preset.maximumReviewsPerDay,
+  };
+}
 
 async function createFixturePasswordHash() {
   return hashPassword(DEFAULT_SEED_PASSWORD);
@@ -128,27 +156,6 @@ async function seed() {
       }
     }
 
-    async function ensureStudySetSchedule(
-      userId: number,
-      studySetId: number,
-      presetId: number,
-    ) {
-      const existing = await tx.orm.public.StudySetSchedule.where({
-        userId,
-        studySetId,
-      }).first();
-
-      if (existing) {
-        return existing;
-      }
-
-      return tx.orm.public.StudySetSchedule.create({
-        userId,
-        studySetId,
-        presetId,
-      });
-    }
-
     async function ensureStudySetPin(userId: number, studySetId: number) {
       const existing = await tx.orm.public.StudySetPin.where({
         userId,
@@ -198,6 +205,7 @@ async function seed() {
       studyPresetId: number | null,
       timeZone: string | null,
       dayRolloverHour: number | null,
+      fsrsSettings: FsrsSettingsSnapshot | null,
     ) {
       const existing = await tx.orm.public.StudySession.where({
         userId,
@@ -207,13 +215,17 @@ async function seed() {
       }).first();
 
       if (existing) {
-        if (mode === "spaced_repetition" && existing.studyPresetId === null) {
+        if (
+          mode === "spaced_repetition" &&
+          (existing.studyPresetId === null || existing.fsrsSettings === null)
+        ) {
           const updated = await tx.orm.public.StudySession.where({
             id: existing.id,
           }).updateFirst({
             studyPresetId,
             timeZone,
             dayRolloverHour,
+            fsrsSettings,
           });
 
           return updated ?? existing;
@@ -228,6 +240,8 @@ async function seed() {
         mode,
         startedAt,
         endedAt,
+        cancelledAt: null,
+        fsrsSettings,
         studyPresetId,
         timeZone,
         dayRolloverHour,
@@ -334,7 +348,7 @@ async function seed() {
     const reader = await ensureUser("reader@memleak.local", "Demo Reader");
     await ensureFriendship(owner.id, reader.id);
     const ownerPreset = await ensureStudyPreset(owner.id);
-    const readerPreset = await ensureStudyPreset(reader.id);
+    await ensureStudyPreset(reader.id);
 
     const publicSet = await ensureStudySet(
       owner.id,
@@ -355,15 +369,6 @@ async function seed() {
       true,
     );
 
-    await ensureStudySetSchedule(owner.id, publicSet.id, ownerPreset.id);
-    await ensureStudySetSchedule(owner.id, sharedSet.id, ownerPreset.id);
-    await ensureStudySetSchedule(reader.id, publicSet.id, readerPreset.id);
-    await ensureStudySetSchedule(reader.id, sharedSet.id, readerPreset.id);
-    await ensureStudySetSchedule(
-      reader.id,
-      readerPublicSet.id,
-      readerPreset.id,
-    );
     await ensureStudySetPin(reader.id, publicSet.id);
 
     const publicCards = await ensureFlashcards(publicSet.id, [
@@ -412,6 +417,7 @@ async function seed() {
       null,
       null,
       null,
+      null,
     );
 
     await ensureAttempt(
@@ -441,6 +447,7 @@ async function seed() {
       ownerPreset.id,
       owner.timeZone,
       owner.dayRolloverHour,
+      createFsrsSettingsSnapshot(ownerPreset),
     );
 
     await ensureAttempt(
