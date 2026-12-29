@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { SearchInput } from "@/components/SearchInput";
 import { countNoun } from "@/components/dashboard/countNoun";
-import type { StudySetFlashcard } from "@/components/dashboard/types";
+import { FlashcardThumbnail } from "@/components/dashboard/FlashcardThumbnail";
+import type { FlashcardWithImages } from "@/components/dashboard/types";
 import { Alert } from "@/components/ui/Alert";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -16,7 +17,7 @@ export function FlashcardPreview({
   studySetId: number;
   flashcardCount: number;
 }) {
-  const [flashcards, setFlashcards] = useState<StudySetFlashcard[] | null>(
+  const [flashcards, setFlashcards] = useState<FlashcardWithImages[] | null>(
     null,
   );
   const [failed, setFailed] = useState(false);
@@ -116,7 +117,7 @@ function FlashcardList({
   flashcards,
   search,
 }: {
-  flashcards: StudySetFlashcard[];
+  flashcards: FlashcardWithImages[];
   search: string;
 }) {
   const query = search.trim().toLocaleLowerCase();
@@ -139,10 +140,16 @@ function FlashcardList({
               key={flashcard.id}
               className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm"
             >
-              <p className="break-words font-medium text-slate-900">
-                {flashcard.front}
-              </p>
-              <p className="break-words text-slate-600">{flashcard.back}</p>
+              <FlashcardSide
+                flashcard={flashcard}
+                side="front"
+                className="font-medium text-slate-900"
+              />
+              <FlashcardSide
+                flashcard={flashcard}
+                side="back"
+                className="text-slate-600"
+              />
             </div>
           ))
         ) : (
@@ -152,5 +159,24 @@ function FlashcardList({
         )}
       </div>
     </>
+  );
+}
+
+function FlashcardSide({
+  flashcard,
+  side,
+  className,
+}: {
+  flashcard: FlashcardWithImages;
+  side: "front" | "back";
+  className: string;
+}) {
+  const image = flashcard.images.find((image) => image.side === side);
+
+  return (
+    <div className="flex min-w-0 items-start gap-3">
+      {image && <FlashcardThumbnail image={image} text={flashcard[side]} />}
+      <p className={`min-w-0 break-words ${className}`}>{flashcard[side]}</p>
+    </div>
   );
 }

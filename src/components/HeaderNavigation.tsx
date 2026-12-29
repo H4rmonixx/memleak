@@ -177,8 +177,8 @@ export function HeaderNavigation({ user }: { user: HeaderUser | null }) {
             drawerOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >
-            <div className="flex items-center justify-between border-b border-violet-800 bg-violet-900 p-4 text-white">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between border-b border-violet-800 p-4 py-5">
+              <div className="flex items-center gap-3">
                 <Logo className="w-12" />
                 <h2 id="header-menu-title" className="font-semibold">
                   Menu
@@ -188,7 +188,7 @@ export function HeaderNavigation({ user }: { user: HeaderUser | null }) {
                 type="button"
                 aria-label="Close menu"
                 onClick={closeDrawer}
-                className="cursor-pointer rounded-md p-2 transition-colors hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="cursor-pointer rounded-md p-2 transition-colors hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <X aria-hidden="true" className="size-5" />
               </button>

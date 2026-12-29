@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cd6ff46c875e08fab9583882644aa6d427deed5899fc041288c41850a1fca07c'>;
+  StorageHashBase<'7cf60fe89241f77a37a1da8fcaa0141dd9fb41fbe62699746051e27fc7795aee'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d73efb964ebba297fd5a54a6c7212f537b8f1cb7b07b0a1e56b3ec7d74da7444'>;
+  ExecutionHashBase<'a4b2f55e2996d54f60cc673ee8d4a2f976929fba05e90a4cd22216aefcc65370'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -293,6 +293,9 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly FlashcardImage: {
+        readonly side: { readonly output: 'front' | 'back'; readonly input: 'front' | 'back' };
+      };
       readonly FlashcardProgress: {
         readonly state: {
           readonly output: 'new' | 'learning' | 'review' | 'relearning';
@@ -343,6 +346,9 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly flashcard_images: {
+      readonly side: { readonly output: 'front' | 'back'; readonly input: 'front' | 'back' };
+    };
     readonly flashcard_progress: {
       readonly state: {
         readonly output: 'new' | 'learning' | 'review' | 'relearning';
@@ -391,17 +397,33 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 
 export namespace Models {
   export type public_Flashcard = {
+    acceptedAnswers: FieldOutputTypes['public']['Flashcard']['acceptedAnswers'];
     back: FieldOutputTypes['public']['Flashcard']['back'];
     createdAt: FieldOutputTypes['public']['Flashcard']['createdAt'];
+    explanation: FieldOutputTypes['public']['Flashcard']['explanation'];
     front: FieldOutputTypes['public']['Flashcard']['front'];
     id: FieldOutputTypes['public']['Flashcard']['id'];
     position: FieldOutputTypes['public']['Flashcard']['position'];
     studySetId: FieldOutputTypes['public']['Flashcard']['studySetId'];
     updatedAt: FieldOutputTypes['public']['Flashcard']['updatedAt'];
+    wrongAnswers: FieldOutputTypes['public']['Flashcard']['wrongAnswers'];
     attempts: public_StudyAttempt[];
+    images: public_FlashcardImage[];
     progress: public_FlashcardProgress[];
     studySet: public_StudySet;
-    readonly [RelationKeys]?: 'attempts' | 'progress' | 'studySet';
+    readonly [RelationKeys]?: 'attempts' | 'images' | 'progress' | 'studySet';
+  };
+  export type public_FlashcardImage = {
+    byteSize: FieldOutputTypes['public']['FlashcardImage']['byteSize'];
+    createdAt: FieldOutputTypes['public']['FlashcardImage']['createdAt'];
+    fileKey: FieldOutputTypes['public']['FlashcardImage']['fileKey'];
+    flashcardId: FieldOutputTypes['public']['FlashcardImage']['flashcardId'];
+    height: FieldOutputTypes['public']['FlashcardImage']['height'];
+    id: FieldOutputTypes['public']['FlashcardImage']['id'];
+    side: FieldOutputTypes['public']['FlashcardImage']['side'];
+    width: FieldOutputTypes['public']['FlashcardImage']['width'];
+    flashcard: public_Flashcard;
+    readonly [RelationKeys]?: 'flashcard';
   };
   export type public_FlashcardProgress = {
     difficulty: FieldOutputTypes['public']['FlashcardProgress']['difficulty'];
@@ -574,6 +596,7 @@ export namespace Models {
 export declare const models: {
   public: {
     Flashcard: Models.public_Flashcard;
+    FlashcardImage: Models.public_FlashcardImage;
     FlashcardProgress: Models.public_FlashcardProgress;
     Friendship: Models.public_Friendship;
     LoginAttemptCounter: Models.public_LoginAttemptCounter;
@@ -606,6 +629,91 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly flashcard_images: {
+              columns: {
+                readonly byte_size: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly file_key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly flashcard_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly height: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly side: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly width: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['file_key'] },
+                { readonly columns: readonly ['flashcard_id', 'side'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'flashcard_images_flashcard_id_idx_7e7e4f48';
+                  readonly prefix: 'flashcard_images_flashcard_id_idx';
+                  readonly columns: readonly ['flashcard_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flashcard_images';
+                    readonly columns: readonly ['flashcard_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flashcards';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly flashcard_progress: {
               columns: {
                 readonly difficulty: {
@@ -779,6 +887,16 @@ type ContractBase = Omit<
             };
             readonly flashcards: {
               columns: {
+                readonly accepted_answers: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
                 readonly back: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -791,6 +909,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly explanation: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly front: {
@@ -832,6 +956,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
+                };
+                readonly wrong_answers: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
@@ -1838,6 +1972,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly FlashcardSide: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['front', 'back'];
+            };
             readonly StudyCardState: {
               readonly kind: 'valueSet';
               readonly values: readonly ['new', 'learning', 'review', 'relearning'];
@@ -1865,6 +2003,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly flashcard_images: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FlashcardImage';
+    };
     readonly flashcard_progress: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FlashcardProgress';
@@ -1914,6 +2056,11 @@ type ContractBase = Omit<
         readonly models: {
           readonly Flashcard: {
             readonly fields: {
+              readonly acceptedAnswers: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
               readonly back: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1925,6 +2072,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly explanation: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly front: {
                 readonly nullable: false;
@@ -1950,12 +2101,28 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly wrongAnswers: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
             };
             readonly relations: {
               readonly attempts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'StudyAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flashcardId'];
+                };
+              };
+              readonly images: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FlashcardImage';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1991,13 +2158,84 @@ type ContractBase = Omit<
               readonly table: 'flashcards';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly acceptedAnswers: { readonly column: 'accepted_answers' };
                 readonly back: { readonly column: 'back' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly explanation: { readonly column: 'explanation' };
                 readonly front: { readonly column: 'front' };
                 readonly id: { readonly column: 'id' };
                 readonly position: { readonly column: 'position' };
                 readonly studySetId: { readonly column: 'study_set_id' };
                 readonly updatedAt: { readonly column: 'updated_at' };
+                readonly wrongAnswers: { readonly column: 'wrong_answers' };
+              };
+            };
+          };
+          readonly FlashcardImage: {
+            readonly fields: {
+              readonly byteSize: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fileKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly flashcardId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly height: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly side: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly width: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly flashcard: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flashcard';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flashcardId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flashcard_images';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly byteSize: { readonly column: 'byte_size' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly fileKey: { readonly column: 'file_key' };
+                readonly flashcardId: { readonly column: 'flashcard_id' };
+                readonly height: { readonly column: 'height' };
+                readonly id: { readonly column: 'id' };
+                readonly side: { readonly column: 'side' };
+                readonly width: { readonly column: 'width' };
               };
             };
           };
@@ -3021,6 +3259,13 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly FlashcardSide: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'FRONT'; readonly value: 'front' },
+              { readonly name: 'BACK'; readonly value: 'back' },
+            ];
+          };
           readonly StudyCardState: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -3055,6 +3300,10 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly FlashcardSide: readonly [
+            { readonly name: 'FRONT'; readonly value: 'front' },
+            { readonly name: 'BACK'; readonly value: 'back' },
+          ];
           readonly StudyCardState: readonly [
             { readonly name: 'NEW'; readonly value: 'new' },
             { readonly name: 'LEARNING'; readonly value: 'learning' },
@@ -3109,6 +3358,18 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'flashcard_images';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: {
             readonly id: 'timestampNow';

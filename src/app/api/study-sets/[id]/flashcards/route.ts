@@ -21,6 +21,9 @@ export async function GET(
   const flashcards = await db.orm.public.Flashcard
     .where({ studySetId })
     .select("id", "front", "back", "position")
+    .include("images", (images) =>
+      images.select("id", "side", "width", "height"),
+    )
     .orderBy((flashcard) => flashcard.position.asc())
     .all();
 

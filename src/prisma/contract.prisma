@@ -18,6 +18,13 @@ enum StudySetSharePermission {
   EDIT = "edit"
 }
 
+enum FlashcardSide {
+  @@type("pg/text@1")
+
+  FRONT = "front"
+  BACK = "back"
+}
+
 enum StudyReviewRating {
   @@type("pg/text@1")
 
@@ -121,16 +128,41 @@ model Flashcard {
   studySetId Int                 @map("study_set_id")
   front      String
   back       String
+  /// Other answers that are also correct in an open quiz.
+  acceptedAnswers String[]       @default([]) @map("accepted_answers")
+  /// The author's own wrong options for a closed quiz.
+  wrongAnswers    String[]       @default([]) @map("wrong_answers")
+  /// Shown after answering.
+  explanation     String?
   position   Int                 @default(0)
   createdAt  DateTime            @default(now()) @onCreate(now()) @map("created_at")
   updatedAt  DateTime            @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
 
   studySet   StudySet            @relation(fields: [studySetId], references: [id], onDelete: Cascade)
+  images     FlashcardImage[]
   attempts   StudyAttempt[]
   progress   FlashcardProgress[]
 
   @@index([studySetId, position])
   @@map("flashcards")
+}
+
+/// Files live outside the database; fileKey names them in the upload directory.
+model FlashcardImage {
+  id          Int           @id @default(autoincrement())
+  flashcardId Int           @map("flashcard_id")
+  side        FlashcardSide
+  fileKey     String        @unique @map("file_key")
+  width       Int
+  height      Int
+  /// Full image and thumbnail together, counted towards the owner's quota.
+  byteSize    Int           @map("byte_size")
+  createdAt   DateTime      @default(now()) @onCreate(now()) @map("created_at")
+
+  flashcard   Flashcard     @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@unique([flashcardId, side])
+  @@map("flashcard_images")
 }
 
 model StudySetShare {

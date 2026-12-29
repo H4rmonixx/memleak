@@ -41,9 +41,10 @@ Szczegóły bazy, kont przykładowych i rozwiązywania problemów opisuje [SEED.
 - `src/app` – strony, server actions (`actions`) i endpointy (`api`)
 - `src/components` – komponenty; wspólne elementy, takie jak `Button`, `Input` i `Modal`, są w `ui`
 - `src/hooks` – hooki React
-- `src/lib` – logika: logowanie, uprawnienia, znajomi, nauka
+- `src/lib` – logika: logowanie, uprawnienia, znajomi, nauka, zdjęcia
 - `src/prisma` – kontrakt bazy, klient i seed
 - `migrations` – migracje bazy
+- `uploads` – przesłane zdjęcia (poza gitem, tworzony automatycznie)
 
 ## Zmiana schematu bazy
 
@@ -51,6 +52,25 @@ Szczegóły bazy, kont przykładowych i rozwiązywania problemów opisuje [SEED.
 2. Uruchom `npx prisma contract emit`.
 3. Uruchom `npx prisma migration plan --name <nazwa>` i przejrzyj wynik.
 4. Uruchom `npx prisma db migrate`.
+
+## Import z CSV
+
+W edytorze zestawu przycisk „Import CSV” dodaje pozycje z pliku, do 1000 pozycji i 1 MB. Każdy wiersz to jedna pozycja, a kolumny to kolejno: przód, tył, inne poprawne odpowiedzi, błędne odpowiedzi i wyjaśnienie. Wymagane są tylko dwie pierwsze. Kilka odpowiedzi w jednej kolumnie rozdziela znak `|`. Wiersze z błędami i duplikaty (pozycje identyczne we wszystkich polach) są pomijane, co widać w podglądzie przed importem. Przykład: `public/content-example.csv`.
+
+## Zdjęcia w fiszkach
+
+Każda strona fiszki może mieć jedno zdjęcie JPEG, PNG, WebP lub HEIC do 5 MB. Serwer usuwa z niego metadane, zmniejsza je do 1600 px i zapisuje jako WebP razem z miniaturą. Zdjęcia widzą tylko osoby z dostępem do zestawu.
+
+Opcjonalne ustawienia w `.env`:
+
+| Zmienna | Domyślnie | Znaczenie |
+| --- | --- | --- |
+| `UPLOADS_DIR` | `uploads` | Katalog ze zdjęciami, względem katalogu projektu lub ścieżka bezwzględna |
+| `IMAGE_QUOTA_MB` | `50` | Miejsce na zdjęcia jednego użytkownika, po kompresji |
+
+- Katalog musi leżeć na trwałym dysku lub wolumenie. Na platformach bez trwałego dysku, np. Vercel, trzeba podmienić `src/lib/images/image-storage.ts` na magazyn obiektów.
+- Kopię zapasową katalogu rób razem z kopią bazy: baza przechowuje tylko nazwy plików.
+- Proxy przed aplikacją musi przepuszczać żądania do 11 MB.
 
 ## Limit logowań za proxy
 

@@ -8,14 +8,17 @@ export function StudySetDetailsFields({
   title,
   description,
   autoFocus,
+  appearance = "outlined",
 }: {
   title?: string;
   description?: string | null;
   autoFocus?: boolean;
+  appearance?: "outlined" | "quiet";
 }) {
   return (
     <>
       <InputField
+        appearance={appearance}
         label="Name"
         name="title"
         type="text"
@@ -25,6 +28,7 @@ export function StudySetDetailsFields({
         autoFocus={autoFocus}
       />
       <TextareaField
+        appearance={appearance}
         label={
           <>
             Description{" "}
@@ -32,7 +36,7 @@ export function StudySetDetailsFields({
           </>
         }
         name="description"
-        rows={3}
+        rows={appearance === "quiet" ? 1 : 3}
         maxLength={MAX_SET_DESCRIPTION_LENGTH}
         defaultValue={description ?? ""}
       />

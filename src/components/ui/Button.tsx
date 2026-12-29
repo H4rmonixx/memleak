@@ -11,6 +11,8 @@ const VARIANTS = {
     "bg-rose-600 text-white hover:bg-rose-700 focus-visible:outline-rose-700",
   dangerOutline:
     "border border-rose-500 bg-white text-rose-700 hover:border-rose-600 hover:bg-rose-50 focus-visible:outline-rose-700",
+  ghost:
+    "text-slate-500 hover:bg-violet-50 hover:text-violet-800 focus-visible:outline-violet-700",
   dangerGhost: "text-rose-700 hover:bg-rose-50 focus-visible:outline-rose-700",
 } as const;
 

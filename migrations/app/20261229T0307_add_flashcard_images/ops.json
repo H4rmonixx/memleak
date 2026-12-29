@@ -1,0 +1,248 @@
+[
+  {
+    "id": "table.flashcard_images",
+    "label": "Create table \"flashcard_images\"",
+    "summary": "Creates table \"flashcard_images\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "flashcard_images"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"flashcard_images\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_images\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"flashcard_images\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"flashcard_images\"",
+        "sql": "CREATE TABLE \"public\".\"flashcard_images\" (\n  \"byte_size\" int4 NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"file_key\" text NOT NULL,\n  \"flashcard_id\" int4 NOT NULL,\n  \"height\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"side\" text NOT NULL,\n  \"width\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"flashcard_images_side_check_6499da5a\" CHECK (\"side\" IN ('front', 'back'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"flashcard_images\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_images\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"flashcard_images\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.flashcard_images.flashcard_images_file_key_key",
+    "label": "Add unique constraint on \"flashcard_images\" (file_key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "flashcard_images_file_key_key",
+        "table": "flashcard_images"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"flashcard_images_file_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcard_images_file_key_key",
+          "public",
+          "\"public\".\"flashcard_images\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"flashcard_images_file_key_key\" on \"flashcard_images\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"flashcard_images_file_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_images\" ADD CONSTRAINT \"flashcard_images_file_key_key\" UNIQUE (\"file_key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"flashcard_images_file_key_key\" exists on (file_key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "flashcard_images_file_key_key",
+          "public",
+          "\"public\".\"flashcard_images\"",
+          "u",
+          "[\"file_key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.flashcard_images.flashcard_images_flashcard_id_side_key",
+    "label": "Add unique constraint on \"flashcard_images\" (flashcard_id, side)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "flashcard_images_flashcard_id_side_key",
+        "table": "flashcard_images"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"flashcard_images_flashcard_id_side_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcard_images_flashcard_id_side_key",
+          "public",
+          "\"public\".\"flashcard_images\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"flashcard_images_flashcard_id_side_key\" on \"flashcard_images\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"flashcard_images_flashcard_id_side_key\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_images\" ADD CONSTRAINT \"flashcard_images_flashcard_id_side_key\" UNIQUE (\"flashcard_id\", \"side\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"flashcard_images_flashcard_id_side_key\" exists on (flashcard_id, side)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "flashcard_images_flashcard_id_side_key",
+          "public",
+          "\"public\".\"flashcard_images\"",
+          "u",
+          "[\"flashcard_id\",\"side\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flashcard_images.flashcard_images_flashcard_id_idx_7e7e4f48",
+    "label": "Create index \"flashcard_images_flashcard_id_idx_7e7e4f48\" on \"flashcard_images\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flashcard_images_flashcard_id_idx_7e7e4f48",
+        "table": "flashcard_images"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flashcard_images_flashcard_id_idx_7e7e4f48\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_images_flashcard_id_idx_7e7e4f48\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flashcard_images_flashcard_id_idx_7e7e4f48\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flashcard_images_flashcard_id_idx_7e7e4f48\"",
+        "sql": "CREATE INDEX \"flashcard_images_flashcard_id_idx_7e7e4f48\" ON \"public\".\"flashcard_images\" (\"flashcard_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flashcard_images_flashcard_id_idx_7e7e4f48\" exists on \"flashcard_images\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flashcard_images_flashcard_id_idx_7e7e4f48\"",
+          "i",
+          "I",
+          "\"public\".\"flashcard_images\"",
+          "btree",
+          "[\"flashcard_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.flashcard_images.flashcard_images_flashcard_id_fkey",
+    "label": "Add foreign key \"flashcard_images_flashcard_id_fkey\" on \"flashcard_images\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "flashcard_images_flashcard_id_fkey",
+        "table": "flashcard_images"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"flashcard_images_flashcard_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcard_images_flashcard_id_fkey",
+          "public",
+          "\"public\".\"flashcard_images\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"flashcard_images_flashcard_id_fkey\" on \"flashcard_images\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"flashcard_images_flashcard_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"flashcard_images\"\nADD CONSTRAINT \"flashcard_images_flashcard_id_fkey\"\nFOREIGN KEY (\"flashcard_id\")\nREFERENCES \"public\".\"flashcards\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"flashcard_images_flashcard_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "flashcard_images_flashcard_id_fkey",
+          "public",
+          "\"public\".\"flashcard_images\"",
+          "f",
+          "[\"flashcard_id\"]",
+          "\"public\".\"flashcards\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

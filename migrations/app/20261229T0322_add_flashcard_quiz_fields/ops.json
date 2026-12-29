@@ -1,0 +1,296 @@
+[
+  {
+    "id": "column.public.flashcards.accepted_answers",
+    "label": "Add column \"accepted_answers\" to \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "accepted_answers",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accepted_answers\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "accepted_answers"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accepted_answers\" on \"flashcards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"accepted_answers\"",
+        "sql": "ALTER TABLE \"public\".\"flashcards\" ADD COLUMN \"accepted_answers\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accepted_answers\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "accepted_answers"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accepted_answers\" on \"flashcards\""
+        }
+      },
+      {
+        "description": "verify column \"accepted_answers\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "accepted_answers",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"accepted_answers\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "accepted_answers",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.flashcards.explanation",
+    "label": "Add column \"explanation\" to \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "explanation",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"explanation\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "explanation"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"explanation\" on \"flashcards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"explanation\"",
+        "sql": "ALTER TABLE \"public\".\"flashcards\" ADD COLUMN \"explanation\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"explanation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "explanation"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"explanation\" on \"flashcards\""
+        }
+      },
+      {
+        "description": "verify column \"explanation\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "explanation",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.flashcards.wrong_answers",
+    "label": "Add column \"wrong_answers\" to \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "wrong_answers",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"wrong_answers\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "wrong_answers"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"wrong_answers\" on \"flashcards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"wrong_answers\"",
+        "sql": "ALTER TABLE \"public\".\"flashcards\" ADD COLUMN \"wrong_answers\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"wrong_answers\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "wrong_answers"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"wrong_answers\" on \"flashcards\""
+        }
+      },
+      {
+        "description": "verify column \"wrong_answers\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "wrong_answers",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"wrong_answers\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "flashcards",
+          "wrong_answers",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.flashcards.flashcards_accepted_answers_elem_not_null_14d5addc",
+    "label": "Add check constraint \"flashcards_accepted_answers_elem_not_null_14d5addc\" on \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "flashcards_accepted_answers_elem_not_null_14d5addc",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"flashcards_accepted_answers_elem_not_null_14d5addc\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcards_accepted_answers_elem_not_null_14d5addc",
+          "public",
+          "\"public\".\"flashcards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"flashcards_accepted_answers_elem_not_null_14d5addc\" on \"flashcards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"flashcards_accepted_answers_elem_not_null_14d5addc\"",
+        "sql": "ALTER TABLE \"public\".\"flashcards\" ADD CONSTRAINT \"flashcards_accepted_answers_elem_not_null_14d5addc\" CHECK (array_position(\"accepted_answers\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"flashcards_accepted_answers_elem_not_null_14d5addc\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "flashcards_accepted_answers_elem_not_null_14d5addc",
+          "public",
+          "\"public\".\"flashcards\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.flashcards.flashcards_wrong_answers_elem_not_null_3521260b",
+    "label": "Add check constraint \"flashcards_wrong_answers_elem_not_null_3521260b\" on \"flashcards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "flashcards_wrong_answers_elem_not_null_3521260b",
+        "table": "flashcards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"flashcards_wrong_answers_elem_not_null_3521260b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flashcards_wrong_answers_elem_not_null_3521260b",
+          "public",
+          "\"public\".\"flashcards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"flashcards_wrong_answers_elem_not_null_3521260b\" on \"flashcards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"flashcards_wrong_answers_elem_not_null_3521260b\"",
+        "sql": "ALTER TABLE \"public\".\"flashcards\" ADD CONSTRAINT \"flashcards_wrong_answers_elem_not_null_3521260b\" CHECK (array_position(\"wrong_answers\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"flashcards_wrong_answers_elem_not_null_3521260b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "flashcards_wrong_answers_elem_not_null_3521260b",
+          "public",
+          "\"public\".\"flashcards\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

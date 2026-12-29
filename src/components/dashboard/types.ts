@@ -18,6 +18,23 @@ export type StudySetFlashcard = {
   position: number;
 };
 
+export type FlashcardImage = {
+  id: number;
+  side: "front" | "back";
+  width: number;
+  height: number;
+};
+
+export type FlashcardWithImages = StudySetFlashcard & {
+  images: FlashcardImage[];
+};
+
+export type EditableFlashcard = FlashcardWithImages & {
+  acceptedAnswers: readonly string[];
+  wrongAnswers: readonly string[];
+  explanation: string | null;
+};
+
 export type DashboardStudySet = {
   id: number;
   title: string;

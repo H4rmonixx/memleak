@@ -72,6 +72,10 @@ Uruchom `npm run db:seed`, a następnie zaloguj się przez `/login`. Seed ustawi
 
 Seed nie tworzy sesji logowania. Te dane są wyłącznie do lokalnego developmentu — nie używaj ich dla prawdziwych kont ani w produkcyjnej bazie. Skrypt odmawia działania w produkcji i na zdalnym hoście. Wartości stabilności i trudności w seedzie są fixture'ami, a nie wynikami obliczonymi przez scheduler.
 
+## Zdjęcia
+
+Seed nie dodaje zdjęć. Pliki przesłane w aplikacji leżą w katalogu `uploads`, a nie w bazie, więc usunięcie lub odtworzenie bazy ich nie usuwa. Po utworzeniu bazy od nowa możesz ten katalog opróżnić.
+
 ## Jak baza przechowuje stan FSRS
 
 - `StudyPreset` zapisuje wersję algorytmu, opcjonalne parametry FSRS, desired retention, kroki nauki i ponownej nauki oraz limity dzienne.
