@@ -1,5 +1,6 @@
 import "server-only";
 
+import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/prisma/db";
 
 export function ownedStudySetQuery(userId: number, studySetId: number) {
@@ -9,20 +10,21 @@ export function ownedStudySetQuery(userId: number, studySetId: number) {
   });
 }
 
+/** Owners, users the set is shared with and, for public sets, everyone. */
 export async function canAccessStudySet(userId: number, studySetId: number) {
-  const ownedSet = await ownedStudySetQuery(userId, studySetId)
+  const studySet = await db.orm.public.StudySet
+    .where({ id: studySetId })
+    .where((set) =>
+      or(
+        set.ownerId.eq(userId),
+        set.isPublic.eq(true),
+        set.shares.some((share) => share.userId.eq(userId)),
+      ),
+    )
     .select("id")
     .first();
-  if (ownedSet) {
-    return true;
-  }
 
-  const sharedSet = await db.orm.public.StudySetShare
-    .where({ userId, studySetId })
-    .select("studySetId")
-    .first();
-
-  return sharedSet !== null;
+  return studySet !== null;
 }
 
 export async function findOwnedFlashcard(

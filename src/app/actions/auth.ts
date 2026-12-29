@@ -1,7 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { clearLoginFailures, isLoginRateLimited, recordFailedLogin } from "@/lib/auth/login-rate-limit";
+import { loginAttemptStore } from "@/lib/auth/login-attempt-store";
+import {
+  clearLoginAttempts,
+  clientAddress,
+  registerLoginAttempt,
+} from "@/lib/auth/login-rate-limit";
 import { verifyPassword } from "@/lib/auth/password";
 import { createLoginSession, revokeCurrentSession } from "@/lib/auth/session";
 import { db } from "@/prisma/db";
@@ -30,15 +36,13 @@ export async function loginAction(
   const passwordIsValid =
     password.length > 0 &&
     Buffer.byteLength(password, "utf8") <= MAX_PASSWORD_BYTES;
-  const rateLimitKey =
-    Buffer.byteLength(email, "utf8") <= MAX_EMAIL_BYTES ? email : "";
+  const address = clientAddress((await headers()).get("x-forwarded-for"));
 
-  if (isLoginRateLimited(rateLimitKey)) {
+  if (!(await registerLoginAttempt(loginAttemptStore, address, email))) {
     return { error: INVALID_CREDENTIALS };
   }
 
   if (!passwordIsValid) {
-    recordFailedLogin(rateLimitKey);
     return { error: INVALID_CREDENTIALS };
   }
 
@@ -54,11 +58,10 @@ export async function loginAction(
   );
 
   if (!user || !passwordMatches) {
-    recordFailedLogin(rateLimitKey);
     return { error: INVALID_CREDENTIALS };
   }
 
-  clearLoginFailures(rateLimitKey);
+  await clearLoginAttempts(loginAttemptStore, address, email);
   await createLoginSession(user.id);
   redirect("/dashboard");
 }

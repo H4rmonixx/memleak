@@ -4,7 +4,7 @@ import { definePrismaConfig } from 'prisma/config';
 
 export default definePrismaConfig({
   skills: {
-    agents: ["claude", "cursor", "agents", "devin"],
+    agents: ["claude"],
   },
   orm: ormConfig({
     contract: "./src/prisma/contract.prisma",

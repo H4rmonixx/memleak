@@ -3,8 +3,10 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { loginAction, type LoginActionState } from "@/app/actions/auth";
-import { FormField } from "@/components/forms/FormField";
 import { Logo } from "@/components/Logo";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { InputField } from "@/components/ui/Input";
 
 const initialState: LoginActionState = { error: null };
 
@@ -27,8 +29,7 @@ export function LoginForm() {
       </div>
 
       <form action={formAction} className="space-y-5">
-        <FormField
-          id="email"
+        <InputField
           name="email"
           label="Adres e-mail"
           type="email"
@@ -36,8 +37,7 @@ export function LoginForm() {
           maxLength={254}
           required
         />
-        <FormField
-          id="password"
+        <InputField
           name="password"
           label="Hasło"
           type="password"
@@ -46,22 +46,11 @@ export function LoginForm() {
           required
         />
 
-        {state.error && (
-          <p
-            role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-          >
-            {state.error}
-          </p>
-        )}
+        {state.error && <Alert variant="error">{state.error}</Alert>}
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="min-h-11 w-full rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-wait disabled:opacity-60"
-        >
+        <Button type="submit" disabled={pending} className="min-h-11 w-full">
           {pending ? "Logowanie…" : "Zaloguj się"}
-        </button>
+        </Button>
       </form>
 
       <Link

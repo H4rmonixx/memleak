@@ -9,7 +9,7 @@ export function StudySetGrid({
   layout = "grid",
 }: {
   sets: DashboardStudySet[];
-  onSelect: (id: number) => void;
+  onSelect: (studySet: DashboardStudySet) => void;
   renderAction?: (studySet: DashboardStudySet) => ReactNode;
   layout?: "grid" | "list";
 }) {

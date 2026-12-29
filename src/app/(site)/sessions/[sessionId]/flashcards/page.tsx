@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FlashcardGame } from "@/components/study/FlashcardGame";
+import { buttonStyles } from "@/components/ui/Button";
 import { canAccessStudySet } from "@/lib/authorization/study-sets";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { parseDatabaseId } from "@/lib/parseDatabaseId";
@@ -89,7 +90,7 @@ async function FlashcardsContent({ params }: FlashcardsPageProps) {
           </div>
           <Link
             href="/dashboard"
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+            className={buttonStyles({ variant: "secondary" })}
           >
             Exit session
           </Link>

@@ -8,7 +8,15 @@ import {
   updateStudySetAction,
   type StudySetActionState,
 } from "@/app/actions/study-sets";
-import type { DashboardStudySet } from "@/components/dashboard/types";
+import { countNoun } from "@/components/dashboard/countNoun";
+import { StudySetDetailsFields } from "@/components/dashboard/StudySetDetailsFields";
+import type {
+  DashboardStudySet,
+  StudySetFlashcard,
+} from "@/components/dashboard/types";
+import { Button } from "@/components/ui/Button";
+import { InputField } from "@/components/ui/Input";
+import { MAX_FLASHCARD_SIDE_LENGTH } from "@/lib/study/study-set-validation";
 
 const initialState: StudySetActionState = {
   error: null,
@@ -18,7 +26,9 @@ const initialState: StudySetActionState = {
 export function StudySetEditor({
   studySet,
 }: {
-  studySet: Pick<DashboardStudySet, "id" | "title" | "description" | "flashcards">;
+  studySet: Pick<DashboardStudySet, "id" | "title" | "description"> & {
+    flashcards: StudySetFlashcard[];
+  };
 }) {
   const [detailsState, saveDetails, detailsPending] = useActionState(
     updateStudySetAction,
@@ -35,36 +45,15 @@ export function StudySetEditor({
         <h2 className="text-xl font-semibold text-slate-950">Study set details</h2>
         <form action={saveDetails} className="mt-5 space-y-4">
           <input type="hidden" name="studySetId" value={studySet.id} />
-          <label className="block text-sm font-medium text-slate-800">
-            Name
-            <input
-              name="title"
-              type="text"
-              required
-              maxLength={120}
-              defaultValue={studySet.title}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-            />
-          </label>
-          <label className="block text-sm font-medium text-slate-800">
-            Description <span className="font-normal text-slate-500">(optional)</span>
-            <textarea
-              name="description"
-              rows={3}
-              maxLength={1000}
-              defaultValue={studySet.description ?? ""}
-              className="mt-1.5 w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-            />
-          </label>
+          <StudySetDetailsFields
+            title={studySet.title}
+            description={studySet.description}
+          />
           <ActionFeedback state={detailsState} />
-          <button
-            type="submit"
-            disabled={detailsPending}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-wait disabled:opacity-60"
-          >
+          <Button type="submit" disabled={detailsPending}>
             <Save aria-hidden="true" className="size-4" />
             {detailsPending ? "Saving…" : "Save details"}
-          </button>
+          </Button>
         </form>
       </section>
 
@@ -78,41 +67,24 @@ export function StudySetEditor({
           </div>
           <span className="text-sm text-slate-500">
             {studySet.flashcards.length}{" "}
-            {studySet.flashcards.length === 1 ? "card" : "cards"}
+            {countNoun(studySet.flashcards.length, "card", "cards")}
           </span>
         </div>
 
         <form action={createFlashcard} className="mb-6 rounded-lg bg-violet-50 p-4">
           <input type="hidden" name="studySetId" value={studySet.id} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm font-medium text-slate-800">
-              Front
-              <input
-                name="front"
-                required
-                maxLength={500}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-950 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-              />
-            </label>
-            <label className="block text-sm font-medium text-slate-800">
-              Back
-              <input
-                name="back"
-                required
-                maxLength={500}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-950 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-              />
-            </label>
-          </div>
+          <FlashcardSidesFields />
           <ActionFeedback state={createState} />
-          <button
+          <Button
             type="submit"
+            variant="accent"
+            size="sm"
             disabled={createPending}
-            className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 transition hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-wait disabled:opacity-60"
+            className="mt-3"
           >
             <Plus aria-hidden="true" className="size-4" />
             {createPending ? "Adding…" : "Add flashcard"}
-          </button>
+          </Button>
         </form>
 
         {studySet.flashcards.length > 0 ? (
@@ -143,7 +115,7 @@ function FlashcardEditor({
   index,
 }: {
   studySetId: number;
-  flashcard: DashboardStudySet["flashcards"][number];
+  flashcard: StudySetFlashcard;
   index: number;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -159,52 +131,61 @@ function FlashcardEditor({
         <h3 className="text-sm font-semibold text-slate-800">
           Flashcard {index + 1}
         </h3>
-        <button
+        <Button
           type="submit"
+          variant="dangerGhost"
+          size="xs"
           name="intent"
           value="delete"
           disabled={pending}
           formNoValidate
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-700 disabled:cursor-wait disabled:opacity-60"
         >
           <Trash2 aria-hidden="true" className="size-3.5" />
           Delete
-        </button>
+        </Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-slate-700">
-          Front
-          <input
-            name="front"
-            required
-            maxLength={500}
-            defaultValue={flashcard.front}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-          />
-        </label>
-        <label className="block text-sm font-medium text-slate-700">
-          Back
-          <input
-            name="back"
-            required
-            maxLength={500}
-            defaultValue={flashcard.back}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
-          />
-        </label>
-      </div>
+      <FlashcardSidesFields front={flashcard.front} back={flashcard.back} />
       <ActionFeedback state={state} />
-      <button
+      <Button
         type="submit"
+        variant="secondary"
+        size="sm"
         name="intent"
         value="save"
         disabled={pending}
-        className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-wait disabled:opacity-60"
+        className="mt-3"
       >
         <Save aria-hidden="true" className="size-4" />
         {pending ? "Saving…" : "Save card"}
-      </button>
+      </Button>
     </form>
+  );
+}
+
+function FlashcardSidesFields({
+  front,
+  back,
+}: {
+  front?: string;
+  back?: string;
+}) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <InputField
+        label="Front"
+        name="front"
+        required
+        maxLength={MAX_FLASHCARD_SIDE_LENGTH}
+        defaultValue={front}
+      />
+      <InputField
+        label="Back"
+        name="back"
+        required
+        maxLength={MAX_FLASHCARD_SIDE_LENGTH}
+        defaultValue={back}
+      />
+    </div>
   );
 }
 

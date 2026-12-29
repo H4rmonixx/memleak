@@ -11,6 +11,13 @@ export type DashboardFriend = {
   name: string | null;
 };
 
+export type StudySetFlashcard = {
+  id: number;
+  front: string;
+  back: string;
+  position: number;
+};
+
 export type DashboardStudySet = {
   id: number;
   title: string;
@@ -22,11 +29,6 @@ export type DashboardStudySet = {
   permission: "read" | "edit" | null;
   isPinned: boolean;
   sharedWithUserIds: number[];
-  flashcards: {
-    id: number;
-    front: string;
-    back: string;
-    position: number;
-  }[];
+  flashcardCount: number;
   sessions: DashboardStudySession[];
 };

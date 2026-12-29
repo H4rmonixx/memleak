@@ -6,6 +6,7 @@ import {
   togglePublicStudySetPinAction,
   type TogglePublicStudySetPinState,
 } from "@/app/actions/public-study-set-pins";
+import { Button } from "@/components/ui/Button";
 
 const initialState: TogglePublicStudySetPinState = {
   error: null,
@@ -33,13 +34,14 @@ export function PublicStudySetPinButton({
           name="operation"
           value={isPinned ? "unpin" : "pin"}
         />
-        <button
+        <Button
           type="submit"
+          variant="accent"
+          size="xs"
           disabled={pending}
           aria-label={
             isPinned ? "Unpin public study set" : "Pin public study set"
           }
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-800 transition hover:border-violet-300 hover:bg-violet-100 disabled:cursor-wait disabled:opacity-60"
         >
           {isPinned ? (
             <PinOff aria-hidden="true" className="size-3.5" />
@@ -51,7 +53,7 @@ export function PublicStudySetPinButton({
             : isPinned
               ? "Unpin"
               : "Pin"}
-        </button>
+        </Button>
       </form>
       {state.error && state.studySetId === studySetId && (
         <p role="alert" className="max-w-44 text-right text-xs text-rose-700">

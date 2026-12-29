@@ -16,6 +16,10 @@
       "model": "Friendship",
       "namespace": "public"
     },
+    "login_attempt_counters": {
+      "model": "LoginAttemptCounter",
+      "namespace": "public"
+    },
     "login_sessions": {
       "model": "LoginSession",
       "namespace": "public"
@@ -531,6 +535,50 @@
               },
               "namespaceId": "public",
               "table": "friendships"
+            }
+          },
+          "LoginAttemptCounter": {
+            "fields": {
+              "attempts": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "keyHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "attempts": {
+                  "column": "attempts"
+                },
+                "expiresAt": {
+                  "column": "expires_at"
+                },
+                "keyHash": {
+                  "column": "key_hash"
+                }
+              },
+              "namespaceId": "public",
+              "table": "login_attempt_counters"
             }
           },
           "LoginSession": {
@@ -2298,6 +2346,45 @@
               },
               "uniques": []
             },
+            "login_attempt_counters": {
+              "columns": {
+                "attempts": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "expires_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "key_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "expires_at"
+                  ],
+                  "name": "login_attempt_counters_expires_at_idx_35365ada",
+                  "prefix": "login_attempt_counters_expires_at_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "key_hash"
+                ]
+              },
+              "uniques": []
+            },
             "login_sessions": {
               "columns": {
                 "created_at": {
@@ -3483,7 +3570,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3dfedfcd17528c143feb471183d052263df3e0bd77ad2062d8f5e85ad1f5eec3"
+    "storageHash": "cd6ff46c875e08fab9583882644aa6d427deed5899fc041288c41850a1fca07c"
   },
   "execution": {
     "executionHash": "d73efb964ebba297fd5a54a6c7212f537b8f1cb7b07b0a1e56b3ec7d74da7444",

@@ -3,13 +3,8 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import Link from "next/link";
-
-type GameFlashcard = {
-  id: number;
-  front: string;
-  back: string;
-  position: number;
-};
+import type { StudySetFlashcard } from "@/components/dashboard/types";
+import { Button, buttonStyles } from "@/components/ui/Button";
 
 export function FlashcardGame({
   studySetTitle,
@@ -18,7 +13,7 @@ export function FlashcardGame({
 }: {
   studySetTitle: string;
   sessionMode: "normal" | "spaced_repetition";
-  flashcards: GameFlashcard[];
+  flashcards: StudySetFlashcard[];
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -34,7 +29,7 @@ export function FlashcardGame({
         </p>
         <Link
           href="/dashboard"
-          className="mt-6 inline-flex rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800"
+          className={buttonStyles({ className: "mt-6" })}
         >
           Back to dashboard
         </Link>
@@ -107,24 +102,21 @@ export function FlashcardGame({
       </button>
 
       <div className="mt-5 flex items-center justify-between gap-3">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={() => moveToCard(currentIndex - 1)}
           disabled={currentIndex === 0}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           Previous
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => moveToCard(currentIndex + 1)}
           disabled={currentIndex === flashcards.length - 1}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
           Next
           <ArrowRight aria-hidden="true" className="size-4" />
-        </button>
+        </Button>
       </div>
       {currentIndex === flashcards.length - 1 && (
         <p className="mt-4 text-center text-sm text-slate-500">

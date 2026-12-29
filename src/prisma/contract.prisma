@@ -87,6 +87,16 @@ model LoginSession {
   @@map("login_sessions")
 }
 
+/// Counts login attempts per hashed key in a fixed time window.
+model LoginAttemptCounter {
+  keyHash   String   @id @map("key_hash")
+  attempts  Int
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("login_attempt_counters")
+}
+
 model StudySet {
   id            Int             @id @default(autoincrement())
   ownerId       Int             @map("owner_id")

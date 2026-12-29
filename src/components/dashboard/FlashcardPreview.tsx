@@ -1,22 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SearchInput } from "@/components/SearchInput";
 import { countNoun } from "@/components/dashboard/countNoun";
-import type { DashboardStudySet } from "@/components/dashboard/types";
+import type { StudySetFlashcard } from "@/components/dashboard/types";
+import { Alert } from "@/components/ui/Alert";
+import { Skeleton } from "@/components/ui/Skeleton";
+
+const MAX_SKELETON_ROWS = 6;
 
 export function FlashcardPreview({
-  flashcards,
+  studySetId,
+  flashcardCount,
 }: {
-  flashcards: DashboardStudySet["flashcards"];
+  studySetId: number;
+  flashcardCount: number;
 }) {
-  const [search, setSearch] = useState("");
-  const query = search.trim().toLocaleLowerCase();
-  const filteredFlashcards = flashcards.filter(
-    (flashcard) =>
-      flashcard.front.toLocaleLowerCase().includes(query) ||
-      flashcard.back.toLocaleLowerCase().includes(query),
+  const [flashcards, setFlashcards] = useState<StudySetFlashcard[] | null>(
+    null,
   );
+  const [failed, setFailed] = useState(false);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadFlashcards() {
+      try {
+        const response = await fetch(`/api/study-sets/${studySetId}/flashcards`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error("Could not load flashcards.");
+        }
+        setFlashcards(await response.json());
+      } catch {
+        if (!controller.signal.aborted) {
+          setFailed(true);
+        }
+      }
+    }
+
+    void loadFlashcards();
+    return () => controller.abort();
+  }, [studySetId]);
+
+  const count = flashcards?.length ?? flashcardCount;
 
   return (
     <section aria-labelledby="flashcards-title">
@@ -28,12 +57,17 @@ export function FlashcardPreview({
           Words and Translations
         </h3>
         <span className="text-sm text-slate-500">
-          {flashcards.length}{" "}
-          {countNoun(flashcards.length, "card", "cards")}
+          {count} {countNoun(count, "card", "cards")}
         </span>
       </div>
 
-      {flashcards.length === 0 ? (
+      {failed ? (
+        <Alert variant="error">
+          Could not load flashcards. Close the preview and try again.
+        </Alert>
+      ) : flashcards === null ? (
+        <FlashcardListSkeleton cardCount={flashcardCount} />
+      ) : flashcards.length === 0 ? (
         <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
           This study set does not contain any flashcards yet.
         </p>
@@ -44,36 +78,79 @@ export function FlashcardPreview({
             onChange={setSearch}
             placeholder="Search words or translations..."
             ariaLabel="Search flashcards"
-            labelClassName="relative mb-3 block"
-            inputClassName="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className="mb-3"
           />
-          <div className="grid grid-cols-2 gap-3 px-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span>Front</span>
-            <span>Back</span>
-          </div>
-          <div className="mt-2 max-h-[min(22rem,45vh)] space-y-2 overflow-y-auto overscroll-contain pr-1">
-            {filteredFlashcards.length > 0 ? (
-              filteredFlashcards.map((flashcard) => (
-                <div
-                  key={flashcard.id}
-                  className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm"
-                >
-                  <p className="break-words font-medium text-slate-900">
-                    {flashcard.front}
-                  </p>
-                  <p className="break-words text-slate-600">
-                    {flashcard.back}
-                  </p>
-                </div>
-              ))
-            ) : (
-              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-                No flashcards match your search.
-              </p>
-            )}
-          </div>
+          <FlashcardList flashcards={flashcards} search={search} />
         </>
       )}
     </section>
+  );
+}
+
+function FlashcardListSkeleton({ cardCount }: { cardCount: number }) {
+  const rowCount = Math.min(Math.max(cardCount, 1), MAX_SKELETON_ROWS);
+
+  return (
+    <div role="status" aria-label="Loading flashcards" aria-busy="true">
+      <Skeleton className="mb-3 h-10 w-full" />
+      <div className="grid grid-cols-2 gap-3 px-4">
+        <Skeleton className="h-4 w-12" />
+        <Skeleton className="h-4 w-12" />
+      </div>
+      <div className="mt-2 space-y-2">
+        {Array.from({ length: rowCount }, (_, row) => (
+          <div
+            key={row}
+            className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 px-4 py-3"
+          >
+            <Skeleton className="h-5 w-3/5" />
+            <Skeleton className="h-5 w-4/5" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FlashcardList({
+  flashcards,
+  search,
+}: {
+  flashcards: StudySetFlashcard[];
+  search: string;
+}) {
+  const query = search.trim().toLocaleLowerCase();
+  const filteredFlashcards = flashcards.filter(
+    (flashcard) =>
+      flashcard.front.toLocaleLowerCase().includes(query) ||
+      flashcard.back.toLocaleLowerCase().includes(query),
+  );
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 px-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <span>Front</span>
+        <span>Back</span>
+      </div>
+      <div className="mt-2 max-h-[min(22rem,45vh)] space-y-2 overflow-y-auto overscroll-contain pr-1">
+        {filteredFlashcards.length > 0 ? (
+          filteredFlashcards.map((flashcard) => (
+            <div
+              key={flashcard.id}
+              className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm"
+            >
+              <p className="break-words font-medium text-slate-900">
+                {flashcard.front}
+              </p>
+              <p className="break-words text-slate-600">{flashcard.back}</p>
+            </div>
+          ))
+        ) : (
+          <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+            No flashcards match your search.
+          </p>
+        )}
+      </div>
+    </>
   );
 }

@@ -1,112 +1,190 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { X } from "lucide-react";
-import { ModalBackdrop } from "@/components/ModalBackdrop";
+import { useEffect, useRef, useState } from "react";
 import { SearchInput } from "@/components/SearchInput";
+import { PublicStudySetLibrarySkeleton } from "@/components/dashboard/PublicStudySetLibrarySkeleton";
 import { PublicStudySetPinButton } from "@/components/dashboard/PublicStudySetPinButton";
 import { StudySetGrid } from "@/components/dashboard/StudySetGrid";
 import type { DashboardStudySet } from "@/components/dashboard/types";
-import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import type {
+  PublicLibraryPage,
+  PublicLibraryStudySet,
+} from "@/lib/study/public-library";
+
+const SEARCH_DELAY_MS = 250;
+
+type LibraryResult = PublicLibraryPage & { search: string; failed: boolean };
+
+async function fetchLibraryPage(
+  search: string,
+  offset: number,
+  signal: AbortSignal,
+): Promise<PublicLibraryPage> {
+  const params = new URLSearchParams({ search, offset: String(offset) });
+  const response = await fetch(`/api/public-study-sets?${params}`, { signal });
+  if (!response.ok) {
+    throw new Error("Could not load the public library.");
+  }
+  return response.json();
+}
+
+function toDashboardStudySet(
+  studySet: PublicLibraryStudySet,
+): DashboardStudySet {
+  return {
+    ...studySet,
+    isPublic: true,
+    ownership: "public",
+    sharedBy: null,
+    permission: null,
+    isPinned: false,
+    sharedWithUserIds: [],
+    sessions: [],
+  };
+}
 
 export function PublicStudySetLibraryModal({
-  sets,
+  knownPublicSets,
   isActive,
   onClose,
   onSelect,
   zIndex,
 }: {
-  sets: DashboardStudySet[];
+  /** Public sets already on the dashboard, with the user's pins and sessions. */
+  knownPublicSets: DashboardStudySet[];
   isActive: boolean;
   onClose: () => void;
-  onSelect: (id: number) => void;
+  onSelect: (studySet: DashboardStudySet) => void;
   zIndex?: number;
 }) {
   const [query, setQuery] = useState("");
-  const filteredSets = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("en-US");
-    if (!normalizedQuery) {
-      return sets;
+  const [result, setResult] = useState<LibraryResult | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const requestRef = useRef<AbortController | null>(null);
+  const search = query.trim();
+  const isSearching = result?.search !== search;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    requestRef.current = controller;
+
+    const timeout = setTimeout(async () => {
+      try {
+        const page = await fetchLibraryPage(search, 0, controller.signal);
+        if (!controller.signal.aborted) {
+          setResult({ ...page, search, failed: false });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setResult({ studySets: [], hasMore: false, search, failed: true });
+        }
+      }
+    }, SEARCH_DELAY_MS);
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [search]);
+
+  async function loadMore() {
+    const signal = requestRef.current?.signal;
+    if (!result || !signal) {
+      return;
     }
 
-    return sets.filter((studySet) =>
-      [studySet.title, studySet.description, studySet.creatorName]
-        .filter((value): value is string => Boolean(value))
-        .some((value) =>
-          value.toLocaleLowerCase("en-US").includes(normalizedQuery),
-        ),
-    );
-  }, [query, sets]);
+    setLoadingMore(true);
+    try {
+      const page = await fetchLibraryPage(
+        result.search,
+        result.studySets.length,
+        signal,
+      );
+      if (!signal.aborted) {
+        const loadedIds = new Set(result.studySets.map(({ id }) => id));
+        setResult({
+          ...result,
+          studySets: [
+            ...result.studySets,
+            ...page.studySets.filter(({ id }) => !loadedIds.has(id)),
+          ],
+          hasMore: page.hasMore,
+          failed: false,
+        });
+      }
+    } catch {
+      if (!signal.aborted) {
+        setResult({ ...result, failed: true });
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
-  useEscapeKey(onClose, isActive);
+  const knownSetsById = new Map(knownPublicSets.map((set) => [set.id, set]));
+  const sets = (result?.studySets ?? []).map(
+    (studySet) =>
+      knownSetsById.get(studySet.id) ?? toDashboardStudySet(studySet),
+  );
 
   return (
-    <ModalBackdrop
-      className="z-[70]"
-      onClose={isActive ? onClose : undefined}
+    <Modal
+      title="Public study set library"
+      description="Pin public study sets to your dashboard while they remain owned by their creators."
+      size="xl"
+      closeLabel="Close library"
+      isActive={isActive}
       zIndex={zIndex}
+      onClose={onClose}
     >
-      <section
-        role="dialog"
-        aria-modal={isActive}
-        inert={!isActive}
-        aria-labelledby="public-study-set-library-title"
-        className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-6 sm:px-7">
-          <div>
-            <h2
-              id="public-study-set-library-title"
-              className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
-            >
-              Public study set library
-            </h2>
-          </div>
-          <button
-            type="button"
-            aria-label="Close library"
-            onClick={onClose}
-            className="cursor-pointer rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-700"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </button>
-        </div>
+      <SearchInput
+        value={query}
+        onChange={setQuery}
+        placeholder="Search sets or creators…"
+        ariaLabel="Search the public study set library"
+        className="mb-5 max-w-xl"
+      />
 
-        <div className="overflow-y-auto p-5 sm:p-7">
-          <p className="mb-5 text-sm leading-6 text-slate-600">
-            Pin public study sets to your dashboard while they remain owned by
-            their creators.
-          </p>
-          <SearchInput
-            value={query}
-            onChange={setQuery}
-            placeholder="Search sets or creators…"
-            ariaLabel="Search the public study set library"
-            labelClassName="relative mb-5 block max-w-xl"
-            inputClassName="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-          />
+      {result?.failed && !isSearching && (
+        <Alert variant="error" className="mb-5">
+          Could not load study sets. Please try again.
+        </Alert>
+      )}
 
-          {filteredSets.length > 0 ? (
-            <StudySetGrid
-              sets={filteredSets}
-              onSelect={onSelect}
-              layout="list"
-              renderAction={(studySet) => (
-                <PublicStudySetPinButton
-                  studySetId={studySet.id}
-                  isPinned={studySet.isPinned}
-                />
-              )}
+      {isSearching ? (
+        <PublicStudySetLibrarySkeleton />
+      ) : sets.length > 0 ? (
+        <StudySetGrid
+          sets={sets}
+          onSelect={onSelect}
+          layout="list"
+          renderAction={(studySet) => (
+            <PublicStudySetPinButton
+              studySetId={studySet.id}
+              isPinned={studySet.isPinned}
             />
-          ) : (
-            <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center text-sm text-slate-600">
-              {sets.length > 0
-                ? "No public study sets match your search."
-                : "There are no public study sets to display."}
-            </p>
           )}
+        />
+      ) : (
+        !result?.failed && (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center text-sm text-slate-600">
+            {search
+              ? "No public study sets match your search."
+              : "There are no public study sets to display."}
+          </p>
+        )
+      )}
+
+      {result?.hasMore && !isSearching && (
+        <div className="mt-5 text-center">
+          <Button variant="secondary" onClick={loadMore} disabled={loadingMore}>
+            {loadingMore ? "Loading…" : "Load more"}
+          </Button>
         </div>
-      </section>
-    </ModalBackdrop>
+      )}
+    </Modal>
   );
 }

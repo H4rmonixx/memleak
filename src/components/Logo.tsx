@@ -1,10 +1,16 @@
-export function Logo({ className = "w-8" }: { className?: string }) {
+import type { SVGProps } from "react";
+
+export function Logo({
+  className = "w-8",
+  ...props
+}: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 23.562208 27.968788"
       fill="none"
       className={className}
       aria-hidden="true"
+      {...props}
     >
       <g transform="translate(-24.746818,-37.111702)">
         <g transform="rotate(180 36.5279245 51.096096)">

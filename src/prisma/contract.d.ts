@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3dfedfcd17528c143feb471183d052263df3e0bd77ad2062d8f5e85ad1f5eec3'>;
+  StorageHashBase<'cd6ff46c875e08fab9583882644aa6d427deed5899fc041288c41850a1fca07c'>;
 export type ExecutionHash =
   ExecutionHashBase<'d73efb964ebba297fd5a54a6c7212f537b8f1cb7b07b0a1e56b3ec7d74da7444'>;
 export type ProfileHash =
@@ -430,6 +430,12 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'friend' | 'user';
   };
+  export type public_LoginAttemptCounter = {
+    attempts: FieldOutputTypes['public']['LoginAttemptCounter']['attempts'];
+    expiresAt: FieldOutputTypes['public']['LoginAttemptCounter']['expiresAt'];
+    keyHash: FieldOutputTypes['public']['LoginAttemptCounter']['keyHash'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_LoginSession = {
     createdAt: FieldOutputTypes['public']['LoginSession']['createdAt'];
     expiresAt: FieldOutputTypes['public']['LoginSession']['expiresAt'];
@@ -570,6 +576,7 @@ export declare const models: {
     Flashcard: Models.public_Flashcard;
     FlashcardProgress: Models.public_FlashcardProgress;
     Friendship: Models.public_Friendship;
+    LoginAttemptCounter: Models.public_LoginAttemptCounter;
     LoginSession: Models.public_LoginSession;
     StudyAttempt: Models.public_StudyAttempt;
     StudyPreset: Models.public_StudyPreset;
@@ -923,6 +930,40 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly login_attempt_counters: {
+              columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expires_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly key_hash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['key_hash'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'login_attempt_counters_expires_at_idx_35365ada';
+                  readonly prefix: 'login_attempt_counters_expires_at_idx';
+                  readonly columns: readonly ['expires_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly login_sessions: {
               columns: {
@@ -1836,6 +1877,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Friendship';
     };
+    readonly login_attempt_counters: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LoginAttemptCounter';
+    };
     readonly login_sessions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LoginSession';
@@ -2117,6 +2162,36 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly friendId: { readonly column: 'friend_id' };
                 readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly LoginAttemptCounter: {
+            readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly keyHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'login_attempt_counters';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
+                readonly expiresAt: { readonly column: 'expires_at' };
+                readonly keyHash: { readonly column: 'key_hash' };
               };
             };
           };

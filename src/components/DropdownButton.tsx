@@ -5,11 +5,11 @@ import {
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 export type DropdownButtonItem = {
   id: string;
@@ -93,24 +93,18 @@ export function DropdownButton({
       document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [inline, open, updateOpen]);
 
-  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "Escape" || !open) {
-      return;
-    }
-
-    event.stopPropagation();
+  useEscapeKey(() => {
     updateOpen(false);
     if (inline) {
       onNavigate?.();
     } else {
       triggerRef.current?.focus();
     }
-  }
+  }, open);
 
   return (
     <div
       ref={containerRef}
-      onKeyDown={handleKeyDown}
       className={inline ? "w-full" : "relative inline-block text-left"}
     >
       <button

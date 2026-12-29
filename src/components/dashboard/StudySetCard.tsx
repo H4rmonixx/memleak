@@ -12,7 +12,7 @@ export function StudySetCard({
   layout = "grid",
 }: {
   studySet: DashboardStudySet;
-  onSelect: (id: number) => void;
+  onSelect: (studySet: DashboardStudySet) => void;
   action?: ReactNode;
   layout?: "grid" | "list";
 }) {
@@ -26,7 +26,7 @@ export function StudySetCard({
     >
       <button
         type="button"
-        onClick={() => onSelect(studySet.id)}
+        onClick={() => onSelect(studySet)}
         className={`group cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 ${
           layout === "list" ? "min-w-0 flex-1" : "w-full"
         }`}
@@ -70,9 +70,9 @@ export function StudySetCard({
         }`}
       >
         <span>
-          {studySet.flashcards.length}{" "}
+          {studySet.flashcardCount}{" "}
           {countNoun(
-            studySet.flashcards.length,
+            studySet.flashcardCount,
             "flashcard",
             "flashcards",
           )}

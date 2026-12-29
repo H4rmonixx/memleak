@@ -1,60 +1,69 @@
 import { createHash } from "node:crypto";
 
-const MAX_FAILED_ATTEMPTS = 5;
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_TRACKED_IDENTIFIERS = 10_000;
+const WINDOW_SECONDS = 15 * 60;
 
-type FailureRecord = {
-  count: number;
-  expiresAt: number;
+// Checked in order, stopping at the first exhausted limit. One address can add
+// only MAX_PER_ADDRESS_AND_EMAIL attempts to an account's counter per window,
+// so a single stranger cannot lock somebody else out. The account limit only
+// stops guessing spread over many addresses.
+const MAX_PER_ADDRESS_AND_EMAIL = 5;
+const MAX_PER_ADDRESS = 50;
+const MAX_PER_EMAIL = 100;
+
+export type LoginAttemptStore = {
+  /** Atomically adds an attempt and returns the count in the current window. */
+  increment(keyHash: string, windowSeconds: number): Promise<number>;
+  clear(keyHashes: string[]): Promise<void>;
 };
 
-const globalState = globalThis as typeof globalThis & {
-  __memleakLoginFailures?: Map<string, FailureRecord>;
-};
-const failures = (globalState.__memleakLoginFailures ??= new Map());
-
-function hashIdentifier(identifier: string) {
-  return createHash("sha256").update(identifier).digest("hex");
+function hashKey(...parts: string[]) {
+  return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
 
-function removeExpiredRecords(now: number) {
-  for (const [key, record] of failures) {
-    if (record.expiresAt <= now) {
-      failures.delete(key);
+function pairKey(address: string, email: string) {
+  return hashKey("address-email", address, email);
+}
+
+function emailKey(email: string) {
+  return hashKey("email", email);
+}
+
+/**
+ * The address added by the closest proxy, or by Next.js itself when there is no
+ * proxy. Entries further to the left are supplied by the client.
+ */
+export function clientAddress(forwardedFor: string | null) {
+  return forwardedFor?.split(",").at(-1)?.trim() || "unknown";
+}
+
+/**
+ * Registers a login attempt before the password is checked, so that parallel
+ * requests cannot get past the limit. Returns false when it is exceeded.
+ */
+export async function registerLoginAttempt(
+  store: LoginAttemptStore,
+  address: string,
+  email: string,
+) {
+  const limits = [
+    [pairKey(address, email), MAX_PER_ADDRESS_AND_EMAIL],
+    [hashKey("address", address), MAX_PER_ADDRESS],
+    [emailKey(email), MAX_PER_EMAIL],
+  ] as const;
+
+  for (const [key, maximum] of limits) {
+    if ((await store.increment(key, WINDOW_SECONDS)) > maximum) {
+      return false;
     }
   }
+
+  return true;
 }
 
-export function isLoginRateLimited(identifier: string) {
-  const now = Date.now();
-  removeExpiredRecords(now);
-
-  return (failures.get(hashIdentifier(identifier))?.count ?? 0) >=
-    MAX_FAILED_ATTEMPTS;
-}
-
-export function recordFailedLogin(identifier: string) {
-  const now = Date.now();
-  removeExpiredRecords(now);
-
-  const key = hashIdentifier(identifier);
-  const record = failures.get(key);
-
-  failures.set(key, {
-    count: record ? record.count + 1 : 1,
-    expiresAt: record?.expiresAt ?? now + WINDOW_MS,
-  });
-
-  while (failures.size > MAX_TRACKED_IDENTIFIERS) {
-    const oldestKey = failures.keys().next().value;
-    if (oldestKey === undefined) {
-      break;
-    }
-    failures.delete(oldestKey);
-  }
-}
-
-export function clearLoginFailures(identifier: string) {
-  failures.delete(hashIdentifier(identifier));
+export async function clearLoginAttempts(
+  store: LoginAttemptStore,
+  address: string,
+  email: string,
+) {
+  await store.clear([pairKey(address, email), emailKey(email)]);
 }

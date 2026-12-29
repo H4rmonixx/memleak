@@ -18,13 +18,14 @@ import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
 type DashboardModal =
   | { type: "public-library" }
-  | { type: "study-set-preview"; studySetId: number }
-  | { type: "share-study-set"; studySetId: number };
+  // A set opened from the library may not be among the dashboard sets yet.
+  | { type: "study-set-preview"; studySet: DashboardStudySet }
+  | { type: "share-study-set"; studySet: DashboardStudySet };
 
 export function StudySetDashboard({
   ownedSets,
   sharedSets,
-  publicLibrarySets,
+  publicSets,
   friends,
   fsrsDefaults,
   completedSessionCount,
@@ -32,24 +33,22 @@ export function StudySetDashboard({
 }: {
   ownedSets: DashboardStudySet[];
   sharedSets: DashboardStudySet[];
-  publicLibrarySets: DashboardStudySet[];
+  publicSets: DashboardStudySet[];
   friends: DashboardFriend[];
   fsrsDefaults: FsrsSessionSettings;
   completedSessionCount: number;
   activeSessionCount: number;
 }) {
   const router = useRouter();
-  const pinnedPublicSets = publicLibrarySets.filter(
-    (studySet) => studySet.isPinned,
-  );
-  const sets = [...ownedSets, ...sharedSets, ...publicLibrarySets];
+  const pinnedPublicSets = publicSets.filter((studySet) => studySet.isPinned);
+  const sets = [...ownedSets, ...sharedSets, ...publicSets];
   const [modalStack, setModalStack] = useState<DashboardModal[]>([]);
   const [createSetOpen, setCreateSetOpen] = useState(false);
 
-  function selectStudySet(id: number) {
+  function selectStudySet(studySet: DashboardStudySet) {
     setModalStack((stack) => [
       ...stack,
-      { type: "study-set-preview", studySetId: id },
+      { type: "study-set-preview", studySet },
     ]);
   }
 
@@ -116,7 +115,7 @@ export function StudySetDashboard({
           return (
             <PublicStudySetLibraryModal
               key={`public-library-${index}`}
-              sets={publicLibrarySets}
+              knownPublicSets={publicSets}
               isActive={isActive}
               onClose={closeTopModal}
               onSelect={selectStudySet}
@@ -125,12 +124,9 @@ export function StudySetDashboard({
           );
         }
 
-        const studySet = sets.find(
-          (set) => set.id === modal.studySetId,
-        );
-        if (!studySet) {
-          return null;
-        }
+        // Prefer the dashboard's copy, which is refreshed after every action.
+        const studySet =
+          sets.find((set) => set.id === modal.studySet.id) ?? modal.studySet;
 
         if (modal.type === "study-set-preview") {
           return (
@@ -143,7 +139,7 @@ export function StudySetDashboard({
               onShare={() =>
                 setModalStack((stack) => [
                   ...stack,
-                  { type: "share-study-set", studySetId: studySet.id },
+                  { type: "share-study-set", studySet },
                 ])
               }
               onPlaySession={(sessionId) =>

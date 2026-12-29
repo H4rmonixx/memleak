@@ -1,35 +1,35 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { Input } from "@/components/ui/Input";
 
 export function SearchInput({
   value,
   onChange,
   ariaLabel,
   placeholder,
-  labelClassName,
-  inputClassName,
+  className = "",
 }: {
   value: string;
   onChange: (value: string) => void;
   ariaLabel: string;
   placeholder: string;
-  labelClassName: string;
-  inputClassName: string;
+  className?: string;
 }) {
   return (
-    <label className={labelClassName}>
+    <label className={`relative block ${className}`}>
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
       />
-      <input
+      <Input
         type="search"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className={inputClassName}
+        // Inline, because px-3 in the shared styles would compete with pl-10.
+        style={{ paddingLeft: "2.5rem" }}
       />
     </label>
   );

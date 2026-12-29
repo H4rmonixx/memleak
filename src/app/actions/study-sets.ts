@@ -8,6 +8,10 @@ import {
 } from "@/lib/authorization/study-sets";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { parseDatabaseId } from "@/lib/parseDatabaseId";
+import {
+  parseFlashcardSides,
+  parseStudySetDetails,
+} from "@/lib/study/study-set-validation";
 import { db } from "@/prisma/db";
 
 export type CreateStudySetState = {
@@ -19,41 +23,19 @@ export type StudySetActionState = {
   message: string | null;
 };
 
-const MAX_SET_TITLE_LENGTH = 120;
-const MAX_SET_DESCRIPTION_LENGTH = 1000;
-const MAX_FLASHCARD_SIDE_LENGTH = 500;
-
-function readFlashcardSide(value: FormDataEntryValue | null) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
 export async function createStudySetAction(
   _previousState: CreateStudySetState,
   formData: FormData,
 ): Promise<CreateStudySetState> {
   const user = await requireCurrentUser();
-  const titleValue = formData.get("title");
-  const descriptionValue = formData.get("description");
-  const title = typeof titleValue === "string" ? titleValue.trim() : "";
-  const description =
-    typeof descriptionValue === "string" ? descriptionValue.trim() : "";
-
-  if (!title || title.length > MAX_SET_TITLE_LENGTH) {
-    return {
-      error: `Enter a title between 1 and ${MAX_SET_TITLE_LENGTH} characters.`,
-    };
-  }
-
-  if (description.length > MAX_SET_DESCRIPTION_LENGTH) {
-    return {
-      error: `Description must be ${MAX_SET_DESCRIPTION_LENGTH} characters or fewer.`,
-    };
+  const details = parseStudySetDetails(formData);
+  if (details.error !== null) {
+    return { error: details.error };
   }
 
   const studySet = await db.orm.public.StudySet.create({
     ownerId: user.id,
-    title,
-    description: description || null,
+    ...details.value,
     isPublic: false,
   });
 
@@ -67,32 +49,18 @@ export async function updateStudySetAction(
 ): Promise<StudySetActionState> {
   const user = await requireCurrentUser();
   const studySetId = parseDatabaseId(formData.get("studySetId"));
-  const titleValue = formData.get("title");
-  const descriptionValue = formData.get("description");
-  const title = typeof titleValue === "string" ? titleValue.trim() : "";
-  const description =
-    typeof descriptionValue === "string" ? descriptionValue.trim() : "";
-
   if (studySetId === null) {
     return { error: "Invalid study set.", message: null };
   }
-  if (!title || title.length > MAX_SET_TITLE_LENGTH) {
-    return {
-      error: `Enter a title between 1 and ${MAX_SET_TITLE_LENGTH} characters.`,
-      message: null,
-    };
-  }
-  if (description.length > MAX_SET_DESCRIPTION_LENGTH) {
-    return {
-      error: `Description must be ${MAX_SET_DESCRIPTION_LENGTH} characters or fewer.`,
-      message: null,
-    };
+
+  const details = parseStudySetDetails(formData);
+  if (details.error !== null) {
+    return { error: details.error, message: null };
   }
 
-  const updatedSet = await ownedStudySetQuery(user.id, studySetId).updateFirst({
-    title,
-    description: description || null,
-  });
+  const updatedSet = await ownedStudySetQuery(user.id, studySetId).updateFirst(
+    details.value,
+  );
 
   if (!updatedSet) {
     return { error: "Study set not found or you do not own it.", message: null };
@@ -109,22 +77,14 @@ export async function createFlashcardAction(
 ): Promise<StudySetActionState> {
   const user = await requireCurrentUser();
   const studySetId = parseDatabaseId(formData.get("studySetId"));
-  const front = readFlashcardSide(formData.get("front"));
-  const back = readFlashcardSide(formData.get("back"));
 
   if (studySetId === null) {
     return { error: "Invalid study set.", message: null };
   }
-  if (
-    !front ||
-    !back ||
-    front.length > MAX_FLASHCARD_SIDE_LENGTH ||
-    back.length > MAX_FLASHCARD_SIDE_LENGTH
-  ) {
-    return {
-      error: `Enter both sides of the flashcard (up to ${MAX_FLASHCARD_SIDE_LENGTH} characters each).`,
-      message: null,
-    };
+
+  const sides = parseFlashcardSides(formData);
+  if (sides.error !== null) {
+    return { error: sides.error, message: null };
   }
 
   const studySet = await ownedStudySetQuery(user.id, studySetId)
@@ -142,8 +102,7 @@ export async function createFlashcardAction(
 
   await db.orm.public.Flashcard.create({
     studySetId,
-    front,
-    back,
+    ...sides.value,
     position: (lastFlashcard?.position ?? -1) + 1,
   });
 
@@ -193,23 +152,14 @@ export async function updateFlashcardAction(
     return { error: null, message: "Flashcard deleted." };
   }
 
-  const front = readFlashcardSide(formData.get("front"));
-  const back = readFlashcardSide(formData.get("back"));
-  if (
-    !front ||
-    !back ||
-    front.length > MAX_FLASHCARD_SIDE_LENGTH ||
-    back.length > MAX_FLASHCARD_SIDE_LENGTH
-  ) {
-    return {
-      error: `Enter both sides of the flashcard (up to ${MAX_FLASHCARD_SIDE_LENGTH} characters each).`,
-      message: null,
-    };
+  const sides = parseFlashcardSides(formData);
+  if (sides.error !== null) {
+    return { error: sides.error, message: null };
   }
 
   const updatedFlashcard = await db.orm.public.Flashcard
     .where({ id: flashcardId, studySetId })
-    .updateFirst({ front, back });
+    .updateFirst(sides.value);
   if (!updatedFlashcard) {
     return { error: "Flashcard not found in this study set.", message: null };
   }

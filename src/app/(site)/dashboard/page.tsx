@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { StudySetDashboard } from "@/components/dashboard/StudySetDashboard";
@@ -14,7 +15,7 @@ import { db } from "@/prisma/db";
 export default function DashboardPage() {
   return (
     <main
-      className="flex-1 bg-white px-5 py-8 sm:px-8 sm:py-12"
+      className="flex-1 bg-white px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
       style={{
         backgroundImage:
           "linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)), url('/dashboard-illustration.svg')",
@@ -23,7 +24,7 @@ export default function DashboardPage() {
         backgroundSize: "cover, cover",
       }}
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto w-full max-w-6xl">
         <div className="mb-6 sm:mb-8">
           <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
             Dashboard
@@ -51,7 +52,6 @@ async function DashboardContent() {
     ownedStudySets,
     sharedStudySetShares,
     publicStudySets,
-    studySetPins,
     studySessions,
     friends,
     defaultStudyPreset,
@@ -59,11 +59,7 @@ async function DashboardContent() {
       db.orm.public.StudySet.where({ ownerId: user.id })
         .select("id", "title", "description", "isPublic", "updatedAt")
         .include("shares", (shares) => shares.select("userId"))
-        .include("flashcards", (flashcards) =>
-          flashcards
-            .select("id", "front", "back", "position")
-            .orderBy((flashcard) => flashcard.position.asc()),
-        )
+        .include("flashcards", (flashcards) => flashcards.count())
         .orderBy((studySet) => studySet.updatedAt.desc())
         .all(),
       db.orm.public.StudySetShare.where({ userId: user.id })
@@ -72,26 +68,30 @@ async function DashboardContent() {
           studySet
             .select("id", "ownerId", "title", "description", "isPublic")
             .include("owner", (owner) => owner.select("name"))
-            .include("flashcards", (flashcards) =>
-              flashcards
-                .select("id", "front", "back", "position")
-                .orderBy((flashcard) => flashcard.position.asc()),
-            ),
+            .include("flashcards", (flashcards) => flashcards.count()),
         )
         .orderBy((share) => share.createdAt.desc())
         .all(),
-      db.orm.public.StudySet.where({ isPublic: true })
-        .select("id", "ownerId", "title", "description", "isPublic", "updatedAt")
-        .include("owner", (owner) => owner.select("name"))
-        .include("flashcards", (flashcards) =>
-          flashcards
-            .select("id", "front", "back", "position")
-            .orderBy((flashcard) => flashcard.position.asc()),
+      // Only public sets the user already uses; the public library modal
+      // searches the rest on demand.
+      db.orm.public.StudySet
+        .where((studySet) =>
+          and(
+            studySet.isPublic.eq(true),
+            studySet.ownerId.neq(user.id),
+            or(
+              studySet.pins.some((pin) => pin.userId.eq(user.id)),
+              studySet.studySessions.some((session) =>
+                session.userId.eq(user.id),
+              ),
+            ),
+          ),
         )
+        .select("id", "title", "description")
+        .include("pins", (pins) => pins.where({ userId: user.id }).count())
+        .include("owner", (owner) => owner.select("name"))
+        .include("flashcards", (flashcards) => flashcards.count())
         .orderBy((studySet) => studySet.updatedAt.desc())
-        .all(),
-      db.orm.public.StudySetPin.where({ userId: user.id })
-        .select("studySetId")
         .all(),
       db.orm.public.StudySession.where({ userId: user.id })
         .select("id", "studySetId", "mode", "startedAt", "endedAt", "cancelledAt")
@@ -159,7 +159,7 @@ async function DashboardContent() {
     permission: null,
     isPinned: false,
     sharedWithUserIds: studySet.shares.map((share) => share.userId),
-    flashcards: studySet.flashcards,
+    flashcardCount: studySet.flashcards,
     sessions: sessionsBySet.get(studySet.id) ?? [],
   }));
 
@@ -182,19 +182,15 @@ async function DashboardContent() {
           permission: share.permission,
           isPinned: false,
           sharedWithUserIds: [],
-          flashcards: studySet.flashcards,
+          flashcardCount: studySet.flashcards,
           sessions: sessionsBySet.get(studySet.id) ?? [],
         },
       ];
     },
   );
 
-  const pinnedStudySetIds = new Set(
-    studySetPins.map((studySetPin) => studySetPin.studySetId),
-  );
-  const publicLibrarySets: DashboardStudySet[] = publicStudySets
-    .filter((studySet) => studySet.ownerId !== user.id)
-    .map((studySet) => ({
+  const publicSets: DashboardStudySet[] = publicStudySets.map(
+    (studySet) => ({
       id: studySet.id,
       title: studySet.title,
       description: studySet.description,
@@ -203,17 +199,18 @@ async function DashboardContent() {
       sharedBy: null,
       creatorName: studySet.owner?.name ?? null,
       permission: null,
-      isPinned: pinnedStudySetIds.has(studySet.id),
+      isPinned: studySet.pins > 0,
       sharedWithUserIds: [],
-      flashcards: studySet.flashcards,
+      flashcardCount: studySet.flashcards,
       sessions: sessionsBySet.get(studySet.id) ?? [],
-    }));
+    }),
+  );
 
   return (
     <StudySetDashboard
       ownedSets={ownedSets}
       sharedSets={sharedSets}
-      publicLibrarySets={publicLibrarySets}
+      publicSets={publicSets}
       friends={friends}
       fsrsDefaults={fsrsDefaults}
       completedSessionCount={completedSessionCount}

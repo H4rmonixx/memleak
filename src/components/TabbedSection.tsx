@@ -1,12 +1,19 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
 export type TabbedSectionTab = {
   id: string;
   label: ReactNode;
   content: ReactNode;
+};
+
+type IndicatorPosition = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 };
 
 export function TabbedSection({
@@ -35,6 +42,33 @@ export function TabbedSection({
   );
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
+
+  const activeTabIndex = tabs.findIndex((tab) => tab.id === activeTab?.id);
+  // Null until measured; the active tab then draws its own highlight.
+  const [indicator, setIndicator] = useState<IndicatorPosition | null>(null);
+
+  useEffect(() => {
+    // Also runs right after observing, so it covers tab changes and resizes.
+    const observer = new ResizeObserver(() => {
+      const tab = tabRefs.current[activeTabIndex];
+      if (tab) {
+        setIndicator({
+          left: tab.offsetLeft,
+          top: tab.offsetTop,
+          width: tab.offsetWidth,
+          height: tab.offsetHeight,
+        });
+      }
+    });
+
+    for (const tab of tabRefs.current) {
+      if (tab) {
+        observer.observe(tab);
+      }
+    }
+
+    return () => observer.disconnect();
+  }, [activeTabIndex, tabs.length]);
 
   function handleTabKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
@@ -71,8 +105,10 @@ export function TabbedSection({
 
   const tabListStyles =
     appearance === "pills"
-      ? "flex gap-1 overflow-x-auto border-b border-slate-200 pb-3"
-      : "mb-3 flex border-b border-slate-200";
+      ? "relative flex gap-1 overflow-x-auto border-b border-slate-200 pb-3"
+      : "relative mb-3 flex border-b border-slate-200";
+  const highlightStyles =
+    appearance === "pills" ? "bg-violet-100" : "border-violet-600";
 
   return (
     <section id={id} aria-label={ariaLabel} className={className}>
@@ -81,18 +117,28 @@ export function TabbedSection({
         aria-label={tabListLabel}
         className={`${tabListStyles} ${tabListClassName}`}
       >
+        {indicator && (
+          <span
+            aria-hidden="true"
+            style={indicator}
+            className={`pointer-events-none absolute transition-[left,top,width,height] duration-300 ease-out motion-reduce:transition-none ${highlightStyles} ${
+              appearance === "pills" ? "rounded-xl" : "border-b-2"
+            }`}
+          />
+        )}
         {tabs.map((tab, index) => {
           const isActive = tab.id === activeTab.id;
+          const activeHighlight = indicator ? "" : highlightStyles;
           const appearanceStyles =
             appearance === "pills"
-              ? `inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 ${
+              ? `relative inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 ${
                   isActive
-                    ? "bg-violet-100 text-violet-900"
+                    ? `${activeHighlight} text-violet-900`
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
                 }`
-              : `cursor-pointer border-b-2 px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 ${
+              : `relative cursor-pointer border-b-2 px-4 py-2 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 ${
                   isActive
-                    ? "border-violet-600 text-violet-700"
+                    ? `${activeHighlight || "border-transparent"} text-violet-700`
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`;
 

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 export type SelectOption<Value extends string> = {
   value: Value;
@@ -51,6 +52,8 @@ export function Select<Value extends string>({
       document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [isOpen]);
 
+  useEscapeKey(() => setIsOpen(false), isOpen);
+
   function findEnabledIndex(startIndex: number, direction: 1 | -1) {
     if (options.length === 0) {
       return -1;
@@ -82,13 +85,6 @@ export function Select<Value extends string>({
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (disabled) {
-      return;
-    }
-
-    if (event.key === "Escape" && isOpen) {
-      event.preventDefault();
-      event.stopPropagation();
-      setIsOpen(false);
       return;
     }
 

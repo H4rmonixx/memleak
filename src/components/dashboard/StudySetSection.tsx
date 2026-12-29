@@ -21,7 +21,7 @@ export function StudySetSection({
   title: string;
   description: string;
   sets: DashboardStudySet[];
-  onSelect: (id: number) => void;
+  onSelect: (studySet: DashboardStudySet) => void;
   emptyMessage: string;
   searchPlaceholder: string;
   headerAction?: ReactNode;
@@ -68,8 +68,7 @@ export function StudySetSection({
         onChange={setQuery}
         placeholder={searchPlaceholder}
         ariaLabel={`Search in section: ${title}`}
-        labelClassName="relative block max-w-md"
-        inputClassName="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+        className="max-w-md"
       />
 
       {filteredSets.length > 0 ? (

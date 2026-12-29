@@ -56,8 +56,9 @@ npm run dev
 
 ## Co tworzy seed
 
-- Przykładowych użytkowników, publiczny i prywatny zestaw fiszek oraz udostępnienie zestawu.
-- Presety FSRS i przypisania presetów do zestawów per użytkownik.
+- Dwóch przykładowych użytkowników, którzy są znajomymi.
+- Dwa publiczne zestawy fiszek i jeden prywatny, udostępniony drugiemu użytkownikowi, oraz przypięcie publicznego zestawu.
+- Domyślny preset FSRS (`Default`) dla każdego użytkownika. Preset należy do użytkownika, a nie do zestawu; jego wartości wypełniają formularz nowej sesji FSRS i można je tam zmienić.
 - Sesję nauki normalnej i sesję spaced repetition, wraz z ocenami, stanami kart i przykładowymi danymi postępu.
 
 Po uruchomieniu seedowania możesz zalogować się na oba przykładowe konta:
@@ -76,7 +77,7 @@ Seed nie tworzy sesji logowania. Te dane są wyłącznie do lokalnego developmen
 - `StudyPreset` zapisuje wersję algorytmu, opcjonalne parametry FSRS, desired retention, kroki nauki i ponownej nauki oraz limity dzienne.
 - `FlashcardProgress` przechowuje aktualny stan karty, stabilność, trudność, zaplanowany odstęp, termin następnego powtórzenia oraz liczbę powtórzeń i pomyłek.
 - `StudyAttempt` zachowuje ocenę Again/Hard/Good/Easy, elapsed days i migawkę przejścia stanu oraz wartości harmonogramu przed i po odpowiedzi.
-- Ustawienia strefy czasowej i początku dnia użytkownika są zapisywane także w sesji nauki.
+- `StudySession` zapisuje migawkę ustawień FSRS (`fsrsSettings`) oraz strefę czasową i początek dnia użytkownika.
 
 Wersja domyślna to `fsrs-6.6.2`; przy `fsrsParameters = null` scheduler powinien użyć domyślnych parametrów tej wersji. Pola `legacyIntervalDays` i `legacyEaseFactor` zachowują poprzednie dane SM-2 i nie są wejściem dla FSRS.
 

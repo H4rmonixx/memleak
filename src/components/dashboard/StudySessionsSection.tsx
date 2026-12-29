@@ -15,6 +15,8 @@ import { Select } from "@/components/Select";
 import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection";
 import { countNoun } from "@/components/dashboard/countNoun";
 import type { DashboardStudySession } from "@/components/dashboard/types";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
 const initialActionState: CreateStudySessionState = {
@@ -28,17 +30,11 @@ export function StudySessionsSection({
   studySetId,
   sessions,
   fsrsDefaults,
-  menuOpen,
-  onMenuOpenChange,
-  onFsrsModalOpenChange,
   onPlaySession,
 }: {
   studySetId: number;
   sessions: DashboardStudySession[];
   fsrsDefaults: FsrsSessionSettings;
-  menuOpen: boolean;
-  onMenuOpenChange: (open: boolean) => void;
-  onFsrsModalOpenChange: (open: boolean) => void;
   onPlaySession: (sessionId: number) => void;
 }) {
   const [actionState, formAction, pending] = useActionState(
@@ -56,7 +52,6 @@ export function StudySessionsSection({
       if (result.error === null) {
         setFsrsModalOpen(false);
         setFsrsFormError(null);
-        onFsrsModalOpenChange(false);
       } else {
         setFsrsFormError(result.error);
       }
@@ -108,7 +103,6 @@ export function StudySessionsSection({
       onSelect: () => {
         setFsrsFormError(null);
         setFsrsModalOpen(true);
-        onFsrsModalOpenChange(true);
       },
     },
   ];
@@ -136,38 +130,27 @@ export function StudySessionsSection({
           buttonClassName="size-9 justify-center rounded-md bg-violet-600 text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
           menuClassName="absolute right-0 z-10 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
           itemClassName="rounded-none px-4 py-2.5 text-slate-800 hover:bg-violet-50"
-          open={menuOpen}
-          onOpenChange={onMenuOpenChange}
           showChevron={false}
         />
       </div>
 
       {actionState.error && actionState.studySetId === studySetId && (
-        <p
-          role="alert"
-          className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-        >
+        <Alert variant="error" className="mb-3">
           {actionState.error}
-        </p>
+        </Alert>
       )}
 
       {actionState.studySetId === studySetId && actionState.error === null && (
-        <p
-          role="status"
-          className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
-        >
+        <Alert variant="success" className="mb-3">
           Study session started.
-        </p>
+        </Alert>
       )}
 
       {fsrsActionState.studySetId === studySetId &&
         fsrsActionState.error === null && (
-          <p
-            role="status"
-            className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
-          >
+          <Alert variant="success" className="mb-3">
             FSRS session started.
-          </p>
+          </Alert>
         )}
 
       {pending && (
@@ -193,7 +176,6 @@ export function StudySessionsSection({
           onClose={() => {
             setFsrsFormError(null);
             setFsrsModalOpen(false);
-            onFsrsModalOpenChange(false);
           }}
         />
       )}
@@ -285,23 +267,19 @@ function ActiveSessionActions({
         onChange={setSelectedMode}
         className="min-w-36"
       />
-      <button
-        type="button"
-        onClick={onPlay}
-        className="cursor-pointer rounded-lg bg-violet-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
-      >
+      <Button size="sm" onClick={onPlay}>
         Play
-      </button>
+      </Button>
       <form action={cancelAction} className="inline-flex">
         <input type="hidden" name="sessionId" value={sessionId} />
-        <button
-          type="button"
+        <Button
+          variant="dangerOutline"
+          size="sm"
           onClick={() => setShowCancelConfirmation(true)}
           disabled={cancelPending}
-          className="cursor-pointer rounded-lg border border-rose-500 bg-white px-3 py-2 text-sm font-semibold text-rose-700 transition hover:border-rose-600 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 disabled:cursor-wait disabled:opacity-60"
         >
           {cancelPending ? "Canceling…" : "Cancel"}
-        </button>
+        </Button>
         {showCancelConfirmation && (
           <ConfirmationModal
             title="Cancel study session?"

@@ -7,6 +7,7 @@ import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection
 import { PublicStudySetPinButton } from "@/components/dashboard/PublicStudySetPinButton";
 import { StudySetSection } from "@/components/dashboard/StudySetSection";
 import type { DashboardStudySet } from "@/components/dashboard/types";
+import { Button, buttonStyles } from "@/components/ui/Button";
 
 type CollectionTab = "owned" | "shared" | "public";
 
@@ -21,7 +22,7 @@ export function StudySetCollectionTabs({
   ownedSets: DashboardStudySet[];
   sharedSets: DashboardStudySet[];
   pinnedPublicSets: DashboardStudySet[];
-  onSelect: (id: number) => void;
+  onSelect: (studySet: DashboardStudySet) => void;
   onOpenLibrary: () => void;
   onCreateSet: () => void;
 }) {
@@ -89,23 +90,15 @@ export function StudySetCollectionTabs({
           searchPlaceholder={tab.searchPlaceholder}
           headerAction={
             tab.id === "public" ? (
-              <button
-                type="button"
-                onClick={onOpenLibrary}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
-              >
+              <Button onClick={onOpenLibrary}>
                 <Globe2 aria-hidden="true" className="size-4" />
                 Public library
-              </button>
+              </Button>
             ) : tab.id === "owned" ? (
-              <button
-                type="button"
-                onClick={onCreateSet}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
-              >
+              <Button onClick={onCreateSet}>
                 <BookOpen aria-hidden="true" className="size-4" />
                 Create study set
-              </button>
+              </Button>
             ) : undefined
           }
           renderAction={
@@ -121,7 +114,7 @@ export function StudySetCollectionTabs({
                     <Link
                       href={`/sets/${studySet.id}/edit`}
                       onClick={(event) => event.stopPropagation()}
-                      className="inline-flex cursor-pointer items-center justify-center rounded-md border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-800 transition hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+                      className={buttonStyles({ variant: "accent", size: "xs" })}
                     >
                       Edit
                     </Link>
