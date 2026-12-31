@@ -1,31 +1,30 @@
 "use client";
 
-import { Fragment, useState, useTransition, type MouseEvent } from "react";
-import { Check, X } from "lucide-react";
+import { useState, useTransition } from "react";
+import Link from "next/link";
 import {
   answerCardAction,
+  answerQuestionAction,
   startRoundAction,
   type NormalSessionResult,
 } from "@/app/actions/normal-session";
 import { countNoun } from "@/components/dashboard/countNoun";
 import { BackToDashboardLink } from "@/components/study/BackToDashboardLink";
-import { Flashcard } from "@/components/study/Flashcard";
+import { FlashcardRound } from "@/components/study/FlashcardRound";
+import { QuizRound } from "@/components/study/QuizRound";
 import {
   EmptyStudySetMessage,
   StudyMessage,
 } from "@/components/study/StudyMessage";
-import {
-  STUDY_ACTION_STYLES,
-  StudyPanel,
-} from "@/components/study/StudyPanel";
 import type {
+  AnswerFeedback,
   NormalSessionState,
   SessionClosedReason,
 } from "@/components/study/types";
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonStyles } from "@/components/ui/Button";
 import { useStudyShortcuts } from "@/hooks/useStudyShortcuts";
-import { REQUIRED_CREDIT } from "@/lib/study/normal-session";
+import type { Play } from "@/lib/study/games";
 
 const CLOSED_MESSAGES: Record<
   SessionClosedReason,
@@ -41,16 +40,31 @@ const CLOSED_MESSAGES: Record<
   },
 };
 
-export function NormalFlashcardSession({
+type RoundState = NonNullable<NormalSessionState["round"]>;
+type Question = NonNullable<NormalSessionState["current"]>;
+
+export function NormalSession({
   sessionId,
+  play,
   savedState,
+  flashcardsPath,
 }: {
   sessionId: number;
+  play: Play;
   /** The state in the database when the page was rendered. */
   savedState: NormalSessionState;
+  /** The same session with flashcards. */
+  flashcardsPath: string;
 }) {
   const [state, setState] = useState(savedState);
   const [lastSavedState, setLastSavedState] = useState(savedState);
+  // An answered quiz question stays with its result; `state` is then already
+  // the next one.
+  const [answered, setAnswered] = useState<{
+    round: RoundState;
+    question: Question;
+    feedback: AnswerFeedback;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [closed, setClosed] = useState<SessionClosedReason | null>(null);
   const [pending, startTransition] = useTransition();
@@ -81,6 +95,15 @@ export function NormalFlashcardSession({
         setError(result.error);
         if (result.state) {
           setState(result.state);
+          setAnswered(
+            result.feedback && state.round && state.current
+              ? {
+                  round: state.round,
+                  question: state.current,
+                  feedback: result.feedback,
+                }
+              : null,
+          );
         } else if ("closed" in result) {
           setClosed(result.closed);
         }
@@ -97,26 +120,78 @@ export function NormalFlashcardSession({
     );
   }
 
-  const { status, round, current } = state;
+  const { status } = state;
+  const { round, question } = answered ?? {
+    round: state.round,
+    question: state.current,
+  };
 
-  if (status === "round" && round && current) {
+  if (round && question) {
+    // Every question starts anew.
+    const key = `${round.id}-${question.flashcardId}`;
+    const answerCard = (isCorrect: boolean) =>
+      save(() =>
+        answerCardAction(sessionId, play, {
+          roundId: round.id,
+          flashcardId: question.flashcardId,
+          isCorrect,
+        }),
+      );
+
+    if (question.game === "flashcards") {
+      return (
+        <FlashcardRound
+          key={key}
+          round={round}
+          question={question}
+          pending={pending}
+          error={error}
+          onAnswer={answerCard}
+        />
+      );
+    }
+    if (question.game === "multiple_choice" && question.choices.length < 2) {
+      return (
+        <StudyMessage
+          title="Not enough answers to choose from"
+          actions={
+            <Link href={flashcardsPath} className={buttonStyles()}>
+              Continue with flashcards
+            </Link>
+          }
+        >
+          <p>
+            “{question.text}” has no wrong answers. They come from the item’s
+            own list and from the other items in the set.
+          </p>
+        </StudyMessage>
+      );
+    }
     return (
-      <Round
-        // Every item starts with its prompt.
-        key={`${round.id}-${current.card.id}`}
+      <QuizRound
+        key={key}
         round={round}
-        current={current}
+        question={question}
+        feedback={answered?.feedback ?? null}
         pending={pending}
         error={error}
-        onAnswer={(isCorrect) =>
+        onAnswer={(answer) =>
           save(() =>
-            answerCardAction(sessionId, {
+            answerQuestionAction(sessionId, play, {
               roundId: round.id,
-              flashcardId: current.card.id,
-              isCorrect,
+              flashcardId: question.flashcardId,
+              answer,
             }),
           )
         }
+        onNext={() => {
+          if (answered?.feedback.isSaved) {
+            setAnswered(null);
+          } else {
+            answerCard(false);
+          }
+        }}
+        onAcceptAnswer={() => answerCard(true)}
       />
     );
   }
@@ -130,115 +205,8 @@ export function NormalFlashcardSession({
       state={state}
       pending={pending}
       error={error}
-      onStart={() => save(() => startRoundAction(sessionId))}
+      onStart={() => save(() => startRoundAction(sessionId, play))}
     />
-  );
-}
-
-function Round({
-  round,
-  current,
-  pending,
-  error,
-  onAnswer,
-}: {
-  round: NonNullable<NormalSessionState["round"]>;
-  current: NonNullable<NormalSessionState["current"]>;
-  pending: boolean;
-  error: string | null;
-  onAnswer: (isCorrect: boolean) => void;
-}) {
-  const [showAnswer, setShowAnswer] = useState(false);
-
-  function answer(isCorrect: boolean) {
-    if (showAnswer && !pending) {
-      onAnswer(isCorrect);
-    }
-  }
-
-  // The answer buttons replace "Show answer" under the pointer, so the second
-  // click of a double click must not count as an answer.
-  function handleAnswerClick(event: MouseEvent, isCorrect: boolean) {
-    if (event.detail <= 1) {
-      answer(isCorrect);
-    }
-  }
-
-  useStudyShortcuts({
-    onSpace: () => setShowAnswer((visible) => !visible),
-    onLeft: () => answer(false),
-    onRight: () => answer(true),
-  });
-
-  return (
-    <StudyPanel
-      label={`Round ${round.number}`}
-      value={round.answeredCount}
-      total={round.totalCount}
-      cardsBelow={round.totalCount - round.answeredCount - 1}
-      error={error}
-      actions={
-        showAnswer ? (
-          <Fragment key="answers">
-            <Button
-              variant="dangerOutline"
-              disabled={pending}
-              onClick={(event) => handleAnswerClick(event, false)}
-              className={STUDY_ACTION_STYLES}
-            >
-              <X aria-hidden="true" className="size-4" />
-              Don’t know
-            </Button>
-            <Button
-              disabled={pending}
-              onClick={(event) => handleAnswerClick(event, true)}
-              className={STUDY_ACTION_STYLES}
-            >
-              <Check aria-hidden="true" className="size-4" />I know it
-            </Button>
-          </Fragment>
-        ) : (
-          <Button
-            // Keys keep "Don’t know" from taking over this button's focus.
-            key="show"
-            onClick={() => setShowAnswer(true)}
-            className={STUDY_ACTION_STYLES}
-          >
-            Show answer
-          </Button>
-        )
-      }
-    >
-      <Flashcard
-        card={current.card}
-        showAnswer={showAnswer}
-        onToggle={() => setShowAnswer((visible) => !visible)}
-        detail={<Credit value={current.credit} />}
-      />
-    </StudyPanel>
-  );
-}
-
-/** Dots: how close the item is to being learned. */
-function Credit({ value }: { value: number }) {
-  return (
-    <div
-      role="img"
-      aria-label={`${value} of ${REQUIRED_CREDIT} points`}
-      title={`${value} of ${REQUIRED_CREDIT} points`}
-      className="flex w-fit gap-1.5"
-    >
-      {Array.from({ length: REQUIRED_CREDIT }, (_, index) => (
-        <span
-          key={index}
-          className={`size-3 rounded-full border ${
-            index < value
-              ? "border-violet-600 bg-violet-600"
-              : "border-slate-300 bg-white"
-          }`}
-        />
-      ))}
-    </div>
   );
 }
 
@@ -257,7 +225,7 @@ function BetweenRounds({
   const remaining = totalCount - learnedCount;
 
   useStudyShortcuts({
-    onSpace: () => {
+    " ": () => {
       if (status !== "completed") {
         onStart();
       }

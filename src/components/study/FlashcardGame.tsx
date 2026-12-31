@@ -12,12 +12,17 @@ import {
 import type { StudyCard } from "@/components/study/types";
 import { Button } from "@/components/ui/Button";
 import { useStudyShortcuts } from "@/hooks/useStudyShortcuts";
+import { questionSide, type Direction } from "@/lib/study/games";
 
 /** Browses all flashcards of a set; used by FSRS sessions for now. */
 export function FlashcardGame({
   flashcards,
+  sessionId,
+  direction,
 }: {
   flashcards: StudyCard[];
+  sessionId: number;
+  direction: Direction;
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -30,9 +35,9 @@ export function FlashcardGame({
   }
 
   useStudyShortcuts({
-    onSpace: () => setShowAnswer((visible) => !visible),
-    onLeft: () => moveToCard(currentIndex - 1),
-    onRight: () => moveToCard(currentIndex + 1),
+    " ": () => setShowAnswer((visible) => !visible),
+    ArrowLeft: () => moveToCard(currentIndex - 1),
+    ArrowRight: () => moveToCard(currentIndex + 1),
   });
 
   const flashcard = flashcards[currentIndex];
@@ -70,6 +75,7 @@ export function FlashcardGame({
     >
       <Flashcard
         card={flashcard}
+        question={questionSide(direction, sessionId, flashcard.id)}
         showAnswer={showAnswer}
         onToggle={() => setShowAnswer((visible) => !visible)}
       />

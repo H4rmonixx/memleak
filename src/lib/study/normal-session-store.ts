@@ -1,16 +1,32 @@
 import "server-only";
 
 import type {
+  AnswerFeedback,
   NormalSessionState,
   SessionClosedReason,
+  StudyQuestion,
 } from "@/components/study/types";
 import { canAccessStudySet } from "@/lib/authorization/study-sets";
+import {
+  otherSide,
+  questionSide,
+  type Direction,
+  type Game,
+  type Play,
+  type Side,
+} from "@/lib/study/games";
 import {
   isLearned,
   nextCredit,
   REQUIRED_CREDIT,
   shuffle,
 } from "@/lib/study/normal-session";
+import {
+  buildAnswerKey,
+  buildChoices,
+  type AnswerKey,
+} from "@/lib/study/question";
+import { checkTypedAnswer } from "@/lib/study/typed-answer";
 import { db } from "@/prisma/db";
 
 type Client = Pick<typeof db, "orm">;
@@ -74,8 +90,84 @@ async function findCredit(
   return card?.credit ?? 0;
 }
 
+/** An item with everything needed to ask about it and to check the answer. */
+async function loadItem(
+  { studySetId }: ActiveSession,
+  { game, direction }: Play,
+  roundId: number,
+  flashcardId: number,
+) {
+  const [item, setItems] = await Promise.all([
+    db.orm.public.Flashcard
+      .where({ id: flashcardId, studySetId })
+      .select(
+        "id",
+        "front",
+        "back",
+        "acceptedAnswers",
+        "wrongAnswers",
+        "explanation",
+        "position",
+      )
+      .include("images", (images) =>
+        images.select("id", "side", "width", "height"),
+      )
+      .first(),
+    game === "flashcards"
+      ? []
+      : db.orm.public.Flashcard
+          .where({ studySetId })
+          .select("id", "front", "back")
+          .orderBy((flashcard) => flashcard.id.asc())
+          .all(),
+  ]);
+  if (!item) {
+    return null;
+  }
+
+  const side = questionSide(direction, roundId, flashcardId);
+  const key = buildAnswerKey(item, side, setItems);
+  return { item, side, key, choices: findChoices(key, roundId, flashcardId) };
+}
+
+type LoadedItem = NonNullable<Awaited<ReturnType<typeof loadItem>>>;
+
+function findChoices(key: AnswerKey, roundId: number, flashcardId: number) {
+  return buildChoices(key, `choices-${roundId}-${flashcardId}`);
+}
+
+function findImage({ item }: LoadedItem, side: Side) {
+  return item.images.find((image) => image.side === side) ?? null;
+}
+
+function toQuestion(
+  loaded: LoadedItem,
+  game: Game,
+  credit: number,
+): StudyQuestion {
+  const { item, side, choices } = loaded;
+  const base = { flashcardId: item.id, credit, side };
+
+  if (game === "flashcards") {
+    const { id, front, back, explanation, position, images } = item;
+    return {
+      ...base,
+      game,
+      card: { id, front, back, explanation, position, images },
+    };
+  }
+  return {
+    ...base,
+    game,
+    text: item[side],
+    image: findImage(loaded, side),
+    choices: game === "multiple_choice" ? choices : [],
+  };
+}
+
 export async function loadNormalSession(
   session: ActiveSession & { endedAt: Date | null },
+  play: Play,
 ): Promise<NormalSessionState> {
   const [counts, round] = await Promise.all([
     countCards(db, session),
@@ -103,29 +195,38 @@ export async function loadNormalSession(
   }
 
   const next = round?.queue[0];
-  if (!next) {
+  if (!round || !next) {
     return { ...state, status: "ready" };
   }
 
-  const [card, credit] = await Promise.all([
-    db.orm.public.Flashcard
-      .where({ id: next.flashcardId })
-      .select("id", "front", "back", "explanation", "position")
-      .include("images", (images) =>
-        images.select("id", "side", "width", "height"),
-      )
-      .first(),
+  const [item, credit] = await Promise.all([
+    loadItem(session, play, round.id, next.flashcardId),
     findCredit(db, session.id, next.flashcardId),
   ]);
   // Null only when the item was deleted a moment ago; starting a round again
   // continues with the rest.
-  return card
+  return item
     ? {
         ...state,
         status: "round",
-        current: { card, credit },
+        current: toQuestion(item, play.game, credit),
       }
     : { ...state, status: "ready" };
+}
+
+/** Finds a session its user can still see. */
+async function findSession(userId: number, sessionId: number) {
+  const session = await db.orm.public.StudySession
+    .where({ id: sessionId, userId, mode: "normal" })
+    .select("id", "studySetId", "endedAt", "cancelledAt")
+    .first();
+  if (!session || !(await canAccessStudySet(userId, session.studySetId))) {
+    throw new SessionClosedError("unavailable");
+  }
+  if (session.cancelledAt) {
+    throw new SessionClosedError("canceled");
+  }
+  return session;
 }
 
 /**
@@ -136,6 +237,7 @@ export async function loadNormalSession(
 async function changeSession(
   userId: number,
   sessionId: number,
+  play: Play,
   change: (
     tx: Transaction,
     session: ActiveSession,
@@ -143,19 +245,13 @@ async function changeSession(
   ) => Promise<void>,
   flashcardId?: number,
 ) {
-  const found = await db.orm.public.StudySession
-    .where({ id: sessionId, userId, mode: "normal" })
-    .select("studySetId")
-    .first();
-  if (!found || !(await canAccessStudySet(userId, found.studySetId))) {
-    throw new SessionClosedError("unavailable");
-  }
+  const { studySetId } = await findSession(userId, sessionId);
 
   await db.transaction(async (tx) => {
     // Before the session: deleting a set locks them in the same order.
     const flashcards = await tx.orm.public.Flashcard
       .where({
-        studySetId: found.studySetId,
+        studySetId,
         ...(flashcardId !== undefined && { id: flashcardId }),
       })
       .select("id")
@@ -190,7 +286,7 @@ async function changeSession(
   if (!session) {
     throw new SessionClosedError("unavailable");
   }
-  return loadNormalSession(session);
+  return loadNormalSession(session, play);
 }
 
 function endSession(tx: Transaction, sessionId: number) {
@@ -200,8 +296,8 @@ function endSession(tx: Transaction, sessionId: number) {
 }
 
 /** Starts the next round, or keeps the one in progress. */
-export function startRound(userId: number, sessionId: number) {
-  return changeSession(userId, sessionId, async (tx, session, flashcardIds) => {
+export function startRound(userId: number, sessionId: number, play: Play) {
+  return changeSession(userId, sessionId, play, async (tx, session, flashcardIds) => {
     const lastRound = await findLastRound(tx, session.id);
     if (lastRound && lastRound.queue.length > 0) {
       return;
@@ -256,7 +352,12 @@ export type Answer = {
  * Saves an answer to the current item. An answer to any other item, e.g. from
  * a double click, another tab or to a deleted item, changes nothing.
  */
-export function answerCard(userId: number, sessionId: number, answer: Answer) {
+export function answerCard(
+  userId: number,
+  sessionId: number,
+  play: Play,
+  answer: Answer,
+) {
   const { roundId, flashcardId, isCorrect } = answer;
 
   async function saveAnswer(tx: Transaction, session: ActiveSession) {
@@ -276,6 +377,7 @@ export function answerCard(userId: number, sessionId: number, answer: Answer) {
       studySessionId: session.id,
       flashcardId,
       isCorrect,
+      game: play.game,
       answeredAt: now,
     });
     await tx.orm.public.NormalSessionCard.upsert({
@@ -300,5 +402,75 @@ export function answerCard(userId: number, sessionId: number, answer: Answer) {
     }
   }
 
-  return changeSession(userId, sessionId, saveAnswer, flashcardId);
+  return changeSession(userId, sessionId, play, saveAnswer, flashcardId);
+}
+
+export type QuizAnswer = {
+  roundId: number;
+  flashcardId: number;
+  /** The chosen or typed text; null for "Don’t know". */
+  answer: string | null;
+};
+
+/**
+ * Checks an answer in a quiz and saves the result. A wrong typed answer is
+ * only checked: it is saved with `answerCard` once the user has decided
+ * whether it was right after all.
+ */
+export async function answerQuestion(
+  userId: number,
+  sessionId: number,
+  play: { game: Exclude<Game, "flashcards">; direction: Direction },
+  { roundId, flashcardId, answer }: QuizAnswer,
+): Promise<{ state: NormalSessionState; feedback: AnswerFeedback | null }> {
+  const session = await findSession(userId, sessionId);
+  const state = await loadNormalSession(session, play);
+  const isCurrent =
+    state.round?.id === roundId && state.current?.flashcardId === flashcardId;
+  const loaded = isCurrent
+    ? await loadItem(session, play, roundId, flashcardId)
+    : null;
+  if (
+    !loaded ||
+    // The owner has just changed the answers: they are shown again.
+    (play.game === "multiple_choice" &&
+      answer !== null &&
+      !loaded.choices.includes(answer))
+  ) {
+    return { state, feedback: null };
+  }
+
+  const { item, side, key } = loaded;
+  const result =
+    play.game === "multiple_choice"
+      ? {
+          verdict:
+            answer === key.correct[0] ? ("correct" as const) : ("wrong" as const),
+          expected: key.correct[0]!,
+        }
+      : checkTypedAnswer(answer ?? "", {
+          correct: key.correct,
+          incorrect: [...key.wrong, ...key.others],
+        });
+  const isSaved =
+    play.game === "multiple_choice" ||
+    result.verdict !== "wrong" ||
+    answer === null;
+
+  return {
+    state: isSaved
+      ? await answerCard(userId, sessionId, play, {
+          roundId,
+          flashcardId,
+          isCorrect: result.verdict !== "wrong",
+        })
+      : state,
+    feedback: {
+      ...result,
+      answer,
+      explanation: item.explanation,
+      image: findImage(loaded, otherSide(side)),
+      isSaved,
+    },
+  };
 }

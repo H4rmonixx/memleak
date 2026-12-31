@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Alert } from "@/components/ui/Alert";
 
 /** The current flashcard on its pile: progress above it, actions below. */
@@ -9,6 +9,7 @@ export function StudyPanel({
   cardsBelow,
   actions,
   error,
+  stickyActions = true,
   children,
 }: {
   label: string;
@@ -18,6 +19,8 @@ export function StudyPanel({
   cardsBelow: number;
   actions: ReactNode;
   error?: string | null;
+  /** Keeps the actions in view under a tall card, covering its end. */
+  stickyActions?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -55,8 +58,11 @@ export function StudyPanel({
         )}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-md shadow-slate-900/5">
           {children}
-          {/* Stays in view under a tall flashcard. */}
-          <div className="sticky bottom-0 z-10 rounded-b-2xl bg-white px-4 pt-3 pb-5 sm:px-8 sm:pb-8">
+          <div
+            className={`rounded-b-2xl bg-white px-4 pt-3 pb-5 sm:px-8 sm:pb-8 ${
+              stickyActions ? "sticky bottom-0 z-10" : ""
+            }`}
+          >
             {error && (
               <Alert variant="error" className="mb-4">
                 {error}
@@ -68,6 +74,14 @@ export function StudyPanel({
       </div>
     </section>
   );
+}
+
+/**
+ * An action button often takes the place of another one, so the second click
+ * of a double click must not press the new one.
+ */
+export function isSecondClick(event: MouseEvent) {
+  return event.detail > 1;
 }
 
 /** Actions of the same size: half of the card each on a phone. */

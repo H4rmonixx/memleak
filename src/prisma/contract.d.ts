@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b1a1b8cc44e6f90ef62fd6f44b84eda2c701b32485ff9331473c381e1c1758e3'>;
+  StorageHashBase<'c1443bcd0ef919086f7958c4cf4effe2a09363ab429fa7591c13a004f62bce3c'>;
 export type ExecutionHash =
   ExecutionHashBase<'0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354'>;
 export type ProfileHash =
@@ -303,6 +303,10 @@ type FieldTypeOverrides = {
         };
       };
       readonly StudyAttempt: {
+        readonly game: {
+          readonly output: 'flashcards' | 'multiple_choice' | 'type_answer';
+          readonly input: 'flashcards' | 'multiple_choice' | 'type_answer';
+        };
         readonly rating: {
           readonly output: 'again' | 'hard' | 'good' | 'easy';
           readonly input: 'again' | 'hard' | 'good' | 'easy';
@@ -356,6 +360,10 @@ type ColumnTypeOverrides = {
       };
     };
     readonly study_attempts: {
+      readonly game: {
+        readonly output: 'flashcards' | 'multiple_choice' | 'type_answer';
+        readonly input: 'flashcards' | 'multiple_choice' | 'type_answer';
+      };
       readonly rating: {
         readonly output: 'again' | 'hard' | 'good' | 'easy';
         readonly input: 'again' | 'hard' | 'good' | 'easy';
@@ -504,6 +512,7 @@ export namespace Models {
     difficulty: FieldOutputTypes['public']['StudyAttempt']['difficulty'];
     elapsedDays: FieldOutputTypes['public']['StudyAttempt']['elapsedDays'];
     flashcardId: FieldOutputTypes['public']['StudyAttempt']['flashcardId'];
+    game: FieldOutputTypes['public']['StudyAttempt']['game'];
     id: FieldOutputTypes['public']['StudyAttempt']['id'];
     isCorrect: FieldOutputTypes['public']['StudyAttempt']['isCorrect'];
     learningStepAfter: FieldOutputTypes['public']['StudyAttempt']['learningStepAfter'];
@@ -1454,6 +1463,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly game: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'flashcards'>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2249,6 +2268,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['new', 'learning', 'review', 'relearning'];
             };
+            readonly StudyGame: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['flashcards', 'multiple_choice', 'type_answer'];
+            };
             readonly StudyMode: {
               readonly kind: 'valueSet';
               readonly values: readonly ['normal', 'spaced_repetition'];
@@ -3005,6 +3028,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly game: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3116,6 +3143,7 @@ type ContractBase = Omit<
                 readonly difficulty: { readonly column: 'difficulty' };
                 readonly elapsedDays: { readonly column: 'elapsed_days' };
                 readonly flashcardId: { readonly column: 'flashcard_id' };
+                readonly game: { readonly column: 'game' };
                 readonly id: { readonly column: 'id' };
                 readonly isCorrect: { readonly column: 'is_correct' };
                 readonly learningStepAfter: { readonly column: 'learning_step_after' };
@@ -3794,6 +3822,14 @@ type ContractBase = Omit<
               { readonly name: 'RELEARNING'; readonly value: 'relearning' },
             ];
           };
+          readonly StudyGame: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'FLASHCARDS'; readonly value: 'flashcards' },
+              { readonly name: 'MULTIPLE_CHOICE'; readonly value: 'multiple_choice' },
+              { readonly name: 'TYPE_ANSWER'; readonly value: 'type_answer' },
+            ];
+          };
           readonly StudyMode: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -3828,6 +3864,11 @@ type ContractBase = Omit<
             { readonly name: 'LEARNING'; readonly value: 'learning' },
             { readonly name: 'REVIEW'; readonly value: 'review' },
             { readonly name: 'RELEARNING'; readonly value: 'relearning' },
+          ];
+          readonly StudyGame: readonly [
+            { readonly name: 'FLASHCARDS'; readonly value: 'flashcards' },
+            { readonly name: 'MULTIPLE_CHOICE'; readonly value: 'multiple_choice' },
+            { readonly name: 'TYPE_ANSWER'; readonly value: 'type_answer' },
           ];
           readonly StudyMode: readonly [
             { readonly name: 'NORMAL'; readonly value: 'normal' },

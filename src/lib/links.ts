@@ -1,3 +1,5 @@
+import { GAMES, type Play } from "@/lib/study/games";
+
 const MAX_SLUG_LENGTH = 30;
 // The random code comes last; the title before it is only for people.
 const LINK_CODE_PATTERN = /^(?:.*-)?([0-9a-z]{8})$/;
@@ -36,8 +38,13 @@ export function studySetEditPath(studySet: {
 }
 
 /** The code is the session's own; the set is found through the session. */
-export function flashcardSessionPath(setTitle: string, linkCode: string) {
-  return `/study/${linkSegment(setTitle, linkCode)}/flashcards`;
+export function sessionPath(
+  setTitle: string,
+  linkCode: string,
+  { game, direction }: Play,
+) {
+  const path = `/study/${linkSegment(setTitle, linkCode)}/${GAMES[game].path}`;
+  return direction === "forward" ? path : `${path}?direction=${direction}`;
 }
 
 /** Reads the code from a part of the address, whatever title precedes it. */

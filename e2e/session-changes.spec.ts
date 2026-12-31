@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import sharp from "sharp";
 import {
+  createSession,
   createStudySet,
   createUser,
   makeFriends,
@@ -18,7 +19,7 @@ const DELETE_ITEM =
 async function createSharedSession(
   user: TestUser,
   items: string[],
-  mode = "normal",
+  mode: "normal" | "spaced_repetition" = "normal",
 ) {
   const owner = await createUser("Owner");
   await makeFriends(owner, user);
@@ -27,16 +28,8 @@ async function createSharedSession(
     "insert into study_set_shares (study_set_id, user_id) values ($1, $2)",
     [studySet.id, user.id],
   );
-  const [session] = await query<{ link_code: string }>(
-    `insert into study_sessions (study_set_id, user_id, mode)
-     values ($1, $2, $3) returning link_code`,
-    [studySet.id, user.id, mode],
-  );
-  return {
-    owner,
-    studySet,
-    path: `/study/words-${session!.link_code}/flashcards`,
-  };
+  const session = await createSession(user, studySet.id, mode);
+  return { owner, studySet, path: `${session}/flashcards` };
 }
 
 /** The prompt of the current item. */
@@ -153,7 +146,7 @@ test("an error is shown above the answer buttons", async ({ page, user }) => {
   expect(isCovered).toBe(false);
 });
 
-for (const mode of ["normal", "spaced_repetition"]) {
+for (const mode of ["normal", "spaced_repetition"] as const) {
   test(`a deleted photo leaves only the text, ${mode}`, async ({
     page,
     user,

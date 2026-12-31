@@ -2,20 +2,21 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { hasOpenLayer } from "@/hooks/useEscapeKey";
 
 const EDITABLE = "input, textarea, select, [contenteditable]";
-const PRESSED_WITH_SPACE = "button, a, summary";
+const PRESSED_WITH_KEYS = "button, a, summary";
 
-/** Space, ArrowLeft and ArrowRight anywhere on the page. */
-export function useStudyShortcuts(shortcuts: {
-  onSpace: () => void;
-  onLeft?: () => void;
-  onRight?: () => void;
-}) {
+/**
+ * Keys that work anywhere on the page, by `KeyboardEvent.key`; letters in
+ * lower case.
+ */
+export function useStudyShortcuts(shortcuts: Record<string, () => void>) {
   const focusedWithKeyboard = useRef<EventTarget | null>(null);
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    const { key, target } = event;
+    const { target } = event;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const shortcut = Object.hasOwn(shortcuts, key) ? shortcuts[key] : undefined;
     if (
-      (key !== " " && key !== "ArrowLeft" && key !== "ArrowRight") ||
+      !shortcut ||
       event.defaultPrevented ||
       event.ctrlKey ||
       event.metaKey ||
@@ -28,28 +29,21 @@ export function useStudyShortcuts(shortcuts: {
       return;
     }
 
-    const focusedControl = target.closest<HTMLElement>(PRESSED_WITH_SPACE);
-    if (key === " " && focusedControl) {
-      // Reached with Tab: Space presses the control, as usual.
+    const focusedControl = target.closest<HTMLElement>(PRESSED_WITH_KEYS);
+    if ((key === " " || key === "Enter") && focusedControl) {
+      // Reached with Tab: the key presses the control, as usual.
       if (focusedControl === focusedWithKeyboard.current) {
         return;
       }
-      // Only clicked before: Space must not press it again.
+      // Only clicked before: the key must not press it again.
       focusedControl.blur();
     }
 
     // Also stops Space from scrolling the page.
     event.preventDefault();
     // A held key counts once.
-    if (event.repeat) {
-      return;
-    }
-    if (key === " ") {
-      shortcuts.onSpace();
-    } else if (key === "ArrowLeft") {
-      shortcuts.onLeft?.();
-    } else {
-      shortcuts.onRight?.();
+    if (!event.repeat) {
+      shortcut();
     }
   });
 

@@ -11,6 +11,15 @@ enum StudyMode {
   SPACED_REPETITION = "spaced_repetition"
 }
 
+/// How an item is answered, in any study mode.
+enum StudyGame {
+  @@type("pg/text@1")
+
+  FLASHCARDS = "flashcards"
+  MULTIPLE_CHOICE = "multiple_choice"
+  TYPE_ANSWER = "type_answer"
+}
+
 enum StudySetSharePermission {
   @@type("pg/text@1")
 
@@ -229,6 +238,7 @@ model StudyAttempt {
   studySessionId           Int                @map("study_session_id")
   flashcardId              Int                @map("flashcard_id")
   isCorrect                Boolean            @map("is_correct")
+  game                     StudyGame          @default(FLASHCARDS)
   rating                   StudyReviewRating?
   reviewStateBefore        StudyCardState?    @map("review_state_before")
   reviewStateAfter         StudyCardState?    @map("review_state_after")

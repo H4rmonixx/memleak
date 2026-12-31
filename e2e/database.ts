@@ -62,19 +62,31 @@ export async function makeFriends(first: TestUser, second: TestUser) {
   ]);
 }
 
+export type TestItem = {
+  front: string;
+  back: string;
+  accepted?: string[];
+  wrong?: string[];
+};
+
+/** An item given as "cat" has the answer "cat answer". */
 export async function createStudySet(
   owner: TestUser,
   title: string,
-  { isPublic = false, items = [] as string[] } = {},
+  { isPublic = false, items = [] as (string | TestItem)[] } = {},
 ) {
   const id = await insertId(
     "insert into study_sets (owner_id, title, is_public) values ($1, $2, $3)",
     [owner.id, title, isPublic],
   );
-  for (const [position, front] of items.entries()) {
+  for (const [position, item] of items.entries()) {
+    const { front, back, accepted = [], wrong = [] } =
+      typeof item === "string" ? { front: item, back: `${item} answer` } : item;
     await query(
-      "insert into flashcards (study_set_id, front, back, position) values ($1, $2, $3, $4)",
-      [id, front, `${front} answer`, position],
+      `insert into flashcards
+         (study_set_id, front, back, accepted_answers, wrong_answers, position)
+       values ($1, $2, $3, $4, $5, $6)`,
+      [id, front, back, accepted, wrong, position],
     );
   }
   const [row] = await query<{ link_code: string }>(
@@ -82,6 +94,20 @@ export async function createStudySet(
     [id],
   );
   return { id, title, linkCode: row!.link_code };
+}
+
+/** Starts a session and returns its address, without the game at the end. */
+export async function createSession(
+  user: TestUser,
+  studySetId: number,
+  mode: "normal" | "spaced_repetition" = "normal",
+) {
+  const [session] = await query<{ link_code: string }>(
+    `insert into study_sessions (study_set_id, user_id, mode)
+     values ($1, $2, $3) returning link_code`,
+    [studySetId, user.id, mode],
+  );
+  return `/study/words-${session!.link_code}`;
 }
 
 /** "Set 1" is the newest, so it is listed first. */

@@ -1,42 +1,94 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight, Info } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import type { Game } from "@/lib/study/games";
 import { REQUIRED_CREDIT } from "@/lib/study/normal-session";
 
-const HELP = {
-  normal: {
+type Help = {
+  description: string;
+  steps: string[];
+  shortcuts: { keys: string[]; text: string }[];
+  note?: string;
+};
+
+const ROUNDS = "Each round shows the items you haven’t learned yet, in random order.";
+const POINTS = `A right answer adds a point and a wrong one takes one away. An item is learned at ${REQUIRED_CREDIT} points, shown as dots on its card.`;
+const NEXT_ROUND = "Items you don’t know come back in the next round.";
+const CONTINUE =
+  "You can leave at any time and continue later, also with another game: the points are shared. The session ends when everything is learned.";
+const START_ROUND = "or start a round";
+
+const HELP: Record<Game | "fsrs", Help> = {
+  flashcards: {
+    description: "Studying with flashcards",
     steps: [
-      "Each round shows the items you haven’t learned yet, in random order.",
+      ROUNDS,
       "Recall the answer, show it, then choose “I know it” or “Don’t know”.",
-      `“I know it” adds a point and “Don’t know” takes one away. An item is learned at ${REQUIRED_CREDIT} points, shown as dots on its card.`,
-      "Items you don’t know come back in the next round.",
-      "You can leave at any time and continue later. The session ends when everything is learned.",
+      POINTS,
+      NEXT_ROUND,
+      CONTINUE,
     ],
-    space: "Show or hide the answer, or start a round",
-    left: "Don’t know",
-    right: "I know it",
+    shortcuts: [
+      { keys: ["Space"], text: `Show or hide the answer, ${START_ROUND}` },
+      { keys: ["ArrowLeft"], text: "Don’t know" },
+      { keys: ["ArrowRight"], text: "I know it" },
+    ],
     note: "The arrows work once the answer is visible.",
   },
+  multiple_choice: {
+    description: "Choosing the right answer",
+    steps: [
+      ROUNDS,
+      "Choose one of up to four answers. The wrong ones come from the item’s own list and from other items in the set.",
+      POINTS,
+      NEXT_ROUND,
+      CONTINUE,
+    ],
+    shortcuts: [
+      { keys: ["A", "D"], text: "Choose an answer; 1–4 work too" },
+      { keys: ["Enter"], text: "Next question" },
+      { keys: ["Space"], text: `Next question, ${START_ROUND}` },
+    ],
+  },
+  type_answer: {
+    description: "Typing the answer",
+    steps: [
+      ROUNDS,
+      "Type the answer and check it. Letter case and punctuation don’t matter.",
+      "Small typos are forgiven: one in a word of 4–7 letters, two in a longer one. Missing accents are fine too. You always see the right spelling.",
+      "Short words, numbers and answers to other items must be exact.",
+      "If your answer was right in another way, choose “I was right”.",
+      POINTS,
+      NEXT_ROUND,
+      CONTINUE,
+    ],
+    shortcuts: [
+      { keys: ["Enter"], text: "Check the answer, then next question" },
+      { keys: ["Space"], text: `Next question, ${START_ROUND}` },
+    ],
+  },
   fsrs: {
+    description: "Studying with flashcards",
     steps: [
       "Go through all items of the set in order.",
       "Recall the answer, show it, then move to the next item.",
       "The session stays open, so you can come back to it later.",
     ],
-    space: "Show or hide the answer",
-    left: "Previous item",
-    right: "Next item",
-    note: null,
+    shortcuts: [
+      { keys: ["Space"], text: "Show or hide the answer" },
+      { keys: ["ArrowLeft"], text: "Previous item" },
+      { keys: ["ArrowRight"], text: "Next item" },
+    ],
   },
 };
 
-/** A button that explains the flashcards and their keyboard shortcuts. */
-export function StudyHelp({ mode }: { mode: keyof typeof HELP }) {
+/** A button that explains the game and its keyboard shortcuts. */
+export function StudyHelp({ topic }: { topic: Game | "fsrs" }) {
   const [open, setOpen] = useState(false);
-  const { steps, space, left, right, note } = HELP[mode];
+  const { description, steps, shortcuts, note } = HELP[topic];
 
   return (
     <>
@@ -47,7 +99,7 @@ export function StudyHelp({ mode }: { mode: keyof typeof HELP }) {
       {open && (
         <Modal
           title="How it works"
-          description="Studying with flashcards"
+          description={description}
           size="sm"
           onClose={() => setOpen(false)}
         >
@@ -63,19 +115,19 @@ export function StudyHelp({ mode }: { mode: keyof typeof HELP }) {
             Keyboard shortcuts
           </h3>
           <dl className="mt-2 text-sm">
-            <Shortcut keyLabel="Space">{space}</Shortcut>
-            <Shortcut
-              keyLabel={<ArrowLeft aria-label="Left arrow" className="size-4" />}
-            >
-              {left}
-            </Shortcut>
-            <Shortcut
-              keyLabel={
-                <ArrowRight aria-label="Right arrow" className="size-4" />
-              }
-            >
-              {right}
-            </Shortcut>
+            {shortcuts.map(({ keys, text }) => (
+              <div key={text} className="flex items-center gap-4 py-1.5">
+                <dt className="flex w-20 shrink-0 items-center gap-1">
+                  {keys.map((name, index) => (
+                    <span key={name} className="flex items-center gap-1">
+                      {index > 0 && "–"}
+                      <Key name={name} />
+                    </span>
+                  ))}
+                </dt>
+                <dd className="text-slate-700">{text}</dd>
+              </div>
+            ))}
           </dl>
           {note && <p className="mt-2 text-sm text-slate-500">{note}</p>}
         </Modal>
@@ -84,21 +136,16 @@ export function StudyHelp({ mode }: { mode: keyof typeof HELP }) {
   );
 }
 
-function Shortcut({
-  keyLabel,
-  children,
-}: {
-  keyLabel: ReactNode;
-  children: ReactNode;
-}) {
+function Key({ name }: { name: string }) {
   return (
-    <div className="flex items-center gap-4 py-1.5">
-      <dt className="w-16 shrink-0">
-        <kbd className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md border border-b-2 border-slate-300 bg-slate-50 px-2 font-sans text-xs font-semibold text-slate-700">
-          {keyLabel}
-        </kbd>
-      </dt>
-      <dd className="text-slate-700">{children}</dd>
-    </div>
+    <kbd className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md border border-b-2 border-slate-300 bg-slate-50 px-2 font-sans text-xs font-semibold text-slate-700">
+      {name === "ArrowLeft" ? (
+        <ArrowLeft aria-label="Left arrow" className="size-4" />
+      ) : name === "ArrowRight" ? (
+        <ArrowRight aria-label="Right arrow" className="size-4" />
+      ) : (
+        name
+      )}
+    </kbd>
   );
 }

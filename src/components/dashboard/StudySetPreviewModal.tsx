@@ -12,6 +12,7 @@ import { Button, buttonStyles } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { studySetEditPath } from "@/lib/links";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
+import type { Play } from "@/lib/study/games";
 
 export function StudySetPreviewModal({
   studySet,
@@ -27,7 +28,7 @@ export function StudySetPreviewModal({
   isActive: boolean;
   onClose: () => void;
   onShare: () => void;
-  onPlaySession: (session: DashboardStudySession) => void;
+  onPlaySession: (session: DashboardStudySession, play: Play) => void;
   zIndex?: number;
 }) {
   return (

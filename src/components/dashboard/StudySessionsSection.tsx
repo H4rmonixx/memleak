@@ -13,11 +13,28 @@ import { CreateFsrsSessionModal } from "@/components/dashboard/CreateFsrsSession
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { Select } from "@/components/Select";
 import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection";
+import { StudyStatistics } from "@/components/dashboard/StudyStatistics";
 import { countNoun } from "@/components/dashboard/countNoun";
 import type { DashboardStudySession } from "@/components/dashboard/types";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
+import {
+  DIRECTIONS,
+  GAMES,
+  type Direction,
+  type Game,
+  type Play,
+} from "@/lib/study/games";
+import { readLastPlay, saveLastPlay } from "@/lib/study/lastPlay";
+
+const GAME_OPTIONS = (Object.keys(GAMES) as Game[]).map((value) => ({
+  value,
+  label: GAMES[value].label,
+}));
+const DIRECTION_OPTIONS = (Object.keys(DIRECTIONS) as Direction[]).map(
+  (value) => ({ value, label: DIRECTIONS[value] }),
+);
 
 const initialActionState: CreateStudySessionState = {
   error: null,
@@ -37,8 +54,10 @@ export function StudySessionsSection({
   flashcardCount: number;
   sessions: DashboardStudySession[];
   fsrsDefaults: FsrsSessionSettings;
-  onPlaySession: (session: DashboardStudySession) => void;
+  onPlaySession: (session: DashboardStudySession, play: Play) => void;
 }) {
+  // Read while rendering: the section only appears in an opened modal.
+  const [lastPlay, setLastPlay] = useState(readLastPlay);
   const [actionState, formAction, pending] = useActionState(
     createStudySessionAction,
     initialActionState,
@@ -75,7 +94,17 @@ export function StudySessionsSection({
           sessions={activeSessions}
           flashcardCount={flashcardCount}
           emptyMessage="No active study sessions."
-          onPlaySession={onPlaySession}
+          lastPlay={lastPlay}
+          onPlaySession={(session, play) => {
+            // Sessions with only one game do not change the chosen one.
+            const chosen =
+              session.mode === "normal"
+                ? play
+                : { ...lastPlay, direction: play.direction };
+            saveLastPlay(chosen);
+            setLastPlay(chosen);
+            onPlaySession(session, play);
+          }}
         />
       ),
     },
@@ -88,6 +117,13 @@ export function StudySessionsSection({
           flashcardCount={flashcardCount}
           emptyMessage="No ended study sessions."
         />
+      ),
+    },
+    {
+      id: "statistics",
+      label: "Statistics",
+      content: (
+        <StudyStatistics studySetId={studySetId} refreshKey={sessions} />
       ),
     },
   ];
@@ -169,6 +205,7 @@ export function StudySessionsSection({
         tabs={sessionTabs}
         defaultTabId="active"
         appearance="underline"
+        lazy
       />
       {fsrsModalOpen && (
         <CreateFsrsSessionModal
@@ -191,12 +228,14 @@ function StudySessionList({
   sessions,
   flashcardCount,
   emptyMessage,
+  lastPlay,
   onPlaySession,
 }: {
   sessions: DashboardStudySession[];
   flashcardCount: number;
   emptyMessage: string;
-  onPlaySession?: (session: DashboardStudySession) => void;
+  lastPlay?: Play;
+  onPlaySession?: (session: DashboardStudySession, play: Play) => void;
 }) {
   if (sessions.length === 0) {
     return (
@@ -241,10 +280,11 @@ function StudySessionList({
                   ? "Completed"
                   : "In progress"}
             </span>
-            {!session.endedAt && onPlaySession && (
+            {!session.endedAt && lastPlay && onPlaySession && (
               <ActiveSessionActions
-                sessionId={session.id}
-                onPlay={() => onPlaySession(session)}
+                session={session}
+                lastPlay={lastPlay}
+                onPlay={(play) => onPlaySession(session, play)}
               />
             )}
           </li>
@@ -255,13 +295,22 @@ function StudySessionList({
 }
 
 function ActiveSessionActions({
-  sessionId,
+  session,
+  lastPlay,
   onPlay,
 }: {
-  sessionId: number;
-  onPlay: () => void;
+  session: DashboardStudySession;
+  lastPlay: Play;
+  onPlay: (play: Play) => void;
 }) {
-  const [selectedMode, setSelectedMode] = useState<"flashcards">("flashcards");
+  const sessionId = session.id;
+  const [selected, setSelected] = useState<Partial<Play>>({});
+  // The quizzes only work in the normal mode for now.
+  const hasGames = session.mode === "normal";
+  const play: Play = {
+    game: hasGames ? (selected.game ?? lastPlay.game) : "flashcards",
+    direction: selected.direction ?? lastPlay.direction,
+  };
   const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
   const [cancelState, cancelAction, cancelPending] = useActionState(
     async (previousState: CancelStudySessionState, formData: FormData) => {
@@ -275,16 +324,24 @@ function ActiveSessionActions({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex w-full flex-wrap items-center gap-2 pt-2">
       <Select
-        id={`session-mode-${sessionId}`}
-        ariaLabel={`Study mode for session ${sessionId}`}
-        value={selectedMode}
-        options={[{ value: "flashcards", label: "Flashcards" }]}
-        onChange={setSelectedMode}
-        className="min-w-36"
+        ariaLabel={`Game for session ${sessionId}`}
+        value={play.game}
+        options={hasGames ? GAME_OPTIONS : GAME_OPTIONS.slice(0, 1)}
+        onChange={(game) => setSelected((selected) => ({ ...selected, game }))}
+        className="w-full sm:w-44"
       />
-      <Button size="sm" onClick={onPlay}>
+      <Select
+        ariaLabel={`Direction for session ${sessionId}`}
+        value={play.direction}
+        options={DIRECTION_OPTIONS}
+        onChange={(direction) =>
+          setSelected((selected) => ({ ...selected, direction }))
+        }
+        className="w-full sm:mr-auto sm:w-48"
+      />
+      <Button size="sm" onClick={() => onPlay(play)}>
         Play
       </Button>
       <form action={cancelAction} className="inline-flex">

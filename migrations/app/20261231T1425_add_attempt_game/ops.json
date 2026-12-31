@@ -1,0 +1,119 @@
+[
+  {
+    "id": "column.public.study_attempts.game",
+    "label": "Add column \"game\" to \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "game",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"game\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "game"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"game\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"game\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD COLUMN \"game\" text DEFAULT 'flashcards' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"game\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "game"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"game\" on \"study_attempts\""
+        }
+      },
+      {
+        "description": "verify column \"game\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "game",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"game\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "study_attempts",
+          "game",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.study_attempts.study_attempts_game_check_4672ef98",
+    "label": "Add check constraint \"study_attempts_game_check_4672ef98\" on \"study_attempts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "study_attempts_game_check_4672ef98",
+        "table": "study_attempts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"study_attempts_game_check_4672ef98\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_attempts_game_check_4672ef98",
+          "public",
+          "\"public\".\"study_attempts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"study_attempts_game_check_4672ef98\" on \"study_attempts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"study_attempts_game_check_4672ef98\"",
+        "sql": "ALTER TABLE \"public\".\"study_attempts\" ADD CONSTRAINT \"study_attempts_game_check_4672ef98\" CHECK (\"game\" IN ('flashcards', 'multiple_choice', 'type_answer'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"study_attempts_game_check_4672ef98\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "study_attempts_game_check_4672ef98",
+          "public",
+          "\"public\".\"study_attempts\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

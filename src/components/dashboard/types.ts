@@ -1,3 +1,5 @@
+import type { GameStatistics } from "@/lib/study/statistics";
+
 export type DashboardStudySession = {
   id: number;
   linkCode: string;
@@ -63,3 +65,14 @@ export const STUDY_SET_COLLECTIONS = [
 ] as const;
 
 export type StudySetCollection = (typeof STUDY_SET_COLLECTIONS)[number];
+
+export type StudySetStatistics = {
+  games: GameStatistics[];
+  hardItems: {
+    id: number;
+    front: string;
+    back: string;
+    answers: number;
+    wrong: number;
+  }[];
+};

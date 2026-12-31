@@ -2,7 +2,7 @@
 
 Aplikacja do nauki z fiszek: własne, udostępnione i publiczne zestawy, sesje w trybie zwykłym oraz sesje z ustawieniami FSRS.
 
-> Projekt jest w trakcie budowy. Odpowiedzi z sesji nie są jeszcze zapisywane, a scheduler FSRS nie jest podłączony.
+> Projekt jest w trakcie budowy. Odpowiedzi z sesji FSRS nie są jeszcze zapisywane, bo scheduler nie jest podłączony.
 
 ## Technologie
 
@@ -59,11 +59,33 @@ Szczegóły bazy, kont przykładowych i rozwiązywania problemów opisuje [SEED.
 3. Uruchom `npx prisma migration plan --name <nazwa>` i przejrzyj wynik.
 4. Uruchom `npx prisma db migrate`.
 
+## Tryb nauki i gra
+
+To dwie niezależne rzeczy. **Tryb nauki** (Normal, FSRS) wybiera się przy tworzeniu sesji i decyduje on, które słówka i kiedy wracają. **Grę** wybiera się przy każdym „Play”:
+
+- Flashcards: odsłanianie odpowiedzi i samodzielna ocena
+- Multiple choice: jedna poprawna i do trzech błędnych odpowiedzi, najpierw z pola „Wrong answers”, potem z innych słówek zestawu
+- Type the answer: wpisywanie odpowiedzi
+
+Jedna sesja może mieszać gry, a credity są wspólne. Quizy działają na razie tylko w trybie normalnym. Przy „Play” wybiera się też kierunek: „Prompt → Answer”, „Answer → Prompt” lub „Mixed”. Ostatni wybór pamięta przeglądarka.
+
+Listy gier i kierunków są w `src/lib/study/games.ts`. Odpowiedzi w quizach ocenia serwer, a poprawna nie trafia wcześniej do przeglądarki jako poprawna.
+
+Zasady wpisywania (`src/lib/study/typed-answer.ts`):
+
+- Wielkość liter, interpunkcja i zbędne spacje nie mają znaczenia.
+- Brak ogonków i literówki są zaliczane, z pokazaniem poprawnej pisowni. W słowie do 3 liter nie może być literówki, w słowie 4–7 liter może być jedna, a w dłuższym dwie.
+- Słowa z cyframi i przeczenia typu „can't” muszą być dokładne.
+- Tekst z pola „Wrong answers” lub odpowiedź do innego słówka jest zawsze błędem.
+- „I was right” zalicza odpowiedź, której aplikacja nie rozpoznała.
+
+Zakładka „Statistics” w podglądzie zestawu pokazuje wyniki zalogowanej osoby w każdej grze i do 5 najtrudniejszych słówek.
+
 ## Tryb normalny
 
 Sesja normalna składa się z podejść. Podejście obejmuje w losowej kolejności słówka z creditem poniżej 3:
 
-- Każde słówko pojawia się w podejściu raz. „I know it” daje +1 credit, a „Don't know” odejmuje 1, w granicach 0–3.
+- Każde słówko pojawia się w podejściu raz. Dobra odpowiedź daje +1 credit, a zła lub „Don't know” odejmuje 1, w granicach 0–3.
 - Nieznane słówko wraca dopiero w następnym podejściu.
 - Przerwane podejście można dokończyć później. Słówka dodane do zestawu wchodzą od następnego podejścia.
 - Gdy wszystkie słówka mają credit 3, sesja kończy się sama.
@@ -83,7 +105,7 @@ npx playwright install --only-shell chromium
 ## Adresy stron
 
 - Edytor: `/edit/<nazwa>-<kod>`
-- Sesja: `/study/<nazwa>-<kod>/flashcards`
+- Sesja: `/study/<nazwa>-<kod>/` i gra: `flashcards`, `multiple-choice` lub `type-answer`. Kierunek inny niż domyślny jest w parametrze: `?direction=reverse` lub `?direction=mixed`.
 
 Zestaw i sesję wskazuje własny losowy kod (`linkCode`, 8 znaków), który nadaje baza. Nazwa zestawu (do 30 znaków) jest tylko dla czytelności: po zmianie tytułu stary link przekierowuje na nowy. Adresy buduj funkcjami z `src/lib/links.ts`.
 

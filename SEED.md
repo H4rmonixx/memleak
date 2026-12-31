@@ -57,9 +57,10 @@ npm run dev
 ## Co tworzy seed
 
 - Dwóch przykładowych użytkowników, którzy są znajomymi.
-- Dwa publiczne zestawy fiszek i jeden prywatny, udostępniony drugiemu użytkownikowi, oraz przypięcie publicznego zestawu.
+- Trzy publiczne zestawy fiszek i jeden prywatny, udostępniony drugiemu użytkownikowi, oraz przypięcie publicznego zestawu.
+- Zestaw „First words in pictures”: 8 słówek z obrazkami, częściowo z innymi poprawnymi i błędnymi odpowiedziami do quizów.
 - Domyślny preset FSRS (`Default`) dla każdego użytkownika. Preset należy do użytkownika, a nie do zestawu; jego wartości wypełniają formularz nowej sesji FSRS i można je tam zmienić.
-- Sesję nauki normalnej i sesję spaced repetition, wraz z ocenami, stanami kart i przykładowymi danymi postępu.
+- Zakończoną sesję normalną z rundami w trzech grach i sesję spaced repetition, wraz z ocenami, stanami kart i przykładowymi danymi postępu.
 
 Po uruchomieniu seedowania możesz zalogować się na oba przykładowe konta:
 
@@ -74,14 +75,16 @@ Seed nie tworzy sesji logowania. Te dane są wyłącznie do lokalnego developmen
 
 ## Zdjęcia
 
-Seed nie dodaje zdjęć. Pliki przesłane w aplikacji leżą w katalogu `uploads`, a nie w bazie, więc usunięcie lub odtworzenie bazy ich nie usuwa. Po utworzeniu bazy od nowa możesz ten katalog opróżnić.
+Rysunki do przykładowego zestawu są w `src/prisma/seed-images`. Seed zapisuje je tak jak zdjęcia dodane w edytorze, a brakujące pliki odtwarza przy ponownym uruchomieniu.
+
+Pliki zdjęć leżą w katalogu `uploads`, a nie w bazie, więc usunięcie lub odtworzenie bazy ich nie usuwa. Po utworzeniu bazy od nowa możesz ten katalog opróżnić, ale zrób to przed uruchomieniem seeda.
 
 ## Jak baza przechowuje stan FSRS
 
 - `StudyPreset` zapisuje wersję algorytmu, opcjonalne parametry FSRS, desired retention, kroki nauki i ponownej nauki oraz limity dzienne.
 - `FlashcardProgress` przechowuje aktualny stan karty, stabilność, trudność, zaplanowany odstęp, termin następnego powtórzenia oraz liczbę powtórzeń i pomyłek.
-- `StudyAttempt` zachowuje ocenę Again/Hard/Good/Easy, elapsed days i migawkę przejścia stanu oraz wartości harmonogramu przed i po odpowiedzi.
-- `NormalSessionCard`, `NormalRound` i `NormalRoundCard` przechowują credity oraz podejścia sesji normalnych, niezależnie od FSRS. Seed ich nie wypełnia.
+- `StudyAttempt` zachowuje ocenę Again/Hard/Good/Easy, elapsed days i migawkę przejścia stanu oraz wartości harmonogramu przed i po odpowiedzi. Kolumna `game` mówi, w której grze padła odpowiedź (domyślnie `flashcards`).
+- `NormalSessionCard`, `NormalRound` i `NormalRoundCard` przechowują credity oraz podejścia sesji normalnych, niezależnie od FSRS.
 - `StudySession` zapisuje migawkę ustawień FSRS (`fsrsSettings`) oraz strefę czasową i początek dnia użytkownika.
 
 Wersja domyślna to `fsrs-6.6.2`; przy `fsrsParameters = null` scheduler powinien użyć domyślnych parametrów tej wersji. Pola `legacyIntervalDays` i `legacyEaseFactor` zachowują poprzednie dane SM-2 i nie są wejściem dla FSRS.

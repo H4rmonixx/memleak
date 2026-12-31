@@ -1,28 +1,28 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { FlashcardThumbnail } from "@/components/dashboard/FlashcardThumbnail";
+import type { ReactNode } from "react";
+import { CardContent } from "@/components/study/CardContent";
 import type { StudyCard } from "@/components/study/types";
+import { otherSide, SIDE_LABELS, type Side } from "@/lib/study/games";
 
 /** The content of a flashcard; a click anywhere on it turns it over. */
 export function Flashcard({
   card,
+  question,
   showAnswer,
   onToggle,
   detail,
 }: {
   card: StudyCard;
+  /** The side shown first. */
+  question: Side;
   showAnswer: boolean;
   onToggle: () => void;
   /** Shown in the top right corner. */
   detail?: ReactNode;
 }) {
-  const side = showAnswer ? "back" : "front";
-  const [missingImageId, setMissingImageId] = useState<number | null>(null);
-  // A photo deleted during the session leaves only the text.
-  const image = card.images.find(
-    (image) => image.side === side && image.id !== missingImageId,
-  );
+  const answer = otherSide(question);
+  const side = showAnswer ? answer : question;
 
   return (
     <div className="relative flex min-h-[min(42vh,24rem)] flex-col rounded-t-2xl p-4 sm:p-8">
@@ -30,12 +30,12 @@ export function Flashcard({
       <button
         type="button"
         onClick={onToggle}
-        aria-label={showAnswer ? "Hide answer" : "Show answer"}
+        aria-label={`${showAnswer ? "Hide" : "Show"} ${SIDE_LABELS[answer].toLowerCase()}`}
         className="absolute inset-0 cursor-pointer rounded-t-2xl focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-violet-700"
       />
       <div className="pointer-events-none relative flex min-h-5 items-center justify-between gap-4">
         <span className="text-sm font-medium text-slate-500">
-          {showAnswer ? "Answer" : "Prompt"}
+          {SIDE_LABELS[side]}
         </span>
         {detail}
       </div>
@@ -44,47 +44,26 @@ export function Flashcard({
         aria-live="polite"
         className="pointer-events-none relative flex flex-1 items-center justify-center py-6"
       >
-        <div
+        <CardContent
           key={side}
-          className={`w-full transition duration-200 motion-reduce:transition-none starting:translate-y-1 starting:opacity-0 ${
-            image
-              ? "grid items-center gap-6 sm:grid-cols-2 sm:gap-10"
-              : "max-w-3xl text-center"
-          }`}
-        >
-          <div className="min-w-0">
-            {showAnswer && (
+          text={card[side]}
+          image={card.images.find((image) => image.side === side) ?? null}
+          above={
+            showAnswer && (
               <p className="mb-3 whitespace-pre-line wrap-anywhere text-slate-500">
-                {card.front}
+                {card[question]}
               </p>
-            )}
-            <p className="text-3xl leading-tight font-bold tracking-tight whitespace-pre-line wrap-anywhere text-slate-950 sm:text-5xl">
-              {card[side]}
-            </p>
-            {showAnswer && card.explanation && (
-              <p
-                className={`mt-5 max-w-xl text-sm leading-6 whitespace-pre-line wrap-anywhere text-slate-600 ${
-                  image ? "" : "mx-auto"
-                }`}
-              >
+            )
+          }
+          below={
+            showAnswer &&
+            card.explanation && (
+              <p className="text-sm leading-6 whitespace-pre-line wrap-anywhere text-slate-600">
                 {card.explanation}
               </p>
-            )}
-          </div>
-          {image && (
-            <div className="flex sm:justify-end">
-              <span className="pointer-events-auto inline-flex max-w-full">
-                <FlashcardThumbnail
-                  key={image.id}
-                  image={image}
-                  text={card[side]}
-                  size="large"
-                  onError={() => setMissingImageId(image.id)}
-                />
-              </span>
-            </div>
-          )}
-        </div>
+            )
+          }
+        />
       </div>
     </div>
   );

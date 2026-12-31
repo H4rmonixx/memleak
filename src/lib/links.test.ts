@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  flashcardSessionPath,
   linkSegment,
   parseLinkCode,
+  sessionPath,
   slugify,
   studySetEditPath,
 } from "./links";
@@ -34,8 +34,18 @@ test("builds paths, with the code alone when the title gives no slug", () => {
     "/edit/english-basics-k3f9x2ab",
   );
   assert.equal(
-    flashcardSessionPath("English basics", linkCode),
-    "/study/english-basics-k3f9x2ab/flashcards",
+    sessionPath("English basics", linkCode, {
+      game: "multiple_choice",
+      direction: "forward",
+    }),
+    "/study/english-basics-k3f9x2ab/multiple-choice",
+  );
+  assert.equal(
+    sessionPath("English basics", linkCode, {
+      game: "flashcards",
+      direction: "mixed",
+    }),
+    "/study/english-basics-k3f9x2ab/flashcards?direction=mixed",
   );
   assert.equal(linkSegment("日本語", linkCode), linkCode);
 });

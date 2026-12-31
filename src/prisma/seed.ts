@@ -1,9 +1,55 @@
 import "dotenv/config";
+import path from "node:path";
+import sharp from "sharp";
 import { hashPassword } from "../lib/auth/password.js";
+import { readImage, removeImages, saveImage } from "../lib/images/image-storage";
+import { processImage } from "../lib/images/process-image";
+import type { Game } from "../lib/study/games";
+import { nextCredit } from "../lib/study/normal-session";
 import { db } from "./db.js";
 import type { Models } from "./contract.d.js";
 
 const DEFAULT_SEED_PASSWORD = "ZAQ!2wsx";
+
+type FlashcardSeed = {
+  front: string;
+  back: string;
+  position: number;
+  acceptedAnswers?: string[];
+  wrongAnswers?: string[];
+  explanation?: string;
+};
+
+const PICTURE_CARDS: (Omit<FlashcardSeed, "position"> & {
+  /** A drawing in seed-images, shown on the front. */
+  image: string;
+})[] = [
+  { front: "apple", back: "jabłko", image: "apple" },
+  { front: "house", back: "dom", image: "house", acceptedAnswers: ["domek"] },
+  { front: "sun", back: "słońce", image: "sun" },
+  {
+    front: "tree",
+    back: "drzewo",
+    image: "tree",
+    wrongAnswers: ["drewno"],
+    explanation: "“Drewno” is wood, the material.",
+  },
+  {
+    front: "car",
+    back: "samochód",
+    image: "car",
+    acceptedAnswers: ["auto"],
+    wrongAnswers: ["autobus", "ciężarówka"],
+  },
+  { front: "fish", back: "ryba", image: "fish" },
+  {
+    front: "umbrella",
+    back: "parasol",
+    image: "umbrella",
+    acceptedAnswers: ["parasolka"],
+  },
+  { front: "boat", back: "łódka", image: "boat", acceptedAnswers: ["łódź"] },
+];
 
 type StudyCardState = "new" | "learning" | "review" | "relearning";
 
@@ -51,6 +97,19 @@ function createFsrsSettingsSnapshot(
   };
 }
 
+/** Saves a drawing the same way as a photo added in the editor. */
+async function saveDrawing(name: string) {
+  const drawing = path.join(
+    process.cwd(),
+    "src/prisma/seed-images",
+    `${name}.svg`,
+  );
+  const { full, thumbnail, ...details } = await processImage(
+    await sharp(drawing).png().toBuffer(),
+  );
+  return { ...details, fileKey: await saveImage({ full, thumbnail }) };
+}
+
 async function createFixturePasswordHash() {
   return hashPassword(DEFAULT_SEED_PASSWORD);
 }
@@ -80,7 +139,20 @@ function assertDevelopmentDatabase() {
 async function seed() {
   assertDevelopmentDatabase();
   const passwordHash = await createFixturePasswordHash();
+  const savedFiles: string[] = [];
 
+  try {
+    await addRecords(passwordHash, savedFiles);
+  } catch (error) {
+    await removeImages(savedFiles);
+    throw error;
+  }
+
+  console.log("Development seed data is ready.");
+}
+
+/** Adds the keys of new image files to `savedFiles`. */
+async function addRecords(passwordHash: string, savedFiles: string[]) {
   await db.transaction(async (tx) => {
     async function ensureStudyPreset(userId: number) {
       const existing = await tx.orm.public.StudyPreset.where({
@@ -174,7 +246,7 @@ async function seed() {
 
     async function ensureFlashcards(
       studySetId: number,
-      seeds: { front: string; back: string; position: number }[],
+      seeds: FlashcardSeed[],
     ) {
       const cards = [];
 
@@ -194,6 +266,93 @@ async function seed() {
       }
 
       return cards;
+    }
+
+    async function ensureFrontImage(flashcardId: number, drawing: string) {
+      const existing = await tx.orm.public.FlashcardImage.where({
+        flashcardId,
+        side: "front",
+      }).first();
+
+      if (existing) {
+        // The files are not in the database, so they can be missing.
+        if (await readImage(existing.fileKey, "full")) {
+          return;
+        }
+        await tx.orm.public.FlashcardImage.where({
+          id: existing.id,
+        }).deleteAll();
+      }
+
+      const image = await saveDrawing(drawing);
+      savedFiles.push(image.fileKey);
+      await tx.orm.public.FlashcardImage.create({
+        flashcardId,
+        side: "front",
+        ...image,
+      });
+    }
+
+    /** Rounds of a completed session, as if the user had played them. */
+    async function ensureRounds(
+      studySessionId: number,
+      startedAt: Date,
+      rounds: {
+        game: Game;
+        answers: { flashcardId: number; isCorrect: boolean }[];
+      }[],
+    ) {
+      const existing = await tx.orm.public.NormalRound.where({
+        studySessionId,
+      }).first();
+
+      if (existing) {
+        return;
+      }
+
+      const credits = new Map<number, number>();
+      let answeredAt = startedAt;
+
+      for (const [index, { game, answers }] of rounds.entries()) {
+        const round = await tx.orm.public.NormalRound.create({
+          studySessionId,
+          number: index + 1,
+          startedAt: answeredAt,
+        });
+
+        for (const [position, { flashcardId, isCorrect }] of answers.entries()) {
+          answeredAt = new Date(answeredAt.getTime() + 48_000);
+          credits.set(
+            flashcardId,
+            nextCredit(credits.get(flashcardId) ?? 0, isCorrect),
+          );
+          await tx.orm.public.NormalRoundCard.create({
+            roundId: round.id,
+            flashcardId,
+            position,
+            firstAnswerCorrect: isCorrect,
+            knownAt: isCorrect ? answeredAt : null,
+          });
+          await tx.orm.public.StudyAttempt.create({
+            studySessionId,
+            flashcardId,
+            isCorrect,
+            game,
+            answeredAt,
+          });
+        }
+        await tx.orm.public.NormalRound.where({ id: round.id }).updateFirst({
+          endedAt: answeredAt,
+        });
+      }
+
+      for (const [flashcardId, credit] of credits) {
+        await tx.orm.public.NormalSessionCard.create({
+          studySessionId,
+          flashcardId,
+          credit,
+        });
+      }
     }
 
     async function ensureStudySession(
@@ -369,7 +528,25 @@ async function seed() {
       true,
     );
 
+    const pictureSet = await ensureStudySet(
+      owner.id,
+      "First words in pictures",
+      "A public set with a drawing for every word.",
+      true,
+    );
+
     await ensureStudySetPin(reader.id, publicSet.id);
+
+    const pictureCards = await ensureFlashcards(
+      pictureSet.id,
+      PICTURE_CARDS.map(({ image: _image, ...card }, position) => ({
+        ...card,
+        position,
+      })),
+    );
+    for (const [index, { image }] of PICTURE_CARDS.entries()) {
+      await ensureFrontImage(pictureCards[index]!.id, image);
+    }
 
     const publicCards = await ensureFlashcards(publicSet.id, [
       { front: "hello", back: "cześć", position: 0 },
@@ -420,22 +597,32 @@ async function seed() {
       null,
     );
 
-    await ensureAttempt(
-      normalSession.id,
-      publicCards[0]!.id,
-      true,
-      null,
-      2400,
-      new Date("2026-12-20T10:02:00.000Z"),
-    );
-    await ensureAttempt(
-      normalSession.id,
-      publicCards[1]!.id,
-      false,
-      null,
-      5100,
-      new Date("2026-12-20T10:04:00.000Z"),
-    );
+    // Ten answers, 48 seconds each: the last one ends the session.
+    const [hello, goodMorning, thankYou] = publicCards.map(({ id }) => id) as [
+      number,
+      number,
+      number,
+    ];
+    const known = (flashcardId: number) => ({ flashcardId, isCorrect: true });
+    await ensureRounds(normalSession.id, normalStartedAt, [
+      {
+        game: "flashcards",
+        answers: [
+          known(hello),
+          { flashcardId: goodMorning, isCorrect: false },
+          known(thankYou),
+        ],
+      },
+      {
+        game: "multiple_choice",
+        answers: [known(thankYou), known(hello), known(goodMorning)],
+      },
+      {
+        game: "type_answer",
+        answers: [known(goodMorning), known(thankYou), known(hello)],
+      },
+      { game: "flashcards", answers: [known(goodMorning)] },
+    ]);
 
     const spacedStartedAt = new Date("2026-12-21T09:00:00.000Z");
     const spacedSession = await ensureStudySession(
@@ -530,8 +717,6 @@ async function seed() {
       1,
     );
   });
-
-  console.log("Development seed data is ready.");
 }
 
 async function main() {

@@ -16,7 +16,7 @@ import type {
   DashboardFriend,
   DashboardStudySet,
 } from "@/components/dashboard/types";
-import { flashcardSessionPath } from "@/lib/links";
+import { sessionPath } from "@/lib/links";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
 type DashboardModal =
@@ -144,8 +144,8 @@ export function StudySetDashboard({
                   { type: "share-study-set" },
                 ])
               }
-              onPlaySession={({ linkCode }) =>
-                router.push(flashcardSessionPath(openStudySet.title, linkCode))
+              onPlaySession={({ linkCode }, play) =>
+                router.push(sessionPath(openStudySet.title, linkCode, play))
               }
               zIndex={zIndex}
             />

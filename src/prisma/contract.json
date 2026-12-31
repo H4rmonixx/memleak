@@ -107,6 +107,23 @@
               }
             ]
           },
+          "StudyGame": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "FLASHCARDS",
+                "value": "flashcards"
+              },
+              {
+                "name": "MULTIPLE_CHOICE",
+                "value": "multiple_choice"
+              },
+              {
+                "name": "TYPE_ANSWER",
+                "value": "type_answer"
+              }
+            ]
+          },
           "StudyMode": {
             "codecId": "pg/text@1",
             "members": [
@@ -1208,6 +1225,19 @@
                   "kind": "scalar"
                 }
               },
+              "game": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StudyGame",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1399,6 +1429,9 @@
                 },
                 "flashcardId": {
                   "column": "flashcard_id"
+                },
+                "game": {
+                  "column": "game"
                 },
                 "id": {
                   "column": "id"
@@ -3475,6 +3508,11 @@
             "study_attempts": {
               "checks": [
                 {
+                  "expression": "\"game\" IN ('flashcards', 'multiple_choice', 'type_answer')",
+                  "name": "study_attempts_game_check_4672ef98",
+                  "prefix": "study_attempts_game_check"
+                },
+                {
                   "expression": "\"rating\" IN ('again', 'hard', 'good', 'easy')",
                   "name": "study_attempts_rating_check_b87cc3d3",
                   "prefix": "study_attempts_rating_check"
@@ -3517,6 +3555,21 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "game": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "flashcards"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StudyGame",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "id": {
                   "codecId": "pg/int4@1",
@@ -4561,6 +4614,14 @@
                 "relearning"
               ]
             },
+            "StudyGame": {
+              "kind": "valueSet",
+              "values": [
+                "flashcards",
+                "multiple_choice",
+                "type_answer"
+              ]
+            },
             "StudyMode": {
               "kind": "valueSet",
               "values": [
@@ -4590,7 +4651,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b1a1b8cc44e6f90ef62fd6f44b84eda2c701b32485ff9331473c381e1c1758e3"
+    "storageHash": "c1443bcd0ef919086f7958c4cf4effe2a09363ab429fa7591c13a004f62bce3c"
   },
   "execution": {
     "executionHash": "0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354",
