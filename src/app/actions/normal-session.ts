@@ -1,19 +1,23 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { NormalSessionState } from "@/components/study/types";
+import type {
+  NormalSessionState,
+  SessionClosedReason,
+} from "@/components/study/types";
 import { getCurrentUser } from "@/lib/auth/session";
 import { parseDatabaseId } from "@/lib/parseDatabaseId";
 import {
   answerCard,
-  NormalSessionError,
+  SessionClosedError,
   startRound,
   type Answer,
 } from "@/lib/study/normal-session-store";
 
 export type NormalSessionResult =
   | { state: NormalSessionState; error: null }
-  | { state: null; error: string };
+  | { state: null; error: string }
+  | { state: null; error: null; closed: SessionClosedReason };
 
 async function changeSession(
   change: (userId: number) => Promise<NormalSessionState>,
@@ -29,8 +33,8 @@ async function changeSession(
     revalidatePath("/dashboard");
     return { state, error: null };
   } catch (error) {
-    if (error instanceof NormalSessionError) {
-      return { state: null, error: error.message };
+    if (error instanceof SessionClosedError) {
+      return { state: null, error: null, closed: error.reason };
     }
     throw error;
   }

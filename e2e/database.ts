@@ -25,9 +25,15 @@ async function insertId(sql: string, values: unknown[]) {
 }
 
 /** Until the returned function is called, the app waits for the logged in user. */
-export async function pauseUserLoading() {
+export function pauseUserLoading() {
+  return startTransaction("lock table login_sessions");
+}
+
+/** Runs the statement, but saves it only when the returned function is called. */
+export async function startTransaction(sql: string, values: unknown[] = []) {
   const client = await pool.connect();
-  await client.query("begin; lock table login_sessions");
+  await client.query("begin");
+  await client.query(sql, values);
   return async () => {
     await client.query("commit");
     client.release();

@@ -21,6 +21,17 @@ test("logs in only with the right password, then logs out", async ({ page }) => 
   await expect(page).toHaveURL("/login");
 });
 
+test("a closed side menu casts no shadow on the page", async ({ page }) => {
+  await page.goto("/");
+  const drawer = page.locator("#header-menu-drawer");
+  // Tailwind leaves transparent shadows in the list.
+  const visibleShadow = /rgba?\((?!0, 0, 0, 0\))/;
+
+  await expect(drawer).not.toHaveCSS("box-shadow", visibleShadow);
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(drawer).toHaveCSS("box-shadow", visibleShadow);
+});
+
 for (const width of [1280, 390]) {
   test(`opens a profile menu clicked before the user loads, ${width}px`, async ({
     page,

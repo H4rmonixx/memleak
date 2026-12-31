@@ -10,11 +10,14 @@ export function FlashcardThumbnail({
   image,
   text,
   size = "small",
+  onError,
 }: {
   image: FlashcardImage;
   /** Text of the same flashcard side, used to describe the photo. */
   text: string;
   size?: "small" | "large";
+  /** The photo could not be loaded. */
+  onError?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const url = `/api/flashcard-images/${image.id}`;
@@ -46,6 +49,7 @@ export function FlashcardThumbnail({
             height={image.height}
             unoptimized
             loading="eager"
+            onError={onError}
             className="h-auto max-h-48 sm:max-h-64 w-auto max-w-full bg-slate-100 object-contain"
           />
         )}

@@ -148,8 +148,8 @@ export function HeaderNavigation({
           aria-hidden={!drawerOpen}
           aria-labelledby="header-menu-title"
           inert={!drawerOpen}
-          className={`fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-white shadow-2xl transition-[translate] duration-300 ease-out motion-reduce:transition-none ${
-            drawerOpen ? "translate-x-0" : "translate-x-full"
+          className={`fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-white transition-[translate,box-shadow] duration-300 ease-out motion-reduce:transition-none ${
+            drawerOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"
           }`}
         >
             <div className="flex items-center justify-between border-b border-violet-800 p-4 py-5">

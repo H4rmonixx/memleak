@@ -1,6 +1,9 @@
 import "server-only";
 
-import type { NormalSessionState } from "@/components/study/types";
+import type {
+  NormalSessionState,
+  SessionClosedReason,
+} from "@/components/study/types";
 import { canAccessStudySet } from "@/lib/authorization/study-sets";
 import {
   isLearned,
@@ -14,8 +17,12 @@ type Client = Pick<typeof db, "orm">;
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type ActiveSession = { id: number; studySetId: number };
 
-/** An error whose message can be shown to the user. */
-export class NormalSessionError extends Error {}
+/** The session cannot be continued; the reason can be shown to the user. */
+export class SessionClosedError extends Error {
+  constructor(readonly reason: SessionClosedReason) {
+    super(`Study session closed: ${reason}`);
+  }
+}
 
 async function countCards(client: Client, session: ActiveSession) {
   const [total, learned] = await Promise.all([
@@ -123,36 +130,56 @@ export async function loadNormalSession(
 
 /**
  * Runs a change of an active normal session, one at a time for each session,
- * and returns the session's new state.
+ * and returns the session's new state. Items passed to the change cannot be
+ * deleted until it is saved: all items of the set, or only the given one.
  */
 async function changeSession(
   userId: number,
   sessionId: number,
-  change: (tx: Transaction, session: ActiveSession) => Promise<void>,
+  change: (
+    tx: Transaction,
+    session: ActiveSession,
+    flashcardIds: number[],
+  ) => Promise<void>,
+  flashcardId?: number,
 ) {
   const found = await db.orm.public.StudySession
     .where({ id: sessionId, userId, mode: "normal" })
     .select("studySetId")
     .first();
-  if (!found) {
-    throw new NormalSessionError("Study session not found.");
-  }
-  if (!(await canAccessStudySet(userId, found.studySetId))) {
-    throw new NormalSessionError("You don't have access to this study set.");
+  if (!found || !(await canAccessStudySet(userId, found.studySetId))) {
+    throw new SessionClosedError("unavailable");
   }
 
   await db.transaction(async (tx) => {
+    // Before the session: deleting a set locks them in the same order.
+    const flashcards = await tx.orm.public.Flashcard
+      .where({
+        studySetId: found.studySetId,
+        ...(flashcardId !== undefined && { id: flashcardId }),
+      })
+      .select("id")
+      .orderBy((flashcard) => flashcard.id.asc())
+      .forKeyShare()
+      .all();
     const session = await tx.orm.public.StudySession
       .where({ id: sessionId, userId })
       .select("id", "studySetId", "endedAt", "cancelledAt")
       .forNoKeyUpdate()
       .first();
-    if (!session || session.cancelledAt) {
-      throw new NormalSessionError("This session was canceled.");
+    if (!session) {
+      throw new SessionClosedError("unavailable");
+    }
+    if (session.cancelledAt) {
+      throw new SessionClosedError("canceled");
     }
     // Completed in the meantime, e.g. in another tab: just show it.
     if (!session.endedAt) {
-      await change(tx, session);
+      await change(
+        tx,
+        session,
+        flashcards.map(({ id }) => id),
+      );
     }
   });
 
@@ -161,7 +188,7 @@ async function changeSession(
     .select("id", "studySetId", "endedAt")
     .first();
   if (!session) {
-    throw new NormalSessionError("Study session not found.");
+    throw new SessionClosedError("unavailable");
   }
   return loadNormalSession(session);
 }
@@ -174,7 +201,7 @@ function endSession(tx: Transaction, sessionId: number) {
 
 /** Starts the next round, or keeps the one in progress. */
 export function startRound(userId: number, sessionId: number) {
-  return changeSession(userId, sessionId, async (tx, session) => {
+  return changeSession(userId, sessionId, async (tx, session, flashcardIds) => {
     const lastRound = await findLastRound(tx, session.id);
     if (lastRound && lastRound.queue.length > 0) {
       return;
@@ -186,26 +213,20 @@ export function startRound(userId: number, sessionId: number) {
         .updateFirst({ endedAt: new Date() });
     }
 
-    const [flashcards, credits] = await Promise.all([
-      tx.orm.public.Flashcard
-        .where({ studySetId: session.studySetId })
-        .select("id")
-        .all(),
-      tx.orm.public.NormalSessionCard
-        .where({ studySessionId: session.id })
-        .select("flashcardId", "credit")
-        .all(),
-    ]);
-    if (flashcards.length === 0) {
+    if (flashcardIds.length === 0) {
       return;
     }
 
+    const credits = await tx.orm.public.NormalSessionCard
+      .where({ studySessionId: session.id })
+      .select("flashcardId", "credit")
+      .all();
     const learnedIds = new Set(
       credits
         .filter(({ credit }) => isLearned(credit))
         .map(({ flashcardId }) => flashcardId),
     );
-    const toPractice = flashcards.filter(({ id }) => !learnedIds.has(id));
+    const toPractice = flashcardIds.filter((id) => !learnedIds.has(id));
     if (toPractice.length === 0) {
       await endSession(tx, session.id);
       return;
@@ -216,9 +237,9 @@ export function startRound(userId: number, sessionId: number) {
       number: (lastRound?.number ?? 0) + 1,
     });
     await tx.orm.public.NormalRoundCard.createAll(
-      shuffle(toPractice).map(({ id }, position) => ({
+      shuffle(toPractice).map((flashcardId, position) => ({
         roundId: round.id,
-        flashcardId: id,
+        flashcardId,
         position,
       })),
     );
@@ -233,11 +254,12 @@ export type Answer = {
 
 /**
  * Saves an answer to the current item. An answer to any other item, e.g. from
- * a double click or another tab, changes nothing.
+ * a double click, another tab or to a deleted item, changes nothing.
  */
 export function answerCard(userId: number, sessionId: number, answer: Answer) {
-  return changeSession(userId, sessionId, async (tx, session) => {
-    const { roundId, flashcardId, isCorrect } = answer;
+  const { roundId, flashcardId, isCorrect } = answer;
+
+  async function saveAnswer(tx: Transaction, session: ActiveSession) {
     const round = await findLastRound(tx, session.id);
     if (
       round?.id !== roundId ||
@@ -276,5 +298,7 @@ export function answerCard(userId: number, sessionId: number, answer: Answer) {
         await endSession(tx, session.id);
       }
     }
-  });
+  }
+
+  return changeSession(userId, sessionId, saveAnswer, flashcardId);
 }

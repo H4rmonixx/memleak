@@ -18,11 +18,28 @@ import {
   STUDY_ACTION_STYLES,
   StudyPanel,
 } from "@/components/study/StudyPanel";
-import type { NormalSessionState } from "@/components/study/types";
+import type {
+  NormalSessionState,
+  SessionClosedReason,
+} from "@/components/study/types";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useStudyShortcuts } from "@/hooks/useStudyShortcuts";
 import { REQUIRED_CREDIT } from "@/lib/study/normal-session";
+
+const CLOSED_MESSAGES: Record<
+  SessionClosedReason,
+  { title: string; text: string }
+> = {
+  unavailable: {
+    title: "This study set is no longer available",
+    text: "It was deleted or is no longer shared with you.",
+  },
+  canceled: {
+    title: "This session was canceled",
+    text: "You can start a new one from the dashboard.",
+  },
+};
 
 export function NormalFlashcardSession({
   sessionId,
@@ -35,6 +52,7 @@ export function NormalFlashcardSession({
   const [state, setState] = useState(savedState);
   const [lastSavedState, setLastSavedState] = useState(savedState);
   const [error, setError] = useState<string | null>(null);
+  const [closed, setClosed] = useState<SessionClosedReason | null>(null);
   const [pending, startTransition] = useTransition();
 
   // Next.js can keep this page after leaving it, so a newer state from the
@@ -42,6 +60,7 @@ export function NormalFlashcardSession({
   if (savedState !== lastSavedState) {
     setLastSavedState(savedState);
     setState(savedState);
+    setClosed(null);
   }
 
   function save(action: () => Promise<NormalSessionResult>) {
@@ -62,9 +81,20 @@ export function NormalFlashcardSession({
         setError(result.error);
         if (result.state) {
           setState(result.state);
+        } else if ("closed" in result) {
+          setClosed(result.closed);
         }
       });
     });
+  }
+
+  if (closed) {
+    const { title, text } = CLOSED_MESSAGES[closed];
+    return (
+      <StudyMessage title={title} actions={<BackToDashboardLink />}>
+        <p>{text}</p>
+      </StudyMessage>
+    );
   }
 
   const { status, round, current } = state;
@@ -146,6 +176,7 @@ function Round({
       value={round.answeredCount}
       total={round.totalCount}
       cardsBelow={round.totalCount - round.answeredCount - 1}
+      error={error}
       actions={
         showAnswer ? (
           <Fragment key="answers">
@@ -184,11 +215,6 @@ function Round({
         onToggle={() => setShowAnswer((visible) => !visible)}
         detail={<Credit value={current.credit} />}
       />
-      {error && (
-        <Alert variant="error" className="mx-4 mb-4 sm:mx-6">
-          {error}
-        </Alert>
-      )}
     </StudyPanel>
   );
 }

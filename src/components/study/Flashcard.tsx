@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { FlashcardThumbnail } from "@/components/dashboard/FlashcardThumbnail";
 import type { StudyCard } from "@/components/study/types";
 
@@ -18,7 +18,11 @@ export function Flashcard({
   detail?: ReactNode;
 }) {
   const side = showAnswer ? "back" : "front";
-  const image = card.images.find((image) => image.side === side);
+  const [missingImageId, setMissingImageId] = useState<number | null>(null);
+  // A photo deleted during the session leaves only the text.
+  const image = card.images.find(
+    (image) => image.side === side && image.id !== missingImageId,
+  );
 
   return (
     <div className="relative flex min-h-[min(42vh,24rem)] flex-col rounded-t-2xl p-4 sm:p-8">
@@ -75,6 +79,7 @@ export function Flashcard({
                   image={image}
                   text={card[side]}
                   size="large"
+                  onError={() => setMissingImageId(image.id)}
                 />
               </span>
             </div>

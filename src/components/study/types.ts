@@ -2,6 +2,12 @@ import type { FlashcardWithImages } from "@/components/dashboard/types";
 
 export type StudyCard = FlashcardWithImages & { explanation: string | null };
 
+/**
+ * Why a session cannot be continued: its set was deleted or is not shared any
+ * more (`unavailable`), or the session was canceled.
+ */
+export type SessionClosedReason = "unavailable" | "canceled";
+
 export type NormalSessionState = {
   /**
    * - `empty`: the study set has no items

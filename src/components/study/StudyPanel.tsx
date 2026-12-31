@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Alert } from "@/components/ui/Alert";
 
 /** The current flashcard on its pile: progress above it, actions below. */
 export function StudyPanel({
@@ -7,6 +8,7 @@ export function StudyPanel({
   total,
   cardsBelow,
   actions,
+  error,
   children,
 }: {
   label: string;
@@ -15,6 +17,7 @@ export function StudyPanel({
   /** How many flashcards wait under the current one. */
   cardsBelow: number;
   actions: ReactNode;
+  error?: string | null;
   children: ReactNode;
 }) {
   return (
@@ -53,8 +56,13 @@ export function StudyPanel({
         <div className="rounded-2xl border border-slate-200 bg-white shadow-md shadow-slate-900/5">
           {children}
           {/* Stays in view under a tall flashcard. */}
-          <div className="sticky bottom-0 z-10 flex justify-center gap-3 rounded-b-2xl bg-white px-4 pt-3 pb-5 sm:px-8 sm:pb-8">
-            {actions}
+          <div className="sticky bottom-0 z-10 rounded-b-2xl bg-white px-4 pt-3 pb-5 sm:px-8 sm:pb-8">
+            {error && (
+              <Alert variant="error" className="mb-4">
+                {error}
+              </Alert>
+            )}
+            <div className="flex justify-center gap-3">{actions}</div>
           </div>
         </div>
       </div>
