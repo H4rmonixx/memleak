@@ -61,15 +61,14 @@ export async function shareStudySetAction(
       .select("studySetId")
       .first();
 
-    if (existingShare) {
-      return "already-shared";
+    // Already shared, e.g. in another tab: just show it.
+    if (!existingShare) {
+      await tx.orm.public.StudySetShare.create({
+        studySetId,
+        userId: friendId,
+        permission: "read",
+      });
     }
-
-    await tx.orm.public.StudySetShare.create({
-      studySetId,
-      userId: friendId,
-      permission: "read",
-    });
 
     return "shared";
   });
@@ -80,15 +79,40 @@ export async function shareStudySetAction(
       message: null,
     };
   }
-  if (result === "already-shared") {
+
+  revalidatePath("/dashboard");
+  return { error: null, message: "Study set shared." };
+}
+
+/** Takes the access back; the other user's sessions and progress are kept. */
+export async function stopSharingStudySetAction(
+  _previousState: FriendActionState,
+  formData: FormData,
+): Promise<FriendActionState> {
+  const user = await requireCurrentUser();
+  const studySetId = parseDatabaseId(formData.get("studySetId"));
+  const friendId = parseDatabaseId(formData.get("friendId"));
+
+  if (studySetId === null || friendId === null) {
+    return { error: "Invalid study set or friend.", message: null };
+  }
+
+  const ownedSet = await ownedStudySetQuery(user.id, studySetId)
+    .select("id")
+    .first();
+  if (!ownedSet) {
     return {
-      error: "This study set has already been shared with this friend.",
+      error: "Study set not found or you do not own it.",
       message: null,
     };
   }
 
+  await db.orm.public.StudySetShare
+    .where({ studySetId, userId: friendId })
+    .deleteFirst();
+
   revalidatePath("/dashboard");
-  return { error: null, message: "Study set shared." };
+  return { error: null, message: "Sharing stopped." };
 }
 
 export async function removeFriendshipAction(

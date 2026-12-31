@@ -1,5 +1,6 @@
 export type DashboardStudySession = {
   id: number;
+  linkCode: string;
   mode: "normal" | "spaced_repetition";
   startedAt: string;
   endedAt: string | null;
@@ -39,6 +40,7 @@ export type EditableFlashcard = FlashcardWithImages & {
 
 export type DashboardStudySet = {
   id: number;
+  linkCode: string;
   title: string;
   description: string | null;
   isPublic: boolean;
@@ -51,3 +53,13 @@ export type DashboardStudySet = {
   flashcardCount: number;
   sessions: DashboardStudySession[];
 };
+
+/** Lists of study sets; "library" has all public sets of other users. */
+export const STUDY_SET_COLLECTIONS = [
+  "owned",
+  "shared",
+  "pinned",
+  "library",
+] as const;
+
+export type StudySetCollection = (typeof STUDY_SET_COLLECTIONS)[number];

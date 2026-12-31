@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, use, useState } from "react";
 import {
   FileText,
   LayoutDashboard,
-  LogIn,
-  LogOut,
   Menu,
   Newspaper,
   Search,
@@ -13,17 +11,12 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { logoutAction } from "@/app/actions/auth";
 import {
   DropdownButton,
   type DropdownButtonItem,
 } from "@/components/DropdownButton";
 import { Logo } from "@/components/Logo";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
-
-export type HeaderUser = {
-  name: string | null;
-};
 
 const primaryLinks = [
   {
@@ -46,36 +39,18 @@ const exampleLinks = [
   { id: "example-3", label: "Example 3", href: "/example-3" },
 ];
 
-export function HeaderNavigation({ user }: { user: HeaderUser | null }) {
+export function HeaderNavigation({
+  profileLabel,
+  profileItems,
+}: {
+  profileLabel: Promise<string>;
+  profileItems: Promise<DropdownButtonItem[]>;
+}) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [desktopProfileDropdownOpen, setDesktopProfileDropdownOpen] =
     useState(false);
   const [mobileProfileDropdownOpen, setMobileProfileDropdownOpen] =
     useState(false);
-  const profileLabel = user?.name || "Profile";
-  const profileItems: DropdownButtonItem[] = user
-    ? [
-        {
-          id: "my-profile",
-          label: "My profile",
-          href: "/profile",
-          icon: <User className="size-4" />,
-        },
-        {
-          id: "logout",
-          label: "Log out",
-          action: logoutAction,
-          icon: <LogOut className="size-4" />,
-        },
-      ]
-    : [
-        {
-          id: "login",
-          label: "Log in",
-          href: "/login",
-          icon: <LogIn className="size-4" />,
-        },
-      ];
 
   useEscapeKey(() => {
     setDrawerOpen(false);
@@ -250,8 +225,8 @@ function ProfileDropdown({
   onNavigate,
   inline = false,
 }: {
-  label: string;
-  items: DropdownButtonItem[];
+  label: Promise<string>;
+  items: Promise<DropdownButtonItem[]>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onNavigate: () => void;
@@ -260,9 +235,15 @@ function ProfileDropdown({
   return (
     <DropdownButton
       label={
-        <span className="flex min-w-0 items-center gap-2">
+        // React ignores clicks on content that is still loading, so they go to
+        // the button itself.
+        <span className="pointer-events-none flex min-w-0 items-center gap-2">
           <User aria-hidden="true" className="size-5 shrink-0" />
-          <span className="max-w-48 truncate">{label}</span>
+          <span className="max-w-48 truncate">
+            <Suspense fallback="Profile">
+              <LoadedLabel label={label} />
+            </Suspense>
+          </span>
         </span>
       }
       ariaLabel="Profile menu"
@@ -284,4 +265,8 @@ function ProfileDropdown({
       items={items}
     />
   );
+}
+
+function LoadedLabel({ label }: { label: Promise<string> }) {
+  return use(label);
 }

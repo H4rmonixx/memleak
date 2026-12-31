@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { IllustratedMain } from "@/components/IllustratedMain";
 import { FlashcardGame } from "@/components/study/FlashcardGame";
@@ -10,12 +11,17 @@ import { buttonStyles } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { canAccessStudySet } from "@/lib/authorization/study-sets";
 import { requireCurrentUser } from "@/lib/auth/session";
-import { parseDatabaseId } from "@/lib/parseDatabaseId";
+import {
+  flashcardSessionPath,
+  linkSegment,
+  parseLinkCode,
+} from "@/lib/links";
+import { redirectToCurrentPath } from "@/lib/redirectToCurrentPath";
 import { loadNormalSession } from "@/lib/study/normal-session-store";
 import { db } from "@/prisma/db";
 
 type FlashcardsPageProps = {
-  params: Promise<{ sessionId: string }>;
+  params: Promise<{ session: string }>;
 };
 
 export default function FlashcardsPage({ params }: FlashcardsPageProps) {
@@ -40,18 +46,18 @@ function FlashcardsSkeleton() {
 }
 
 async function FlashcardsContent({ params }: FlashcardsPageProps) {
-  const [user, { sessionId: rawSessionId }] = await Promise.all([
+  const [user, { session: segment }] = await Promise.all([
     requireCurrentUser(),
     params,
   ]);
-  const sessionId = parseDatabaseId(rawSessionId);
+  const linkCode = parseLinkCode(segment);
 
-  if (sessionId === null) {
+  if (linkCode === null) {
     notFound();
   }
 
   const session = await db.orm.public.StudySession
-    .where({ id: sessionId, userId: user.id, cancelledAt: null })
+    .where({ linkCode, userId: user.id, cancelledAt: null })
     .select("id", "studySetId", "mode", "endedAt")
     .include("studySet", (studySet) => studySet.select("title"))
     .first();
@@ -67,6 +73,10 @@ async function FlashcardsContent({ params }: FlashcardsPageProps) {
   }
 
   const studySet = session.studySet;
+  await redirectToCurrentPath(
+    segment === linkSegment(studySet.title, linkCode),
+    flashcardSessionPath(studySet.title, linkCode),
+  );
 
   return (
     <>
@@ -77,6 +87,7 @@ async function FlashcardsContent({ params }: FlashcardsPageProps) {
           </h1>
           <Breadcrumbs
             items={[
+              { label: "Home", href: "/" },
               { label: "Dashboard", href: "/dashboard" },
               {
                 label: <span className="wrap-anywhere">{studySet.title}</span>,
@@ -94,6 +105,7 @@ async function FlashcardsContent({ params }: FlashcardsPageProps) {
             href="/dashboard"
             className={buttonStyles({ variant: "secondary" })}
           >
+            <LogOut aria-hidden="true" className="size-4" />
             Exit session
           </Link>
         </div>

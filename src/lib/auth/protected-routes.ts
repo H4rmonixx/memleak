@@ -1,8 +1,8 @@
 // Add protected page prefixes here; protected pages must still verify the session server-side.
 export const PROTECTED_ROUTE_PREFIXES = [
   "/dashboard",
-  "/sets",
-  "/sessions",
+  "/edit",
+  "/study",
 ] as const;
 
 export function isProtectedRoute(pathname: string) {

@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   },
   // Loaded at runtime by src/lib/images/decode-heic.ts.
   outputFileTracingIncludes: {
-    "/sets/[[]id[]]/edit": [
+    "/edit/[[]set[]]": [
       "./src/lib/images/heic-worker.mjs",
       "./node_modules/heic-decode/**/*",
       "./node_modules/libheif-js/**/*",

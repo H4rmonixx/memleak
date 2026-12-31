@@ -16,14 +16,21 @@ const initialState: TogglePublicStudySetPinState = {
 export function PublicStudySetPinButton({
   studySetId,
   isPinned,
+  isRefreshing,
 }: {
   studySetId: number;
   isPinned: boolean;
+  /** The list is loading again after a change. */
+  isRefreshing: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, saving] = useActionState(
     togglePublicStudySetPinAction,
     initialState,
   );
+
+  // After saving, isPinned is old until the list loads again.
+  const pending =
+    saving || (isRefreshing && state.studySetId !== null && !state.error);
 
   return (
     <div className="flex flex-col items-end gap-1">

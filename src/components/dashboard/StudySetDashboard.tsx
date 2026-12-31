@@ -9,55 +9,58 @@ import { PublicStudySetLibraryModal } from "@/components/dashboard/PublicStudySe
 import { ShareStudySetModal } from "@/components/dashboard/ShareStudySetModal";
 import { StudySetPreviewModal } from "@/components/dashboard/StudySetPreviewModal";
 import { StudySetCollectionTabs } from "@/components/dashboard/StudySetCollectionTabs";
+import { useOpenStudySet } from "@/components/dashboard/useOpenStudySet";
+import type { StudySetPage } from "@/components/dashboard/useStudySetPage";
 import { countNoun } from "@/components/dashboard/countNoun";
 import type {
   DashboardFriend,
   DashboardStudySet,
 } from "@/components/dashboard/types";
+import { flashcardSessionPath } from "@/lib/links";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
 type DashboardModal =
   | { type: "public-library" }
-  // A set opened from the library may not be among the dashboard sets yet.
-  | { type: "study-set-preview"; studySet: DashboardStudySet }
-  | { type: "share-study-set"; studySet: DashboardStudySet };
+  | { type: "study-set-preview" }
+  | { type: "share-study-set" };
 
 export function StudySetDashboard({
-  ownedSets,
-  sharedSets,
-  publicSets,
+  ownedPage,
   friends,
   fsrsDefaults,
   completedSessionCount,
   activeSessionCount,
 }: {
-  ownedSets: DashboardStudySet[];
-  sharedSets: DashboardStudySet[];
-  publicSets: DashboardStudySet[];
+  ownedPage: StudySetPage;
   friends: DashboardFriend[];
   fsrsDefaults: FsrsSessionSettings;
   completedSessionCount: number;
   activeSessionCount: number;
 }) {
   const router = useRouter();
-  const pinnedPublicSets = publicSets.filter((studySet) => studySet.isPinned);
-  const sets = [...ownedSets, ...sharedSets, ...publicSets];
+  // A new object each time the server renders the dashboard again, which
+  // happens after every change of the sets, shares, pins or sessions.
+  const refreshKey = ownedPage;
+  const { openStudySet, isRefreshing, setOpenStudySet } =
+    useOpenStudySet(refreshKey);
   const [modalStack, setModalStack] = useState<DashboardModal[]>([]);
+  // Without its set, the preview and sharing close.
+  const openModals = openStudySet
+    ? modalStack
+    : modalStack.filter(({ type }) => type === "public-library");
   const [createSetOpen, setCreateSetOpen] = useState(false);
 
   function selectStudySet(studySet: DashboardStudySet) {
-    setModalStack((stack) => [
-      ...stack,
-      { type: "study-set-preview", studySet },
-    ]);
+    setOpenStudySet(studySet);
+    setModalStack([...openModals, { type: "study-set-preview" }]);
   }
 
   function closeTopModal() {
-    setModalStack((stack) => stack.slice(0, -1));
+    setModalStack(openModals.slice(0, -1));
   }
 
   function openLibrary() {
-    setModalStack((stack) => [...stack, { type: "public-library" }]);
+    setModalStack([...openModals, { type: "public-library" }]);
   }
 
   return (
@@ -69,8 +72,8 @@ export function StudySetDashboard({
           <DashboardStat
             icon={<BookOpen aria-hidden="true" className="size-5" />}
             label="My study sets"
-            value={ownedSets.length}
-            noun={countNoun(ownedSets.length, "set", "sets")}
+            value={ownedPage.totalCount}
+            noun={countNoun(ownedPage.totalCount, "set", "sets")}
             color="violet"
           />
           <DashboardStat
@@ -98,24 +101,23 @@ export function StudySetDashboard({
         </div>
 
         <StudySetCollectionTabs
-          ownedSets={ownedSets}
-          sharedSets={sharedSets}
-          pinnedPublicSets={pinnedPublicSets}
+          ownedPage={ownedPage}
+          refreshKey={refreshKey}
           onSelect={selectStudySet}
           onOpenLibrary={openLibrary}
           onCreateSet={() => setCreateSetOpen(true)}
         />
       </div>
 
-      {modalStack.map((modal, index) => {
-        const isActive = index === modalStack.length - 1;
+      {openModals.map((modal, index) => {
+        const isActive = index === openModals.length - 1;
         const zIndex = 60 + (index + 1) * 10;
 
         if (modal.type === "public-library") {
           return (
             <PublicStudySetLibraryModal
               key={`public-library-${index}`}
-              knownPublicSets={publicSets}
+              refreshKey={refreshKey}
               isActive={isActive}
               onClose={closeTopModal}
               onSelect={selectStudySet}
@@ -124,26 +126,26 @@ export function StudySetDashboard({
           );
         }
 
-        // Prefer the dashboard's copy, which is refreshed after every action.
-        const studySet =
-          sets.find((set) => set.id === modal.studySet.id) ?? modal.studySet;
+        if (!openStudySet) {
+          return null;
+        }
 
         if (modal.type === "study-set-preview") {
           return (
             <StudySetPreviewModal
               key={`study-set-preview-${index}`}
-              studySet={studySet}
+              studySet={openStudySet}
               fsrsDefaults={fsrsDefaults}
               isActive={isActive}
               onClose={closeTopModal}
               onShare={() =>
                 setModalStack((stack) => [
                   ...stack,
-                  { type: "share-study-set", studySet },
+                  { type: "share-study-set" },
                 ])
               }
-              onPlaySession={(sessionId) =>
-                router.push(`/sessions/${sessionId}/flashcards`)
+              onPlaySession={({ linkCode }) =>
+                router.push(flashcardSessionPath(openStudySet.title, linkCode))
               }
               zIndex={zIndex}
             />
@@ -153,9 +155,9 @@ export function StudySetDashboard({
         return (
           <ShareStudySetModal
             key={`share-study-set-${index}`}
-            studySetId={studySet.id}
+            studySet={openStudySet}
             friends={friends}
-            sharedUserIds={studySet.sharedWithUserIds}
+            isRefreshing={isRefreshing}
             isActive={isActive}
             onClose={closeTopModal}
             zIndex={zIndex}

@@ -33,6 +33,10 @@ Szczegóły bazy, kont przykładowych i rozwiązywania problemów opisuje [SEED.
 | `npm run build` | Build produkcyjny (najpierw generuje kontrakt Prisma) |
 | `npm run start` | Uruchomienie builda |
 | `npm run lint` | ESLint |
+| `npm run typecheck` | Typy TypeScript, także adresów stron |
+| `npm test` | Testy jednostkowe |
+| `npm run check` | ESLint, typy i testy jednostkowe naraz |
+| `npm run test:e2e` | Testy w przeglądarce (Playwright) |
 | `npm run contract:emit` | Generowanie `contract.json` i `contract.d.ts` |
 | `npm run db:seed` | Dane przykładowe, tylko lokalna baza |
 
@@ -44,6 +48,8 @@ Szczegóły bazy, kont przykładowych i rozwiązywania problemów opisuje [SEED.
 - `src/lib` – logika: logowanie, uprawnienia, znajomi, nauka, zdjęcia
 - `src/prisma` – kontrakt bazy, klient i seed
 - `migrations` – migracje bazy
+- `e2e` – testy w przeglądarce
+- `scripts` – polecenia sprawdzające projekt
 - `uploads` – przesłane zdjęcia (poza gitem, tworzony automatycznie)
 
 ## Zmiana schematu bazy
@@ -63,6 +69,27 @@ Sesja normalna składa się z podejść. Podejście obejmuje w losowej kolejnoś
 - Gdy wszystkie słówka mają credit 3, sesja kończy się sama.
 
 Zasady są w `src/lib/study/normal-session.ts`, a zapis w `src/lib/study/normal-session-store.ts`. Tryb normalny nie korzysta z postępu FSRS.
+
+## Testy w przeglądarce
+
+Wymagają Dockera i jednorazowego pobrania przeglądarki testowej:
+
+```bash
+npx playwright install --only-shell chromium
+```
+
+`npm run test:e2e` buduje aplikację i uruchamia testy z `e2e` na nowej, tymczasowej bazie, którą potem usuwa. Baza z `.env` i katalog `uploads` nie są używane. Jeden plik: `npm run test:e2e -- editor`. Zrzuty ekranu nieudanych testów są w `test-results`.
+
+## Adresy stron
+
+- Edytor: `/edit/<nazwa>-<kod>`
+- Sesja: `/study/<nazwa>-<kod>/flashcards`
+
+Zestaw i sesję wskazuje własny losowy kod (`linkCode`, 8 znaków), który nadaje baza. Nazwa zestawu (do 30 znaków) jest tylko dla czytelności: po zmianie tytułu stary link przekierowuje na nowy. Adresy buduj funkcjami z `src/lib/links.ts`.
+
+## Paginacja
+
+Listy zestawów i publiczna biblioteka pobierają z bazy po 6 zestawów (`STUDY_SETS_PER_PAGE` w `src/lib/study/study-set-collections.ts`), a wyszukiwanie działa po stronie serwera. Do nowych list służą `loadPage` z `src/lib/pagination.ts` i komponent `src/components/ui/Pagination.tsx`.
 
 ## Import z CSV
 

@@ -23,6 +23,7 @@ export function TabbedSection({
   tabs,
   defaultTabId,
   appearance = "pills",
+  lazy = false,
   className,
   tabListClassName = "",
   panelClassName = "",
@@ -33,6 +34,8 @@ export function TabbedSection({
   tabs: TabbedSectionTab[];
   defaultTabId?: string;
   appearance?: "pills" | "underline";
+  /** Renders the content of a tab only once it has been opened. */
+  lazy?: boolean;
   className?: string;
   tabListClassName?: string;
   panelClassName?: string;
@@ -40,6 +43,7 @@ export function TabbedSection({
   const [activeTabId, setActiveTabId] = useState(
     defaultTabId ?? tabs[0]?.id ?? "",
   );
+  const [openedTabIds, setOpenedTabIds] = useState([activeTabId]);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
 
@@ -70,6 +74,11 @@ export function TabbedSection({
     return () => observer.disconnect();
   }, [activeTabIndex, tabs.length]);
 
+  function openTab(tabId: string) {
+    setActiveTabId(tabId);
+    setOpenedTabIds((ids) => (ids.includes(tabId) ? ids : [...ids, tabId]));
+  }
+
   function handleTabKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
     currentIndex: number,
@@ -95,7 +104,7 @@ export function TabbedSection({
     }
 
     event.preventDefault();
-    setActiveTabId(nextTab.id);
+    openTab(nextTab.id);
     tabRefs.current[nextIndex]?.focus();
   }
 
@@ -154,7 +163,7 @@ export function TabbedSection({
               aria-selected={isActive}
               aria-controls={`${id}-panel-${tab.id}`}
               tabIndex={isActive ? 0 : -1}
-              onClick={() => setActiveTabId(tab.id)}
+              onClick={() => openTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
               className={appearanceStyles}
             >
@@ -174,7 +183,7 @@ export function TabbedSection({
           hidden={tab.id !== activeTab.id}
           className={panelClassName}
         >
-          {tab.content}
+          {(!lazy || openedTabIds.includes(tab.id)) && tab.content}
         </div>
       ))}
     </section>

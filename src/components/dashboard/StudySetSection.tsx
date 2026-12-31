@@ -1,53 +1,19 @@
-"use client";
-
-import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { SearchInput } from "@/components/SearchInput";
-import { StudySetGrid } from "@/components/dashboard/StudySetGrid";
-import type { DashboardStudySet } from "@/components/dashboard/types";
 
+/** The title of a tab with study sets and the list below it. */
 export function StudySetSection({
   id,
   title,
   description,
-  sets,
-  onSelect,
-  emptyMessage,
-  searchPlaceholder,
   headerAction,
-  renderAction,
+  children,
 }: {
   id: string;
   title: string;
   description: string;
-  sets: DashboardStudySet[];
-  onSelect: (studySet: DashboardStudySet) => void;
-  emptyMessage: string;
-  searchPlaceholder: string;
   headerAction?: ReactNode;
-  renderAction?: (studySet: DashboardStudySet) => ReactNode;
+  children: ReactNode;
 }) {
-  const [query, setQuery] = useState("");
-  const filteredSets = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("en-US");
-    if (!normalizedQuery) {
-      return sets;
-    }
-
-    return sets.filter((studySet) =>
-      [
-        studySet.title,
-        studySet.description,
-        studySet.creatorName,
-        studySet.sharedBy,
-      ]
-        .filter((value): value is string => Boolean(value))
-        .some((value) =>
-          value.toLocaleLowerCase("en-US").includes(normalizedQuery),
-        ),
-    );
-  }, [query, sets]);
-
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -62,28 +28,7 @@ export function StudySetSection({
         </div>
         {headerAction}
       </div>
-
-      <SearchInput
-        value={query}
-        onChange={setQuery}
-        placeholder={searchPlaceholder}
-        ariaLabel={`Search in section: ${title}`}
-        className="max-w-md"
-      />
-
-      {filteredSets.length > 0 ? (
-        <StudySetGrid
-          sets={filteredSets}
-          onSelect={onSelect}
-          renderAction={renderAction}
-        />
-      ) : (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/80 px-5 py-8 text-sm text-slate-600">
-          {sets.length > 0
-            ? "No study sets match your search."
-            : emptyMessage}
-        </p>
-      )}
+      {children}
     </section>
   );
 }

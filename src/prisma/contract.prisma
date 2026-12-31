@@ -106,6 +106,9 @@ model LoginAttemptCounter {
 
 model StudySet {
   id            Int             @id @default(autoincrement())
+  /// Random code shown in links instead of the id. The default is written the
+  /// way PostgreSQL stores it, as Prisma compares the two texts.
+  linkCode      String          @unique @default(sql`substr(translate(lower(encode(uuid_send(gen_random_uuid()), 'base64'::text)), '+/='::text, ''::text), 1, 8)`) @map("link_code")
   ownerId       Int             @map("owner_id")
   title         String
   description   String?
@@ -196,6 +199,8 @@ model StudySetPin {
 
 model StudySession {
   id              Int                   @id @default(autoincrement())
+  /// Random code shown in links instead of the id.
+  linkCode        String                @unique @default(sql`substr(translate(lower(encode(uuid_send(gen_random_uuid()), 'base64'::text)), '+/='::text, ''::text), 1, 8)`) @map("link_code")
   userId          Int                   @map("user_id")
   studySetId      Int                   @map("study_set_id")
   studyPresetId   Int?                  @map("study_preset_id")

@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { ChevronDown } from "lucide-react";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 
@@ -7,6 +14,26 @@ export type SelectOption<Value extends string> = {
   label: string;
   disabled?: boolean;
 };
+
+const GAP = 4;
+const MAX_LIST_HEIGHT = 240;
+
+/** Places the list under its button, or above it when there is more space. */
+function placeList(list: HTMLElement, button: HTMLElement) {
+  const { top, bottom, left, width } = button.getBoundingClientRect();
+  const spaceBelow = window.innerHeight - bottom - 2 * GAP;
+  const spaceAbove = top - 2 * GAP;
+  const neededHeight = Math.min(list.scrollHeight + 2, MAX_LIST_HEIGHT);
+  const opensUp = spaceBelow < neededHeight && spaceAbove > spaceBelow;
+
+  Object.assign(list.style, {
+    left: `${left}px`,
+    minWidth: `${width}px`,
+    maxHeight: `${Math.min(opensUp ? spaceAbove : spaceBelow, MAX_LIST_HEIGHT)}px`,
+    top: opensUp ? "auto" : `${bottom + GAP}px`,
+    bottom: opensUp ? `${window.innerHeight - top + GAP}px` : "auto",
+  });
+}
 
 export function Select<Value extends string>({
   id,
@@ -29,6 +56,8 @@ export function Select<Value extends string>({
   const controlId = id ?? `select-${generatedId}`;
   const listboxId = `${controlId}-options`;
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const selectedIndex = options.findIndex((option) => option.value === value);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
@@ -50,6 +79,36 @@ export function Select<Value extends string>({
     document.addEventListener("pointerdown", closeOnOutsideClick);
     return () =>
       document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [isOpen]);
+
+  // The list is a popover, so a scrolling container cannot cut it off.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const button = buttonRef.current;
+    if (!isOpen || !list || !button) {
+      return;
+    }
+
+    list.showPopover();
+    placeList(list, button);
+
+    // It does not move with its button, so it closes when the button moves.
+    function closeOnScroll(event: Event) {
+      if (event.target !== list) {
+        setIsOpen(false);
+      }
+    }
+    function closeOnResize() {
+      setIsOpen(false);
+    }
+
+    document.addEventListener("scroll", closeOnScroll, true);
+    window.addEventListener("resize", closeOnResize);
+    return () => {
+      document.removeEventListener("scroll", closeOnScroll, true);
+      window.removeEventListener("resize", closeOnResize);
+      list.hidePopover();
+    };
   }, [isOpen]);
 
   useEscapeKey(() => setIsOpen(false), isOpen);
@@ -133,6 +192,7 @@ export function Select<Value extends string>({
   return (
     <div ref={containerRef} className={`relative inline-flex ${className}`}>
       <button
+        ref={buttonRef}
         id={controlId}
         type="button"
         role="combobox"
@@ -166,11 +226,12 @@ export function Select<Value extends string>({
         />
       </button>
       <ul
+        ref={listRef}
         id={listboxId}
+        popover="manual"
         role="listbox"
         aria-label={ariaLabel}
-        hidden={!isOpen}
-        className="absolute left-0 top-full z-30 mt-1 max-h-60 min-w-full overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+        className="fixed inset-auto overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
       >
         {options.map((option, index) => (
           <li

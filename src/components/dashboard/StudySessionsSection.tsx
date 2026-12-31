@@ -37,7 +37,7 @@ export function StudySessionsSection({
   flashcardCount: number;
   sessions: DashboardStudySession[];
   fsrsDefaults: FsrsSessionSettings;
-  onPlaySession: (sessionId: number) => void;
+  onPlaySession: (session: DashboardStudySession) => void;
 }) {
   const [actionState, formAction, pending] = useActionState(
     createStudySessionAction,
@@ -196,7 +196,7 @@ function StudySessionList({
   sessions: DashboardStudySession[];
   flashcardCount: number;
   emptyMessage: string;
-  onPlaySession?: (sessionId: number) => void;
+  onPlaySession?: (session: DashboardStudySession) => void;
 }) {
   if (sessions.length === 0) {
     return (
@@ -244,7 +244,7 @@ function StudySessionList({
             {!session.endedAt && onPlaySession && (
               <ActiveSessionActions
                 sessionId={session.id}
-                onPlay={() => onPlaySession(session.id)}
+                onPlay={() => onPlaySession(session)}
               />
             )}
           </li>
@@ -262,11 +262,17 @@ function ActiveSessionActions({
   onPlay: () => void;
 }) {
   const [selectedMode, setSelectedMode] = useState<"flashcards">("flashcards");
+  const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
   const [cancelState, cancelAction, cancelPending] = useActionState(
-    cancelStudySessionAction,
+    async (previousState: CancelStudySessionState, formData: FormData) => {
+      const result = await cancelStudySessionAction(previousState, formData);
+      if (!result.error) {
+        setShowCancelConfirmation(false);
+      }
+      return result;
+    },
     initialCancelState,
   );
-  const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
 
   return (
     <div className="flex flex-wrap items-center gap-2">

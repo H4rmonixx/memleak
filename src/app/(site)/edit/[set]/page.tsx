@@ -1,33 +1,34 @@
 import { cache, Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DeleteStudySetButton } from "@/components/dashboard/DeleteStudySetButton";
 import { StudySetEditor } from "@/components/dashboard/StudySetEditor";
 import { StudySetEditorSkeleton } from "@/components/dashboard/StudySetEditorSkeleton";
 import { IllustratedMain } from "@/components/IllustratedMain";
-import { buttonStyles } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { ownedStudySetQuery } from "@/lib/authorization/study-sets";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { formatMegabytes } from "@/lib/images/image-limits";
 import { imageQuotaBytes, imageUsageBytes } from "@/lib/images/image-quota";
-import { parseDatabaseId } from "@/lib/parseDatabaseId";
+import { linkSegment, parseLinkCode, studySetEditPath } from "@/lib/links";
+import { redirectToCurrentPath } from "@/lib/redirectToCurrentPath";
+import { db } from "@/prisma/db";
 
 export default function EditStudySetPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ set: string }>;
 }) {
   return (
     <IllustratedMain>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
             Set editor
           </h1>
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },
+              { label: "Dashboard", href: "/dashboard" },
               {
                 label: (
                   <Suspense fallback={<Skeleton className="h-4 w-28" />}>
@@ -40,12 +41,9 @@ export default function EditStudySetPage({
             className="mt-2"
           />
         </div>
-        <Link
-          href="/dashboard"
-          className={buttonStyles({ variant: "secondary" })}
-        >
-          Back to dashboard
-        </Link>
+        <Suspense fallback={<Skeleton className="h-10 w-32" />}>
+          <DeleteButton params={params} />
+        </Suspense>
       </div>
       <Suspense fallback={<StudySetEditorSkeleton />}>
         <EditStudySetContent params={params} />
@@ -55,15 +53,16 @@ export default function EditStudySetPage({
 }
 
 // Cached per request, because the breadcrumbs and the editor both need the set.
-const getStudySet = cache(async (rawId: string) => {
+const getStudySet = cache(async (segment: string) => {
   const user = await requireCurrentUser();
-  const studySetId = parseDatabaseId(rawId);
-  if (studySetId === null) {
+  const linkCode = parseLinkCode(segment);
+  if (linkCode === null) {
     notFound();
   }
 
-  const studySet = await ownedStudySetQuery(user.id, studySetId)
-    .select("id", "title", "description")
+  const studySet = await db.orm.public.StudySet
+    .where({ linkCode, ownerId: user.id })
+    .select("id", "linkCode", "title", "description")
     .include("flashcards", (flashcards) =>
       flashcards
         .select(
@@ -85,21 +84,36 @@ const getStudySet = cache(async (rawId: string) => {
   if (!studySet) {
     notFound();
   }
+  await redirectToCurrentPath(
+    segment === linkSegment(studySet.title, linkCode),
+    studySetEditPath(studySet),
+  );
   return studySet;
 });
 
-async function StudySetTitle({ params }: { params: Promise<{ id: string }> }) {
-  const { title } = await getStudySet((await params).id);
+async function StudySetTitle({ params }: { params: Promise<{ set: string }> }) {
+  const { title } = await getStudySet((await params).set);
   return <span className="wrap-anywhere">{title}</span>;
+}
+
+async function DeleteButton({ params }: { params: Promise<{ set: string }> }) {
+  const { id, title, flashcards } = await getStudySet((await params).set);
+  return (
+    <DeleteStudySetButton
+      studySetId={id}
+      title={title}
+      itemCount={flashcards.length}
+    />
+  );
 }
 
 async function EditStudySetContent({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ set: string }>;
 }) {
   const user = await requireCurrentUser();
-  const studySet = await getStudySet((await params).id);
+  const studySet = await getStudySet((await params).set);
   const imageUsage = await imageUsageBytes(user.id);
 
   return (

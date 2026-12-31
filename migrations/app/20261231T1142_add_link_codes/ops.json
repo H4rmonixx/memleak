@@ -1,0 +1,238 @@
+[
+  {
+    "id": "column.public.study_sessions.link_code",
+    "label": "Add column \"link_code\" to \"study_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "link_code",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"link_code\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "link_code"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"link_code\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"link_code\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\" ADD COLUMN \"link_code\" text DEFAULT (substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"link_code\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "link_code"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"link_code\" on \"study_sessions\""
+        }
+      },
+      {
+        "description": "verify column \"link_code\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "link_code",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"link_code\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sessions",
+          "link_code",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.study_sets.link_code",
+    "label": "Add column \"link_code\" to \"study_sets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "link_code",
+        "table": "study_sets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"link_code\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sets",
+          "link_code"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"link_code\" on \"study_sets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"link_code\"",
+        "sql": "ALTER TABLE \"public\".\"study_sets\" ADD COLUMN \"link_code\" text DEFAULT (substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"link_code\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sets",
+          "link_code"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"link_code\" on \"study_sets\""
+        }
+      },
+      {
+        "description": "verify column \"link_code\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "study_sets",
+          "link_code",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"link_code\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "study_sets",
+          "link_code",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.study_sessions.study_sessions_link_code_key",
+    "label": "Add unique constraint on \"study_sessions\" (link_code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "study_sessions_link_code_key",
+        "table": "study_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"study_sessions_link_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_sessions_link_code_key",
+          "public",
+          "\"public\".\"study_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"study_sessions_link_code_key\" on \"study_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"study_sessions_link_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"study_sessions\" ADD CONSTRAINT \"study_sessions_link_code_key\" UNIQUE (\"link_code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"study_sessions_link_code_key\" exists on (link_code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "study_sessions_link_code_key",
+          "public",
+          "\"public\".\"study_sessions\"",
+          "u",
+          "[\"link_code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.study_sets.study_sets_link_code_key",
+    "label": "Add unique constraint on \"study_sets\" (link_code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "study_sets_link_code_key",
+        "table": "study_sets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"study_sets_link_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "study_sets_link_code_key",
+          "public",
+          "\"public\".\"study_sets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"study_sets_link_code_key\" on \"study_sets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"study_sets_link_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"study_sets\" ADD CONSTRAINT \"study_sets_link_code_key\" UNIQUE (\"link_code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"study_sets_link_code_key\" exists on (link_code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "study_sets_link_code_key",
+          "public",
+          "\"public\".\"study_sets\"",
+          "u",
+          "[\"link_code\"]"
+        ]
+      }
+    ]
+  }
+]

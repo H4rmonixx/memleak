@@ -13,6 +13,7 @@ import {
 } from "@/lib/images/flashcard-images";
 import { removeImages } from "@/lib/images/image-storage";
 import { ImageError } from "@/lib/images/process-image";
+import { studySetEditPath } from "@/lib/links";
 import { parseDatabaseId } from "@/lib/parseDatabaseId";
 import {
   decodeCsv,
@@ -25,6 +26,8 @@ import {
   parseStudySetDetails,
 } from "@/lib/study/study-set-validation";
 import { db } from "@/prisma/db";
+
+const EDITOR_ROUTE = "/(site)/edit/[set]";
 
 export type CreateStudySetState = {
   error: string | null;
@@ -84,7 +87,7 @@ export async function createStudySetAction(
   });
 
   revalidatePath("/dashboard");
-  redirect(`/sets/${studySet.id}/edit`);
+  redirect(studySetEditPath(studySet));
 }
 
 export async function updateStudySetAction(
@@ -111,7 +114,7 @@ export async function updateStudySetAction(
   }
 
   revalidatePath("/dashboard");
-  revalidatePath(`/sets/${studySetId}/edit`);
+  revalidatePath(EDITOR_ROUTE, "page");
   return { error: null, message: "Saved." };
 }
 
@@ -160,7 +163,7 @@ export async function createFlashcardAction(
   }
 
   revalidatePath("/dashboard");
-  revalidatePath(`/sets/${studySetId}/edit`);
+  revalidatePath(EDITOR_ROUTE, "page");
   return { error: null, message: "Added." };
 }
 
@@ -233,7 +236,7 @@ export async function importContentAction(
   }
 
   revalidatePath("/dashboard");
-  revalidatePath(`/sets/${studySetId}/edit`);
+  revalidatePath(EDITOR_ROUTE, "page");
   const imported = `Imported ${newItems.length} ${newItems.length === 1 ? "item" : "items"}`;
   const skippedParts = [
     duplicateCount > 0 &&
@@ -281,11 +284,60 @@ export async function wipeContentAction(
   );
 
   revalidatePath("/dashboard");
-  revalidatePath(`/sets/${studySet.id}/edit`);
+  revalidatePath(EDITOR_ROUTE, "page");
   return {
     error: null,
     message: `Deleted ${deleted.length} ${deleted.length === 1 ? "item" : "items"}.`,
   };
+}
+
+/**
+ * Deletes a set. The database removes everything that belongs to it (items,
+ * shares, pins, sessions and progress); photo files are removed here.
+ */
+export async function deleteStudySetAction(
+  studySetId: number,
+): Promise<StudySetActionState> {
+  const user = await requireCurrentUser();
+  // Typed as a number, but the browser can send anything.
+  const id = parseDatabaseId(String(studySetId));
+
+  const fileKeys =
+    id === null
+      ? null
+      : await db.transaction(async (tx) => {
+          const ownedSet = { id, ownerId: user.id };
+          const studySet = await tx.orm.public.StudySet
+            .where(ownedSet)
+            .select("id")
+            .forUpdate()
+            .first();
+          if (!studySet) {
+            return null;
+          }
+
+          // Locked, so that no photo is added after its files are listed.
+          await tx.orm.public.Flashcard
+            .where({ studySetId: id })
+            .select("id")
+            .forUpdate()
+            .all();
+          const images = await tx.orm.public.FlashcardImage
+            .where((image) =>
+              image.flashcard.some((flashcard) => flashcard.studySetId.eq(id)),
+            )
+            .select("fileKey")
+            .all();
+          await tx.orm.public.StudySet.where(ownedSet).deleteFirst();
+          return images.map(({ fileKey }) => fileKey);
+        });
+  if (fileKeys === null) {
+    return { error: "Study set not found or you do not own it.", message: null };
+  }
+  await removeImages(fileKeys);
+
+  revalidatePath("/dashboard");
+  redirect("/dashboard");
 }
 
 export async function updateFlashcardAction(
@@ -330,7 +382,7 @@ export async function updateFlashcardAction(
     await removeImages(images.map(({ fileKey }) => fileKey));
 
     revalidatePath("/dashboard");
-    revalidatePath(`/sets/${studySetId}/edit`);
+    revalidatePath(EDITOR_ROUTE, "page");
     return { error: null, message: "Deleted." };
   }
 
@@ -362,6 +414,6 @@ export async function updateFlashcardAction(
   }
 
   revalidatePath("/dashboard");
-  revalidatePath(`/sets/${studySetId}/edit`);
+  revalidatePath(EDITOR_ROUTE, "page");
   return { error: null, message: "Saved." };
 }

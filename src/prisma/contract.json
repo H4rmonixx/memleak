@@ -1686,6 +1686,13 @@
                   "kind": "scalar"
                 }
               },
+              "linkCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "mode": {
                 "nullable": false,
                 "type": {
@@ -1852,6 +1859,9 @@
                 "id": {
                   "column": "id"
                 },
+                "linkCode": {
+                  "column": "link_code"
+                },
                 "mode": {
                   "column": "mode"
                 },
@@ -1905,6 +1915,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "linkCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2024,6 +2041,9 @@
                 },
                 "isPublic": {
                   "column": "is_public"
+                },
+                "linkCode": {
+                  "column": "link_code"
                 },
                 "ownerId": {
                   "column": "owner_id"
@@ -3930,6 +3950,15 @@
                   },
                   "nullable": false
                 },
+                "link_code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "expression": "substr(translate(lower(encode(uuid_send(gen_random_uuid()), 'base64'::text)), '+/='::text, ''::text), 1, 8)",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "mode": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4091,7 +4120,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "link_code"
+                  ]
+                }
+              ]
             },
             "study_set_pins": {
               "columns": {
@@ -4338,6 +4373,15 @@
                   },
                   "nullable": false
                 },
+                "link_code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "expression": "substr(translate(lower(encode(uuid_send(gen_random_uuid()), 'base64'::text)), '+/='::text, ''::text), 1, 8)",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "owner_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4407,7 +4451,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "link_code"
+                  ]
+                }
+              ]
             },
             "users": {
               "columns": {
@@ -4540,7 +4590,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b5b14cecd0ee2c2ebc15088f028bd8c3d22772f78fa10811591c5f1ab89e2626"
+    "storageHash": "b1a1b8cc44e6f90ef62fd6f44b84eda2c701b32485ff9331473c381e1c1758e3"
   },
   "execution": {
     "executionHash": "0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354",

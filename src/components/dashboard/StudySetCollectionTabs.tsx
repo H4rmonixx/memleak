@@ -4,35 +4,36 @@ import { BookOpen, Globe2, Share2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection";
+import { PagedStudySets } from "@/components/dashboard/PagedStudySets";
 import { PublicStudySetPinButton } from "@/components/dashboard/PublicStudySetPinButton";
 import { StudySetSection } from "@/components/dashboard/StudySetSection";
-import type { DashboardStudySet } from "@/components/dashboard/types";
+import type {
+  DashboardStudySet,
+  StudySetCollection,
+} from "@/components/dashboard/types";
+import type { StudySetPage } from "@/components/dashboard/useStudySetPage";
 import { Button, buttonStyles } from "@/components/ui/Button";
-
-type CollectionTab = "owned" | "shared" | "public";
+import { studySetEditPath } from "@/lib/links";
 
 export function StudySetCollectionTabs({
-  ownedSets,
-  sharedSets,
-  pinnedPublicSets,
+  ownedPage,
+  refreshKey,
   onSelect,
   onOpenLibrary,
   onCreateSet,
 }: {
-  ownedSets: DashboardStudySet[];
-  sharedSets: DashboardStudySet[];
-  pinnedPublicSets: DashboardStudySet[];
+  ownedPage: StudySetPage;
+  refreshKey: unknown;
   onSelect: (studySet: DashboardStudySet) => void;
   onOpenLibrary: () => void;
   onCreateSet: () => void;
 }) {
   const tabs: {
-    id: CollectionTab;
+    id: StudySetCollection;
     label: string;
     icon: LucideIcon;
     title: string;
     description: string;
-    sets: DashboardStudySet[];
     emptyMessage: string;
     searchPlaceholder: string;
   }[] = [
@@ -42,7 +43,6 @@ export function StudySetCollectionTabs({
       icon: BookOpen,
       title: "My study sets",
       description: "Private and public study materials you've created.",
-      sets: ownedSets,
       emptyMessage: "You haven't created any study sets yet.",
       searchPlaceholder: "Search your study sets…",
     },
@@ -52,17 +52,15 @@ export function StudySetCollectionTabs({
       icon: Share2,
       title: "Shared with me",
       description: "Study materials shared with you by other users.",
-      sets: sharedSets,
       emptyMessage: "No study sets have been shared with you.",
       searchPlaceholder: "Search shared study sets…",
     },
     {
-      id: "public",
+      id: "pinned",
       label: "Public",
       icon: Globe2,
       title: "Public study sets",
       description: "Study sets pinned from the public library.",
-      sets: pinnedPublicSets,
       emptyMessage: "You haven't pinned any public study sets yet.",
       searchPlaceholder: "Search public study sets…",
     },
@@ -84,12 +82,8 @@ export function StudySetCollectionTabs({
           id={`study-sets-${tab.id}`}
           title={tab.title}
           description={tab.description}
-          sets={tab.sets}
-          onSelect={onSelect}
-          emptyMessage={tab.emptyMessage}
-          searchPlaceholder={tab.searchPlaceholder}
           headerAction={
-            tab.id === "public" ? (
+            tab.id === "pinned" ? (
               <Button onClick={onOpenLibrary}>
                 <Globe2 aria-hidden="true" className="size-4" />
                 Public library
@@ -101,27 +95,41 @@ export function StudySetCollectionTabs({
               </Button>
             ) : undefined
           }
-          renderAction={
-            tab.id === "public"
-              ? (studySet) => (
-                  <PublicStudySetPinButton
-                    studySetId={studySet.id}
-                    isPinned
-                  />
-                )
-              : tab.id === "owned"
-                ? (studySet) => (
-                    <Link
-                      href={`/sets/${studySet.id}/edit`}
-                      onClick={(event) => event.stopPropagation()}
-                      className={buttonStyles({ variant: "accent", size: "xs" })}
-                    >
-                      Edit
-                    </Link>
+        >
+          <PagedStudySets
+            collection={tab.id}
+            refreshKey={refreshKey}
+            firstPage={tab.id === "owned" ? ownedPage : undefined}
+            searchLabel={`Search in section: ${tab.title}`}
+            searchPlaceholder={tab.searchPlaceholder}
+            emptyMessage={tab.emptyMessage}
+            onSelect={onSelect}
+            renderAction={
+              tab.id === "pinned"
+                ? (studySet, isRefreshing) => (
+                    <PublicStudySetPinButton
+                      studySetId={studySet.id}
+                      isPinned={studySet.isPinned}
+                      isRefreshing={isRefreshing}
+                    />
                   )
-                : undefined
-          }
-        />
+                : tab.id === "owned"
+                  ? (studySet) => (
+                      <Link
+                        href={studySetEditPath(studySet)}
+                        onClick={(event) => event.stopPropagation()}
+                        className={buttonStyles({
+                          variant: "accent",
+                          size: "xs",
+                        })}
+                      >
+                        Edit
+                      </Link>
+                    )
+                  : undefined
+            }
+          />
+        </StudySetSection>
       ),
     };
   });
@@ -133,6 +141,7 @@ export function StudySetCollectionTabs({
       tabListLabel="Study set categories"
       tabs={tabbedContent}
       defaultTabId="owned"
+      lazy
       appearance="pills"
       className="rounded-3xl border border-violet-100 bg-white/95 p-4 shadow-sm backdrop-blur-sm sm:p-6"
       panelClassName="pt-6 focus-visible:outline-2 focus-visible:outline-violet-700"

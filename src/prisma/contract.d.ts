@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b5b14cecd0ee2c2ebc15088f028bd8c3d22772f78fa10811591c5f1ab89e2626'>;
+  StorageHashBase<'b1a1b8cc44e6f90ef62fd6f44b84eda2c701b32485ff9331473c381e1c1758e3'>;
 export type ExecutionHash =
   ExecutionHashBase<'0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354'>;
 export type ProfileHash =
@@ -549,6 +549,7 @@ export namespace Models {
     endedAt: FieldOutputTypes['public']['StudySession']['endedAt'];
     fsrsSettings: FieldOutputTypes['public']['StudySession']['fsrsSettings'];
     id: FieldOutputTypes['public']['StudySession']['id'];
+    linkCode: FieldOutputTypes['public']['StudySession']['linkCode'];
     mode: FieldOutputTypes['public']['StudySession']['mode'];
     startedAt: FieldOutputTypes['public']['StudySession']['startedAt'];
     studyPresetId: FieldOutputTypes['public']['StudySession']['studyPresetId'];
@@ -569,6 +570,7 @@ export namespace Models {
     description: FieldOutputTypes['public']['StudySet']['description'];
     id: FieldOutputTypes['public']['StudySet']['id'];
     isPublic: FieldOutputTypes['public']['StudySet']['isPublic'];
+    linkCode: FieldOutputTypes['public']['StudySet']['linkCode'];
     ownerId: FieldOutputTypes['public']['StudySet']['ownerId'];
     title: FieldOutputTypes['public']['StudySet']['title'];
     updatedAt: FieldOutputTypes['public']['StudySet']['updatedAt'];
@@ -1799,6 +1801,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly link_code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "substr(translate(lower(encode(uuid_send(gen_random_uuid()), 'base64'::text)), '+/='::text, ''::text), 1, 8)";
+                  };
+                  readonly many: false;
+                };
                 readonly mode: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1843,7 +1855,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['link_code'] }];
               indexes: readonly [
                 {
                   readonly name: 'study_sessions_study_preset_id_idx_056377e9';
@@ -2093,6 +2105,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly link_code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "substr(translate(lower(encode(uuid_send(gen_random_uuid()), 'base64'::text)), '+/='::text, ''::text), 1, 8)";
+                  };
+                  readonly many: false;
+                };
                 readonly owner_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2115,7 +2137,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['link_code'] }];
               indexes: readonly [
                 {
                   readonly name: 'study_sets_owner_id_idx_ade9f347';
@@ -3253,6 +3275,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly linkCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly mode: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3359,6 +3385,7 @@ type ContractBase = Omit<
                 readonly endedAt: { readonly column: 'ended_at' };
                 readonly fsrsSettings: { readonly column: 'fsrs_settings' };
                 readonly id: { readonly column: 'id' };
+                readonly linkCode: { readonly column: 'link_code' };
                 readonly mode: { readonly column: 'mode' };
                 readonly startedAt: { readonly column: 'started_at' };
                 readonly studyPresetId: { readonly column: 'study_preset_id' };
@@ -3389,6 +3416,10 @@ type ContractBase = Omit<
               readonly isPublic: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly linkCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly ownerId: {
                 readonly nullable: false;
@@ -3470,6 +3501,7 @@ type ContractBase = Omit<
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly isPublic: { readonly column: 'is_public' };
+                readonly linkCode: { readonly column: 'link_code' };
                 readonly ownerId: { readonly column: 'owner_id' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updated_at' };

@@ -4,9 +4,13 @@ import { Pencil, Share2 } from "lucide-react";
 import Link from "next/link";
 import { FlashcardPreview } from "@/components/dashboard/FlashcardPreview";
 import { StudySessionsSection } from "@/components/dashboard/StudySessionsSection";
-import type { DashboardStudySet } from "@/components/dashboard/types";
+import type {
+  DashboardStudySession,
+  DashboardStudySet,
+} from "@/components/dashboard/types";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { studySetEditPath } from "@/lib/links";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
 export function StudySetPreviewModal({
@@ -23,7 +27,7 @@ export function StudySetPreviewModal({
   isActive: boolean;
   onClose: () => void;
   onShare: () => void;
-  onPlaySession: (sessionId: number) => void;
+  onPlaySession: (session: DashboardStudySession) => void;
   zIndex?: number;
 }) {
   return (
@@ -43,7 +47,7 @@ export function StudySetPreviewModal({
               Share
             </Button>
             <Link
-              href={`/sets/${studySet.id}/edit`}
+              href={studySetEditPath(studySet)}
               className={buttonStyles({ variant: "accent", size: "sm" })}
             >
               <Pencil aria-hidden="true" className="size-4" />

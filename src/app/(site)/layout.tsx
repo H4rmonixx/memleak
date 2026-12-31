@@ -1,13 +1,13 @@
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <Suspense fallback={<Header user={null} />}>
-        <Header />
-      </Suspense>
+      <Header />
       {children}
+      <Footer />
     </>
   );
 }

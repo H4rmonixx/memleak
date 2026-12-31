@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Suspense,
+  use,
   useCallback,
   useEffect,
   useRef,
@@ -37,7 +39,8 @@ export type DropdownButtonItem = {
 
 type DropdownButtonProps = {
   label: ReactNode;
-  items: DropdownButtonItem[];
+  /** With a promise, an open menu shows up once the items are loaded. */
+  items: DropdownButtonItem[] | Promise<DropdownButtonItem[]>;
   ariaLabel?: string;
   buttonClassName?: string;
   menuClassName?: string;
@@ -130,97 +133,118 @@ export function DropdownButton({
       </button>
 
       {open && (
-        <div
-          role="menu"
-          className={
-            menuClassName ??
-            (inline
-              ? "mt-2 flex flex-col gap-1 border-violet-200"
-              : "absolute right-0 z-20 mt-2 w-48 rounded-md border border-zinc-200 bg-white shadow-md")
-          }
-        >
-          {items.map((item) =>
-            item.action ? (
-              <form
-                key={item.id}
-                action={item.action}
-                // Not in the button's onClick: that would remove the form
-                // before the browser submits it.
-                onSubmit={() => {
-                  updateOpen(false);
-                  onNavigate?.();
-                }}
-              >
-                {item.fields?.map((field) => (
-                  <input
-                    key={field.name}
-                    type="hidden"
-                    name={field.name}
-                    value={field.value}
-                  />
-                ))}
-                <button
-                  type="submit"
-                  role="menuitem"
-                  className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+        <Suspense>
+          <DropdownMenu
+            items={items}
+            inline={inline}
+            menuClassName={menuClassName}
+            itemClassName={itemClassName}
+            onClose={() => {
+              updateOpen(false);
+              onNavigate?.();
+            }}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+function DropdownMenu({
+  items,
+  inline,
+  menuClassName,
+  itemClassName,
+  onClose,
+}: Pick<
+  DropdownButtonProps,
+  "items" | "inline" | "menuClassName" | "itemClassName"
+> & { onClose: () => void }) {
+  const loadedItems = Array.isArray(items) ? items : use(items);
+
+  return (
+    <div
+      role="menu"
+      className={
+        menuClassName ??
+        (inline
+          ? "mt-2 flex flex-col gap-1 border-violet-200"
+          : "absolute right-0 z-20 mt-2 w-48 rounded-md border border-zinc-200 bg-white shadow-md")
+      }
+    >
+      {loadedItems.map((item) =>
+        item.action ? (
+          <form
+            key={item.id}
+            action={item.action}
+            // Not in the button's onClick: that would remove the form
+            // before the browser submits it.
+            onSubmit={onClose}
+          >
+            {item.fields?.map((field) => (
+              <input
+                key={field.name}
+                type="hidden"
+                name={field.name}
+                value={field.value}
+              />
+            ))}
+            <button
+              type="submit"
+              role="menuitem"
+              className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+            >
+              {item.icon && (
+                <span
+                  aria-hidden="true"
+                  className="flex shrink-0 items-center"
                 >
-                  {item.icon && (
-                    <span
-                      aria-hidden="true"
-                      className="flex shrink-0 items-center"
-                    >
-                      {item.icon}
-                    </span>
-                  )}
-                  {item.label}
-                </button>
-              </form>
-            ) : "onSelect" in item ? (
-              <button
-                key={item.id}
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  updateOpen(false);
-                  onNavigate?.();
-                  item.onSelect();
-                }}
-                className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+                  {item.icon}
+                </span>
+              )}
+              {item.label}
+            </button>
+          </form>
+        ) : "onSelect" in item ? (
+          <button
+            key={item.id}
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onClose();
+              item.onSelect();
+            }}
+            className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+          >
+            {item.icon && (
+              <span
+                aria-hidden="true"
+                className="flex shrink-0 items-center"
               >
-                {item.icon && (
-                  <span
-                    aria-hidden="true"
-                    className="flex shrink-0 items-center"
-                  >
-                    {item.icon}
-                  </span>
-                )}
-                {item.label}
-              </button>
-            ) : (
-              <Link
-                key={item.id}
-                href={item.href}
-                role="menuitem"
-                onClick={() => {
-                  updateOpen(false);
-                  onNavigate?.();
-                }}
-                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+                {item.icon}
+              </span>
+            )}
+            {item.label}
+          </button>
+        ) : (
+          <Link
+            key={item.id}
+            href={item.href}
+            role="menuitem"
+            onClick={onClose}
+            className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
+          >
+            {item.icon && (
+              <span
+                aria-hidden="true"
+                className="flex shrink-0 items-center"
               >
-                {item.icon && (
-                  <span
-                    aria-hidden="true"
-                    className="flex shrink-0 items-center"
-                  >
-                    {item.icon}
-                  </span>
-                )}
-                {item.label}
-              </Link>
-            ),
-          )}
-        </div>
+                {item.icon}
+              </span>
+            )}
+            {item.label}
+          </Link>
+        ),
       )}
     </div>
   );
