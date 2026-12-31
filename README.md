@@ -53,6 +53,17 @@ Szczegóły bazy, kont przykładowych i rozwiązywania problemów opisuje [SEED.
 3. Uruchom `npx prisma migration plan --name <nazwa>` i przejrzyj wynik.
 4. Uruchom `npx prisma db migrate`.
 
+## Tryb normalny
+
+Sesja normalna składa się z podejść. Podejście obejmuje w losowej kolejności słówka z creditem poniżej 3:
+
+- Każde słówko pojawia się w podejściu raz. „I know it” daje +1 credit, a „Don't know” odejmuje 1, w granicach 0–3.
+- Nieznane słówko wraca dopiero w następnym podejściu.
+- Przerwane podejście można dokończyć później. Słówka dodane do zestawu wchodzą od następnego podejścia.
+- Gdy wszystkie słówka mają credit 3, sesja kończy się sama.
+
+Zasady są w `src/lib/study/normal-session.ts`, a zapis w `src/lib/study/normal-session-store.ts`. Tryb normalny nie korzysta z postępu FSRS.
+
 ## Import z CSV
 
 W edytorze zestawu przycisk „Import CSV” dodaje pozycje z pliku, do 1000 pozycji i 1 MB. Każdy wiersz to jedna pozycja, a kolumny to kolejno: przód, tył, inne poprawne odpowiedzi, błędne odpowiedzi i wyjaśnienie. Wymagane są tylko dwie pierwsze. Kilka odpowiedzi w jednej kolumnie rozdziela znak `|`. Wiersze z błędami i duplikaty (pozycje identyczne we wszystkich polach) są pomijane, co widać w podglądzie przed importem. Przykład: `public/content-example.csv`.

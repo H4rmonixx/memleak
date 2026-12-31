@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7cf60fe89241f77a37a1da8fcaa0141dd9fb41fbe62699746051e27fc7795aee'>;
+  StorageHashBase<'b5b14cecd0ee2c2ebc15088f028bd8c3d22772f78fa10811591c5f1ab89e2626'>;
 export type ExecutionHash =
-  ExecutionHashBase<'a4b2f55e2996d54f60cc673ee8d4a2f976929fba05e90a4cd22216aefcc65370'>;
+  ExecutionHashBase<'0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -409,9 +409,12 @@ export namespace Models {
     wrongAnswers: FieldOutputTypes['public']['Flashcard']['wrongAnswers'];
     attempts: public_StudyAttempt[];
     images: public_FlashcardImage[];
+    normalRoundCards: public_NormalRoundCard[];
+    normalSessionCards: public_NormalSessionCard[];
     progress: public_FlashcardProgress[];
     studySet: public_StudySet;
-    readonly [RelationKeys]?: 'attempts' | 'images' | 'progress' | 'studySet';
+    readonly [RelationKeys]?:
+      'attempts' | 'images' | 'normalRoundCards' | 'normalSessionCards' | 'progress' | 'studySet';
   };
   export type public_FlashcardImage = {
     byteSize: FieldOutputTypes['public']['FlashcardImage']['byteSize'];
@@ -467,6 +470,34 @@ export namespace Models {
     userId: FieldOutputTypes['public']['LoginSession']['userId'];
     user: public_User;
     readonly [RelationKeys]?: 'user';
+  };
+  export type public_NormalRound = {
+    endedAt: FieldOutputTypes['public']['NormalRound']['endedAt'];
+    id: FieldOutputTypes['public']['NormalRound']['id'];
+    number: FieldOutputTypes['public']['NormalRound']['number'];
+    startedAt: FieldOutputTypes['public']['NormalRound']['startedAt'];
+    studySessionId: FieldOutputTypes['public']['NormalRound']['studySessionId'];
+    cards: public_NormalRoundCard[];
+    studySession: public_StudySession;
+    readonly [RelationKeys]?: 'cards' | 'studySession';
+  };
+  export type public_NormalRoundCard = {
+    firstAnswerCorrect: FieldOutputTypes['public']['NormalRoundCard']['firstAnswerCorrect'];
+    flashcardId: FieldOutputTypes['public']['NormalRoundCard']['flashcardId'];
+    knownAt: FieldOutputTypes['public']['NormalRoundCard']['knownAt'];
+    position: FieldOutputTypes['public']['NormalRoundCard']['position'];
+    roundId: FieldOutputTypes['public']['NormalRoundCard']['roundId'];
+    flashcard: public_Flashcard;
+    round: public_NormalRound;
+    readonly [RelationKeys]?: 'flashcard' | 'round';
+  };
+  export type public_NormalSessionCard = {
+    credit: FieldOutputTypes['public']['NormalSessionCard']['credit'];
+    flashcardId: FieldOutputTypes['public']['NormalSessionCard']['flashcardId'];
+    studySessionId: FieldOutputTypes['public']['NormalSessionCard']['studySessionId'];
+    flashcard: public_Flashcard;
+    studySession: public_StudySession;
+    readonly [RelationKeys]?: 'flashcard' | 'studySession';
   };
   export type public_StudyAttempt = {
     answeredAt: FieldOutputTypes['public']['StudyAttempt']['answeredAt'];
@@ -525,10 +556,13 @@ export namespace Models {
     timeZone: FieldOutputTypes['public']['StudySession']['timeZone'];
     userId: FieldOutputTypes['public']['StudySession']['userId'];
     attempts: public_StudyAttempt[];
+    normalCards: public_NormalSessionCard[];
+    normalRounds: public_NormalRound[];
     studyPreset: public_StudyPreset | null;
     studySet: public_StudySet;
     user: public_User;
-    readonly [RelationKeys]?: 'attempts' | 'studyPreset' | 'studySet' | 'user';
+    readonly [RelationKeys]?:
+      'attempts' | 'normalCards' | 'normalRounds' | 'studyPreset' | 'studySet' | 'user';
   };
   export type public_StudySet = {
     createdAt: FieldOutputTypes['public']['StudySet']['createdAt'];
@@ -601,6 +635,9 @@ export declare const models: {
     Friendship: Models.public_Friendship;
     LoginAttemptCounter: Models.public_LoginAttemptCounter;
     LoginSession: Models.public_LoginSession;
+    NormalRound: Models.public_NormalRound;
+    NormalRoundCard: Models.public_NormalRoundCard;
+    NormalSessionCard: Models.public_NormalSessionCard;
     StudyAttempt: Models.public_StudyAttempt;
     StudyPreset: Models.public_StudyPreset;
     StudySession: Models.public_StudySession;
@@ -1172,6 +1209,216 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly normal_round_cards: {
+              columns: {
+                readonly first_answer_correct: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly flashcard_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly known_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly round_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['round_id', 'flashcard_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'normal_round_cards_flashcard_id_idx_7e7e4f48';
+                  readonly prefix: 'normal_round_cards_flashcard_id_idx';
+                  readonly columns: readonly ['flashcard_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'normal_round_cards_round_id_idx_c0f9372a';
+                  readonly prefix: 'normal_round_cards_round_id_idx';
+                  readonly columns: readonly ['round_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'normal_round_cards';
+                    readonly columns: readonly ['flashcard_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flashcards';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'normal_round_cards';
+                    readonly columns: readonly ['round_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'normal_rounds';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly normal_rounds: {
+              columns: {
+                readonly ended_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly number: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly started_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly study_session_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['study_session_id', 'number'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'normal_rounds_study_session_id_idx_295da207';
+                  readonly prefix: 'normal_rounds_study_session_id_idx';
+                  readonly columns: readonly ['study_session_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'normal_rounds';
+                    readonly columns: readonly ['study_session_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'study_sessions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly normal_session_cards: {
+              columns: {
+                readonly credit: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly flashcard_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly study_session_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['study_session_id', 'flashcard_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'normal_session_cards_flashcard_id_idx_7e7e4f48';
+                  readonly prefix: 'normal_session_cards_flashcard_id_idx';
+                  readonly columns: readonly ['flashcard_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'normal_session_cards_study_session_id_idx_295da207';
+                  readonly prefix: 'normal_session_cards_study_session_id_idx';
+                  readonly columns: readonly ['study_session_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'normal_session_cards';
+                    readonly columns: readonly ['flashcard_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flashcards';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'normal_session_cards';
+                    readonly columns: readonly ['study_session_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'study_sessions';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2027,6 +2274,18 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LoginSession';
     };
+    readonly normal_round_cards: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'NormalRoundCard';
+    };
+    readonly normal_rounds: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'NormalRound';
+    };
+    readonly normal_session_cards: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'NormalSessionCard';
+    };
     readonly study_attempts: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'StudyAttempt';
@@ -2123,6 +2382,28 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'FlashcardImage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flashcardId'];
+                };
+              };
+              readonly normalRoundCards: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormalRoundCard';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flashcardId'];
+                };
+              };
+              readonly normalSessionCards: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormalSessionCard';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2496,6 +2777,190 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly NormalRound: {
+            readonly fields: {
+              readonly endedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly number: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly studySessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly cards: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormalRoundCard';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['roundId'];
+                };
+              };
+              readonly studySession: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StudySession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studySessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'normal_rounds';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly endedAt: { readonly column: 'ended_at' };
+                readonly id: { readonly column: 'id' };
+                readonly number: { readonly column: 'number' };
+                readonly startedAt: { readonly column: 'started_at' };
+                readonly studySessionId: { readonly column: 'study_session_id' };
+              };
+            };
+          };
+          readonly NormalRoundCard: {
+            readonly fields: {
+              readonly firstAnswerCorrect: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly flashcardId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly knownAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly roundId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly flashcard: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flashcard';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flashcardId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly round: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormalRound';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['roundId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'normal_round_cards';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly firstAnswerCorrect: { readonly column: 'first_answer_correct' };
+                readonly flashcardId: { readonly column: 'flashcard_id' };
+                readonly knownAt: { readonly column: 'known_at' };
+                readonly position: { readonly column: 'position' };
+                readonly roundId: { readonly column: 'round_id' };
+              };
+            };
+          };
+          readonly NormalSessionCard: {
+            readonly fields: {
+              readonly credit: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly flashcardId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly studySessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly flashcard: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flashcard';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flashcardId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly studySession: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StudySession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studySessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'normal_session_cards';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly credit: { readonly column: 'credit' };
+                readonly flashcardId: { readonly column: 'flashcard_id' };
+                readonly studySessionId: { readonly column: 'study_session_id' };
+              };
+            };
+          };
           readonly StudyAttempt: {
             readonly fields: {
               readonly answeredAt: {
@@ -2822,6 +3287,28 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'StudyAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studySessionId'];
+                };
+              };
+              readonly normalCards: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormalSessionCard';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studySessionId'];
+                };
+              };
+              readonly normalRounds: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormalRound';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -3449,6 +3936,18 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'login_sessions';
             readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'normal_rounds';
+            readonly field: 'started_at';
             readonly namespace: 'public';
           };
         },

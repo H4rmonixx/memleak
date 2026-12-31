@@ -142,6 +142,8 @@ model Flashcard {
   images     FlashcardImage[]
   attempts   StudyAttempt[]
   progress   FlashcardProgress[]
+  normalSessionCards NormalSessionCard[]
+  normalRoundCards   NormalRoundCard[]
 
   @@index([studySetId, position])
   @@map("flashcards")
@@ -209,6 +211,8 @@ model StudySession {
   studySet        StudySet              @relation(fields: [studySetId], references: [id], onDelete: Cascade)
   studyPreset     StudyPreset?          @relation("StudyPresetSessions", fields: [userId, studyPresetId], references: [userId, id], onDelete: Restrict)
   attempts        StudyAttempt[]
+  normalCards     NormalSessionCard[]
+  normalRounds    NormalRound[]
 
   @@index([userId, startedAt])
   @@index([studyPresetId])
@@ -244,6 +248,53 @@ model StudyAttempt {
   @@index([studySessionId, answeredAt])
   @@index([flashcardId, answeredAt])
   @@map("study_attempts")
+}
+
+/// Credit of a flashcard in one session of the normal mode. A flashcard
+/// without a row has no credit yet. Unrelated to FlashcardProgress (FSRS).
+model NormalSessionCard {
+  studySessionId Int          @map("study_session_id")
+  flashcardId    Int          @map("flashcard_id")
+  credit         Int          @default(0)
+
+  studySession   StudySession @relation(fields: [studySessionId], references: [id], onDelete: Cascade)
+  flashcard      Flashcard    @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@id([studySessionId, flashcardId])
+  @@index([flashcardId])
+  @@map("normal_session_cards")
+}
+
+/// One pass through the flashcards that still need credit.
+model NormalRound {
+  id             Int               @id @default(autoincrement())
+  studySessionId Int               @map("study_session_id")
+  number         Int
+  startedAt      DateTime          @default(now()) @onCreate(now()) @map("started_at")
+  endedAt        DateTime?         @map("ended_at")
+
+  studySession   StudySession      @relation(fields: [studySessionId], references: [id], onDelete: Cascade)
+  cards          NormalRoundCard[]
+
+  @@unique([studySessionId, number])
+  @@map("normal_rounds")
+}
+
+model NormalRoundCard {
+  roundId            Int         @map("round_id")
+  flashcardId        Int         @map("flashcard_id")
+  /// Place in the queue.
+  position           Int
+  /// The only answer in this round; null until answered.
+  firstAnswerCorrect Boolean?    @map("first_answer_correct")
+  knownAt            DateTime?   @map("known_at")
+
+  round              NormalRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  flashcard          Flashcard   @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@id([roundId, flashcardId])
+  @@index([flashcardId])
+  @@map("normal_round_cards")
 }
 
 model StudyPreset {

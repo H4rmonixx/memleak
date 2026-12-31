@@ -57,6 +57,7 @@ export function StudySetPreviewModal({
         <StudySessionsSection
           key={studySet.id}
           studySetId={studySet.id}
+          flashcardCount={studySet.flashcardCount}
           sessions={studySet.sessions}
           fsrsDefaults={fsrsDefaults}
           onPlaySession={onPlaySession}

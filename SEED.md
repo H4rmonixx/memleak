@@ -81,6 +81,7 @@ Seed nie dodaje zdjęć. Pliki przesłane w aplikacji leżą w katalogu `uploads
 - `StudyPreset` zapisuje wersję algorytmu, opcjonalne parametry FSRS, desired retention, kroki nauki i ponownej nauki oraz limity dzienne.
 - `FlashcardProgress` przechowuje aktualny stan karty, stabilność, trudność, zaplanowany odstęp, termin następnego powtórzenia oraz liczbę powtórzeń i pomyłek.
 - `StudyAttempt` zachowuje ocenę Again/Hard/Good/Easy, elapsed days i migawkę przejścia stanu oraz wartości harmonogramu przed i po odpowiedzi.
+- `NormalSessionCard`, `NormalRound` i `NormalRoundCard` przechowują credity oraz podejścia sesji normalnych, niezależnie od FSRS. Seed ich nie wypełnia.
 - `StudySession` zapisuje migawkę ustawień FSRS (`fsrsSettings`) oraz strefę czasową i początek dnia użytkownika.
 
 Wersja domyślna to `fsrs-6.6.2`; przy `fsrsParameters = null` scheduler powinien użyć domyślnych parametrów tej wersji. Pola `legacyIntervalDays` i `legacyEaseFactor` zachowują poprzednie dane SM-2 i nie są wejściem dla FSRS.

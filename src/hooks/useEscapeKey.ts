@@ -34,3 +34,8 @@ export function useEscapeKey(onEscape: () => void, enabled = true) {
     };
   }, [enabled]);
 }
+
+/** Tells whether a modal, menu or drawer is open. */
+export function hasOpenLayer() {
+  return layers.length > 0;
+}

@@ -10,6 +10,7 @@ import type {
 import { requireCurrentUser } from "@/lib/auth/session";
 import { listFriends } from "@/lib/friends/friendships";
 import { DEFAULT_FSRS_SESSION_SETTINGS } from "@/lib/study/fsrs-settings";
+import { REQUIRED_CREDIT } from "@/lib/study/normal-session";
 import { db } from "@/prisma/db";
 
 export default function DashboardPage() {
@@ -95,6 +96,9 @@ async function DashboardContent() {
         .all(),
       db.orm.public.StudySession.where({ userId: user.id })
         .select("id", "studySetId", "mode", "startedAt", "endedAt", "cancelledAt")
+        .include("normalCards", (cards) =>
+          cards.where((card) => card.credit.gte(REQUIRED_CREDIT)).count(),
+        )
         .orderBy((studySession) => studySession.startedAt.desc())
         .all(),
       listFriends(user.id),
@@ -127,6 +131,7 @@ async function DashboardContent() {
       cancelledAt: session.cancelledAt
         ? formatDate.format(session.cancelledAt)
         : null,
+      learnedCount: session.mode === "normal" ? session.normalCards : null,
     });
     sessionsBySet.set(session.studySetId, sessions);
   }

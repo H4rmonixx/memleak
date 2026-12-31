@@ -28,6 +28,18 @@
       "model": "LoginSession",
       "namespace": "public"
     },
+    "normal_round_cards": {
+      "model": "NormalRoundCard",
+      "namespace": "public"
+    },
+    "normal_rounds": {
+      "model": "NormalRound",
+      "namespace": "public"
+    },
+    "normal_session_cards": {
+      "model": "NormalSessionCard",
+      "namespace": "public"
+    },
     "study_attempts": {
       "model": "StudyAttempt",
       "namespace": "public"
@@ -257,6 +269,36 @@
                 },
                 "to": {
                   "model": "FlashcardImage",
+                  "namespace": "public"
+                }
+              },
+              "normalRoundCards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flashcardId"
+                  ]
+                },
+                "to": {
+                  "model": "NormalRoundCard",
+                  "namespace": "public"
+                }
+              },
+              "normalSessionCards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flashcardId"
+                  ]
+                },
+                "to": {
+                  "model": "NormalSessionCard",
                   "namespace": "public"
                 }
               },
@@ -863,6 +905,276 @@
               "table": "login_sessions"
             }
           },
+          "NormalRound": {
+            "fields": {
+              "endedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "number": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "studySessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "cards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roundId"
+                  ]
+                },
+                "to": {
+                  "model": "NormalRoundCard",
+                  "namespace": "public"
+                }
+              },
+              "studySession": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studySessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StudySession",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "endedAt": {
+                  "column": "ended_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "number": {
+                  "column": "number"
+                },
+                "startedAt": {
+                  "column": "started_at"
+                },
+                "studySessionId": {
+                  "column": "study_session_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "normal_rounds"
+            }
+          },
+          "NormalRoundCard": {
+            "fields": {
+              "firstAnswerCorrect": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "flashcardId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "knownAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "roundId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "flashcard": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flashcardId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flashcard",
+                  "namespace": "public"
+                }
+              },
+              "round": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roundId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "NormalRound",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "firstAnswerCorrect": {
+                  "column": "first_answer_correct"
+                },
+                "flashcardId": {
+                  "column": "flashcard_id"
+                },
+                "knownAt": {
+                  "column": "known_at"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "roundId": {
+                  "column": "round_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "normal_round_cards"
+            }
+          },
+          "NormalSessionCard": {
+            "fields": {
+              "credit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "flashcardId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "studySessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "flashcard": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flashcardId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flashcard",
+                  "namespace": "public"
+                }
+              },
+              "studySession": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studySessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StudySession",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "credit": {
+                  "column": "credit"
+                },
+                "flashcardId": {
+                  "column": "flashcard_id"
+                },
+                "studySessionId": {
+                  "column": "study_session_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "normal_session_cards"
+            }
+          },
           "StudyAttempt": {
             "fields": {
               "answeredAt": {
@@ -1439,6 +1751,36 @@
                 },
                 "to": {
                   "model": "StudyAttempt",
+                  "namespace": "public"
+                }
+              },
+              "normalCards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studySessionId"
+                  ]
+                },
+                "to": {
+                  "model": "NormalSessionCard",
+                  "namespace": "public"
+                }
+              },
+              "normalRounds": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studySessionId"
+                  ]
+                },
+                "to": {
+                  "model": "NormalRound",
                   "namespace": "public"
                 }
               },
@@ -2833,6 +3175,283 @@
                 }
               ]
             },
+            "normal_round_cards": {
+              "columns": {
+                "first_answer_correct": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": true
+                },
+                "flashcard_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "known_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "position": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "round_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "normal_round_cards_flashcard_id_idx_7e7e4f48"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flashcard_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "normal_round_cards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flashcards"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "normal_round_cards_round_id_idx_c0f9372a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "round_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "normal_round_cards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "normal_rounds"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "flashcard_id"
+                  ],
+                  "name": "normal_round_cards_flashcard_id_idx_7e7e4f48",
+                  "prefix": "normal_round_cards_flashcard_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "round_id"
+                  ],
+                  "name": "normal_round_cards_round_id_idx_c0f9372a",
+                  "prefix": "normal_round_cards_round_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "round_id",
+                  "flashcard_id"
+                ]
+              },
+              "uniques": []
+            },
+            "normal_rounds": {
+              "columns": {
+                "ended_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "number": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "started_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "study_session_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "normal_rounds_study_session_id_idx_295da207"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "study_session_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "normal_rounds"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "study_sessions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "study_session_id"
+                  ],
+                  "name": "normal_rounds_study_session_id_idx_295da207",
+                  "prefix": "normal_rounds_study_session_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "study_session_id",
+                    "number"
+                  ]
+                }
+              ]
+            },
+            "normal_session_cards": {
+              "columns": {
+                "credit": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "flashcard_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "study_session_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "normal_session_cards_flashcard_id_idx_7e7e4f48"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flashcard_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "normal_session_cards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flashcards"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "normal_session_cards_study_session_id_idx_295da207"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "study_session_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "normal_session_cards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "study_sessions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "flashcard_id"
+                  ],
+                  "name": "normal_session_cards_flashcard_id_idx_7e7e4f48",
+                  "prefix": "normal_session_cards_flashcard_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "study_session_id"
+                  ],
+                  "name": "normal_session_cards_study_session_id_idx_295da207",
+                  "prefix": "normal_session_cards_study_session_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "study_session_id",
+                  "flashcard_id"
+                ]
+              },
+              "uniques": []
+            },
             "study_attempts": {
               "checks": [
                 {
@@ -3921,10 +4540,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7cf60fe89241f77a37a1da8fcaa0141dd9fb41fbe62699746051e27fc7795aee"
+    "storageHash": "b5b14cecd0ee2c2ebc15088f028bd8c3d22772f78fa10811591c5f1ab89e2626"
   },
   "execution": {
-    "executionHash": "a4b2f55e2996d54f60cc673ee8d4a2f976929fba05e90a4cd22216aefcc65370",
+    "executionHash": "0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354",
     "mutations": {
       "defaults": [
         {
@@ -4036,6 +4655,20 @@
           "ref": {
             "entry": "login_sessions",
             "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "normal_rounds",
+            "field": "started_at",
             "namespace": "public"
           }
         },

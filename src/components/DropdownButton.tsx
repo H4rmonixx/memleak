@@ -141,7 +141,16 @@ export function DropdownButton({
         >
           {items.map((item) =>
             item.action ? (
-              <form key={item.id} action={item.action}>
+              <form
+                key={item.id}
+                action={item.action}
+                // Not in the button's onClick: that would remove the form
+                // before the browser submits it.
+                onSubmit={() => {
+                  updateOpen(false);
+                  onNavigate?.();
+                }}
+              >
                 {item.fields?.map((field) => (
                   <input
                     key={field.name}
@@ -153,10 +162,6 @@ export function DropdownButton({
                 <button
                   type="submit"
                   role="menuitem"
-                  onClick={() => {
-                    updateOpen(false);
-                    onNavigate?.();
-                  }}
                   className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-zinc-100 ${itemClassName ?? ""}`}
                 >
                   {item.icon && (

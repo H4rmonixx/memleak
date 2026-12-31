@@ -28,11 +28,13 @@ const initialCancelState: CancelStudySessionState = { error: null };
 
 export function StudySessionsSection({
   studySetId,
+  flashcardCount,
   sessions,
   fsrsDefaults,
   onPlaySession,
 }: {
   studySetId: number;
+  flashcardCount: number;
   sessions: DashboardStudySession[];
   fsrsDefaults: FsrsSessionSettings;
   onPlaySession: (sessionId: number) => void;
@@ -71,6 +73,7 @@ export function StudySessionsSection({
       content: (
         <StudySessionList
           sessions={activeSessions}
+          flashcardCount={flashcardCount}
           emptyMessage="No active study sessions."
           onPlaySession={onPlaySession}
         />
@@ -82,6 +85,7 @@ export function StudySessionsSection({
       content: (
         <StudySessionList
           sessions={endedSessions}
+          flashcardCount={flashcardCount}
           emptyMessage="No ended study sessions."
         />
       ),
@@ -185,10 +189,12 @@ export function StudySessionsSection({
 
 function StudySessionList({
   sessions,
+  flashcardCount,
   emptyMessage,
   onPlaySession,
 }: {
   sessions: DashboardStudySession[];
+  flashcardCount: number;
   emptyMessage: string;
   onPlaySession?: (sessionId: number) => void;
 }) {
@@ -216,6 +222,11 @@ function StudySessionList({
                 Started: {session.startedAt}
                 {session.endedAt ? ` · Ended: ${session.endedAt}` : ""}
               </p>
+              {!session.endedAt && session.learnedCount !== null && (
+                <p className="mt-1 font-medium text-violet-700">
+                  {session.learnedCount}/{flashcardCount} learned
+                </p>
+              )}
             </div>
             <span
               className={`rounded-md px-2.5 py-1 text-xs font-medium ${

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { StudySetEditor } from "@/components/dashboard/StudySetEditor";
 import { StudySetEditorSkeleton } from "@/components/dashboard/StudySetEditorSkeleton";
+import { IllustratedMain } from "@/components/IllustratedMain";
 import { buttonStyles } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ownedStudySetQuery } from "@/lib/authorization/study-sets";
@@ -18,51 +19,38 @@ export default function EditStudySetPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    // Horizontal padding and width match the site header.
-    <main
-      className="flex-1 bg-white px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)), url('/editor-illustration.svg')",
-        backgroundPosition: "center top",
-        // Long sets make the page tall, so the picture repeats, not stretches.
-        backgroundRepeat: "repeat-y",
-        backgroundSize: "max(100%, 1600px) auto",
-      }}
-    >
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
-              Set editor
-            </h1>
-            <Breadcrumbs
-              items={[
-                { label: "Home", href: "/" },
-                {
-                  label: (
-                    <Suspense fallback={<Skeleton className="h-4 w-28" />}>
-                      <StudySetTitle params={params} />
-                    </Suspense>
-                  ),
-                },
-                { label: "Editor" },
-              ]}
-              className="mt-2"
-            />
-          </div>
-          <Link
-            href="/dashboard"
-            className={buttonStyles({ variant: "secondary" })}
-          >
-            Back to dashboard
-          </Link>
+    <IllustratedMain>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
+            Set editor
+          </h1>
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              {
+                label: (
+                  <Suspense fallback={<Skeleton className="h-4 w-28" />}>
+                    <StudySetTitle params={params} />
+                  </Suspense>
+                ),
+              },
+              { label: "Editor" },
+            ]}
+            className="mt-2"
+          />
         </div>
-        <Suspense fallback={<StudySetEditorSkeleton />}>
-          <EditStudySetContent params={params} />
-        </Suspense>
+        <Link
+          href="/dashboard"
+          className={buttonStyles({ variant: "secondary" })}
+        >
+          Back to dashboard
+        </Link>
       </div>
-    </main>
+      <Suspense fallback={<StudySetEditorSkeleton />}>
+        <EditStudySetContent params={params} />
+      </Suspense>
+    </IllustratedMain>
   );
 }
 

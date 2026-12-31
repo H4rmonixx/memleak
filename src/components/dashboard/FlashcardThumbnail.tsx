@@ -5,14 +5,16 @@ import Image from "next/image";
 import type { FlashcardImage } from "@/components/dashboard/types";
 import { Modal } from "@/components/ui/Modal";
 
-/** A small photo that opens in full size when clicked. */
+/** A photo that opens in full size when clicked. */
 export function FlashcardThumbnail({
   image,
   text,
+  size = "small",
 }: {
   image: FlashcardImage;
   /** Text of the same flashcard side, used to describe the photo. */
   text: string;
+  size?: "small" | "large";
 }) {
   const [open, setOpen] = useState(false);
   const url = `/api/flashcard-images/${image.id}`;
@@ -25,16 +27,28 @@ export function FlashcardThumbnail({
         type="button"
         aria-label={`Enlarge photo: ${text}`}
         onClick={() => setOpen(true)}
-        className="shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-slate-200 transition hover:border-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+        className="max-w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-slate-200 transition hover:border-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
       >
-        <Image
-          src={`${url}?size=thumb`}
-          alt=""
-          width={48}
-          height={48}
-          unoptimized
-          className="size-12 bg-slate-100 object-cover"
-        />
+        {size === "small" ? (
+          <Image
+            src={`${url}?size=thumb`}
+            alt=""
+            width={48}
+            height={48}
+            unoptimized
+            className="size-12 bg-slate-100 object-cover"
+          />
+        ) : (
+          <Image
+            src={url}
+            alt=""
+            width={image.width}
+            height={image.height}
+            unoptimized
+            loading="eager"
+            className="h-auto max-h-48 sm:max-h-64 w-auto max-w-full bg-slate-100 object-contain"
+          />
+        )}
       </button>
       {open && (
         <Modal

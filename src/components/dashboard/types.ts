@@ -4,6 +4,8 @@ export type DashboardStudySession = {
   startedAt: string;
   endedAt: string | null;
   cancelledAt: string | null;
+  /** Items learned so far; null for modes without such progress. */
+  learnedCount: number | null;
 };
 
 export type DashboardFriend = {
