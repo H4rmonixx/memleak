@@ -5,8 +5,17 @@ import {
   isValidSessionToken,
   SESSION_COOKIE_NAME,
 } from "@/lib/auth/session-cookie";
+import { isDatabaseAvailable } from "@/lib/database/is-database-available";
+import { unavailableResponse } from "@/lib/database/unavailable-response";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  // Server actions (POST) are let through: when one fails, the open page shows
+  // its own message or src/app/error.tsx.
+  const isRead = request.method === "GET" || request.method === "HEAD";
+  if (isRead && !(await isDatabaseAvailable())) {
+    return unavailableResponse();
+  }
+
   if (!isProtectedRoute(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
@@ -21,6 +30,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+    "/((?!api|_next/static|_next/image|icon$|favicon.ico|sitemap.xml|robots.txt).*)",
   ],
 };

@@ -9,6 +9,7 @@ import {
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { countNoun } from "@/components/dashboard/countNoun";
 import { Button } from "@/components/ui/Button";
+import { actionFailure } from "@/lib/actionFailure";
 
 /** Deletes all items of the set, after asking. */
 export function WipeContentButton({
@@ -23,7 +24,7 @@ export function WipeContentButton({
   const [confirming, setConfirming] = useState(false);
   const [state, wipe, pending] = useActionState(
     async (): Promise<StudySetActionState> => {
-      const result = await wipeContentAction(studySetId);
+      const result = await wipeContentAction(studySetId).catch(actionFailure);
       if (result.message !== null) {
         const { message } = result;
         // In a transition, to close together with the refreshed list.

@@ -2,7 +2,6 @@
 
 import {
   startTransition,
-  useActionState,
   useEffect,
   useRef,
   useState,
@@ -36,6 +35,7 @@ import { LogoTile } from "@/components/LogoTile";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { TextareaField } from "@/components/ui/Input";
+import { useSaveForm } from "@/hooks/useSaveForm";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import {
   MAX_EXPLANATION_LENGTH,
@@ -241,7 +241,9 @@ function DetailsForm({
 }: {
   studySet: Pick<DashboardStudySet, "id" | "title" | "description">;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, formAction, pending] = useSaveForm(
+    formRef,
     updateStudySetAction,
     initialState,
   );
@@ -250,6 +252,7 @@ function DetailsForm({
 
   return (
     <form
+      ref={formRef}
       action={formAction}
       aria-label="Study set details"
       className={`${CARD_STYLES} border-slate-200 p-4 sm:p-6`}
@@ -363,7 +366,8 @@ function NewItemForm({
   studySetId: number;
   onClose: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useSaveForm(
+    formRef,
     createFlashcardAction,
     initialFlashcardState,
   );
@@ -426,7 +430,9 @@ function ItemForm({
   number: number;
   onClose: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, formAction, pending] = useSaveForm(
+    formRef,
     async (previousState: FlashcardActionState, formData: FormData) => {
       const result = await updateFlashcardAction(previousState, formData);
       if (!result.error) {
@@ -459,6 +465,7 @@ function ItemForm({
   return (
     <>
       <form
+        ref={formRef}
         action={formAction}
         aria-label={`Item ${number}`}
         data-unsaved={state.values ? "" : undefined}

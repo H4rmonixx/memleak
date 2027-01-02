@@ -19,6 +19,7 @@ import type { EditableFlashcard } from "@/components/dashboard/types";
 import { Alert } from "@/components/ui/Alert";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { actionFailure } from "@/lib/actionFailure";
 import {
   decodeCsv,
   MAX_CSV_BYTES,
@@ -69,7 +70,10 @@ export function ImportContentModal({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [state, formAction, pending] = useActionState(
     async (previousState: StudySetActionState, formData: FormData) => {
-      const result = await importContentAction(previousState, formData);
+      const result = await importContentAction(
+        previousState,
+        formData,
+      ).catch(actionFailure);
       if (result.message !== null) {
         const { message } = result;
         // In a transition, to close together with the refreshed list.

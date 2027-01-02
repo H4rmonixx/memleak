@@ -9,6 +9,7 @@ import {
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { countNoun } from "@/components/dashboard/countNoun";
 import { Button } from "@/components/ui/Button";
+import { actionFailure } from "@/lib/actionFailure";
 
 /** Deletes the whole set, after asking, and goes to the dashboard. */
 export function DeleteStudySetButton({
@@ -22,7 +23,8 @@ export function DeleteStudySetButton({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [state, deleteStudySet, pending] = useActionState(
-    (): Promise<StudySetActionState> => deleteStudySetAction(studySetId),
+    (): Promise<StudySetActionState> =>
+      deleteStudySetAction(studySetId).catch(actionFailure),
     { error: null, message: null },
   );
   const items = `${itemCount} ${countNoun(itemCount, "item", "items")}`;

@@ -109,6 +109,15 @@ npx playwright install --only-shell chromium
 
 Zestaw i sesję wskazuje własny losowy kod (`linkCode`, 8 znaków), który nadaje baza. Nazwa zestawu (do 30 znaków) jest tylko dla czytelności: po zmianie tytułu stary link przekierowuje na nowy. Adresy buduj funkcjami z `src/lib/links.ts`.
 
+## Gdy baza nie działa
+
+`src/proxy.ts` przed wczytaniem strony sprawdza połączenie z bazą. Jeśli go nie ma, pod tym samym adresem pojawia się strona „MemLeak is temporarily unavailable” z kodem 503, która sama sprawdza co 30 sekund, czy aplikacja już działa.
+
+- Wynik jest pamiętany przez 2 sekundy, więc baza dostaje najwyżej jedno takie zapytanie na 2 sekundy, niezależnie od ruchu (`src/lib/database`).
+- Jeśli baza przestanie działać między sprawdzeniami albo podczas wysyłania innego formularza, pojawia się `src/app/error.tsx`. `npm run dev` pokazuje wtedy także swój szczegółowy błąd.
+- Formularze w edytorze zostają wtedy otwarte z całą treścią i wybranymi zdjęciami, więc zapis można powtórzyć (`src/hooks/useSaveForm.ts`).
+- Endpointy `/api` nie są sprawdzane i zwracają zwykły błąd.
+
 ## Paginacja
 
 Listy zestawów i publiczna biblioteka pobierają z bazy po 6 zestawów (`STUDY_SETS_PER_PAGE` w `src/lib/study/study-set-collections.ts`), a wyszukiwanie działa po stronie serwera. Do nowych list służą `loadPage` z `src/lib/pagination.ts` i komponent `src/components/ui/Pagination.tsx`.
