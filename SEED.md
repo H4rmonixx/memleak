@@ -60,7 +60,8 @@ npm run dev
 - Trzy publiczne zestawy fiszek i jeden prywatny, udostępniony drugiemu użytkownikowi, oraz przypięcie publicznego zestawu.
 - Zestaw „First words in pictures”: 8 słówek z obrazkami, częściowo z innymi poprawnymi i błędnymi odpowiedziami do quizów.
 - Domyślny preset FSRS (`Default`) dla każdego użytkownika. Preset należy do użytkownika, a nie do zestawu; jego wartości wypełniają formularz nowej sesji FSRS i można je tam zmienić.
-- Zakończoną sesję normalną z rundami w trzech grach i sesję spaced repetition, wraz z ocenami, stanami kart i przykładowymi danymi postępu.
+- Zakończoną sesję normalną z rundami w trzech grach i zakończoną sesję FSRS z dwiema ocenami.
+- Aktywną sesję FSRS zestawu „First words in pictures” (konto `demo@memleak.local`): dwa słówka do powtórki, jedno w nauce, jedno zapomniane i cztery nowe. Terminy są liczone od dnia uruchomienia seeda. Jeśli to konto miało już sesję FSRS tego zestawu, także anulowaną, seed jej nie zmienia ani nie tworzy drugiej.
 
 Po uruchomieniu seedowania możesz zalogować się na oba przykładowe konta:
 
@@ -71,7 +72,7 @@ Po uruchomieniu seedowania możesz zalogować się na oba przykładowe konta:
 
 Uruchom `npm run db:seed`, a następnie zaloguj się przez `/login`. Seed ustawia to hasło także dla istniejących kont przykładowych, więc ponowne uruchomienie przywraca powyższe dane logowania.
 
-Seed nie tworzy sesji logowania. Te dane są wyłącznie do lokalnego developmentu — nie używaj ich dla prawdziwych kont ani w produkcyjnej bazie. Skrypt odmawia działania w produkcji i na zdalnym hoście. Wartości stabilności i trudności w seedzie są fixture'ami, a nie wynikami obliczonymi przez scheduler.
+Seed nie tworzy sesji logowania. Te dane są wyłącznie do lokalnego developmentu — nie używaj ich dla prawdziwych kont ani w produkcyjnej bazie. Skrypt odmawia działania w produkcji i na zdalnym hoście. Wartości w aktywnej sesji FSRS liczy prawdziwy scheduler, a w zakończonej są wpisane ręcznie.
 
 ## Zdjęcia
 
@@ -82,12 +83,13 @@ Pliki zdjęć leżą w katalogu `uploads`, a nie w bazie, więc usunięcie lub o
 ## Jak baza przechowuje stan FSRS
 
 - `StudyPreset` zapisuje wersję algorytmu, opcjonalne parametry FSRS, desired retention, kroki nauki i ponownej nauki oraz limity dzienne.
-- `FlashcardProgress` przechowuje aktualny stan karty, stabilność, trudność, zaplanowany odstęp, termin następnego powtórzenia oraz liczbę powtórzeń i pomyłek.
-- `StudyAttempt` zachowuje ocenę Again/Hard/Good/Easy, elapsed days i migawkę przejścia stanu oraz wartości harmonogramu przed i po odpowiedzi. Kolumna `game` mówi, w której grze padła odpowiedź (domyślnie `flashcards`).
+- `StudySession` zapisuje kopię tych ustawień (`fsrsSettings`) oraz strefę czasową i początek dnia.
+- `FsrsCard` przechowuje obecny stan słówka w sesji, osobno dla każdego kierunku.
+- `FsrsDay` przechowuje liczniki i rozszerzenie limitu jednego dnia.
+- `StudyAttempt` zachowuje każdą odpowiedź, a w FSRS także ocenę i stan przed oraz po niej.
 - `NormalSessionCard`, `NormalRound` i `NormalRoundCard` przechowują credity oraz podejścia sesji normalnych, niezależnie od FSRS.
-- `StudySession` zapisuje migawkę ustawień FSRS (`fsrsSettings`) oraz strefę czasową i początek dnia użytkownika.
 
-Wersja domyślna to `fsrs-6.6.2`; przy `fsrsParameters = null` scheduler powinien użyć domyślnych parametrów tej wersji. Pola `legacyIntervalDays` i `legacyEaseFactor` zachowują poprzednie dane SM-2 i nie są wejściem dla FSRS.
+Algorytm i znaczenie każdej kolumny opisuje rozdział [Jak działa FSRS](README.md#jak-działa-fsrs).
 
 ## Ograniczenia bezpieczeństwa
 

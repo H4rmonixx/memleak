@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { IllustratedMain } from "@/components/IllustratedMain";
 import { PageHeader } from "@/components/PageHeader";
-import { FlashcardGame } from "@/components/study/FlashcardGame";
+import { FsrsSession } from "@/components/study/FsrsSession";
 import { NormalSession } from "@/components/study/NormalSession";
 import { StudyHelp } from "@/components/study/StudyHelp";
 import { buttonStyles } from "@/components/ui/Button";
@@ -15,6 +15,7 @@ import { linkSegment, parseLinkCode, sessionPath } from "@/lib/links";
 import { redirectToCurrentPath } from "@/lib/redirectToCurrentPath";
 import { GAMES, isDirection, type Game } from "@/lib/study/games";
 import { STUDY_MODES } from "@/lib/study/modes";
+import { loadFsrsSession } from "@/lib/study/fsrs-session-store";
 import { loadNormalSession } from "@/lib/study/normal-session-store";
 import { db } from "@/prisma/db";
 
@@ -64,7 +65,15 @@ async function SessionContent({
 
   const session = await db.orm.public.StudySession
     .where({ linkCode, userId: user.id, cancelledAt: null })
-    .select("id", "studySetId", "mode", "endedAt")
+    .select(
+      "id",
+      "studySetId",
+      "mode",
+      "endedAt",
+      "fsrsSettings",
+      "timeZone",
+      "dayRolloverHour",
+    )
     .include("studySet", (studySet) => studySet.select("title"))
     .first();
 
@@ -84,10 +93,6 @@ async function SessionContent({
     game: "flashcards",
     direction,
   });
-  if (!isNormal && game !== "flashcards") {
-    // The quizzes only work in the normal mode for now.
-    redirect(flashcardsPath);
-  }
   await redirectToCurrentPath(
     segment === linkSegment(title, linkCode),
     sessionPath(title, linkCode, { game, direction }),
@@ -103,7 +108,7 @@ async function SessionContent({
         ]}
         actions={
           <div className="flex flex-wrap gap-3">
-            <StudyHelp topic={isNormal ? game : "fsrs"} />
+            <StudyHelp game={game} mode={session.mode} />
             <Link
               href="/dashboard"
               className={buttonStyles({ variant: "secondary" })}
@@ -123,23 +128,13 @@ async function SessionContent({
           flashcardsPath={flashcardsPath}
         />
       ) : (
-        <FlashcardGame
-          flashcards={await loadFlashcards(session.studySetId)}
+        <FsrsSession
           sessionId={session.id}
-          direction={direction}
+          play={{ game, direction }}
+          savedState={await loadFsrsSession(session, { game, direction })}
+          flashcardsPath={flashcardsPath}
         />
       )}
     </>
   );
-}
-
-function loadFlashcards(studySetId: number) {
-  return db.orm.public.Flashcard
-    .where({ studySetId })
-    .select("id", "front", "back", "explanation", "position")
-    .include("images", (images) =>
-      images.select("id", "side", "width", "height"),
-    )
-    .orderBy((flashcard) => flashcard.position.asc())
-    .all();
 }

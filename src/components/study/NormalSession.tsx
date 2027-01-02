@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import {
   answerCardAction,
   answerQuestionAction,
@@ -13,6 +12,8 @@ import { FlashcardRound } from "@/components/study/FlashcardRound";
 import { QuizRound } from "@/components/study/QuizRound";
 import {
   EmptyStudySetMessage,
+  NotEnoughChoicesMessage,
+  SessionClosedMessage,
   StudyMessage,
 } from "@/components/study/StudyMessage";
 import type {
@@ -21,24 +22,10 @@ import type {
   SessionClosedReason,
 } from "@/components/study/types";
 import { Alert } from "@/components/ui/Alert";
-import { Button, buttonStyles } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { useStudyShortcuts } from "@/hooks/useStudyShortcuts";
 import { countNoun } from "@/lib/countNoun";
 import type { Play } from "@/lib/study/games";
-
-const CLOSED_MESSAGES: Record<
-  SessionClosedReason,
-  { title: string; text: string }
-> = {
-  unavailable: {
-    title: "This study set is no longer available",
-    text: "It was deleted or is no longer shared with you.",
-  },
-  canceled: {
-    title: "This session was canceled",
-    text: "You can start a new one from the dashboard.",
-  },
-};
 
 type RoundState = NonNullable<NormalSessionState["round"]>;
 type Question = NonNullable<NormalSessionState["current"]>;
@@ -112,12 +99,7 @@ export function NormalSession({
   }
 
   if (closed) {
-    const { title, text } = CLOSED_MESSAGES[closed];
-    return (
-      <StudyMessage title={title} actions={<BackToDashboardLink />}>
-        <p>{text}</p>
-      </StudyMessage>
-    );
+    return <SessionClosedMessage reason={closed} />;
   }
 
   const { status } = state;
@@ -152,19 +134,10 @@ export function NormalSession({
     }
     if (question.game === "multiple_choice" && question.choices.length < 2) {
       return (
-        <StudyMessage
-          title="Not enough answers to choose from"
-          actions={
-            <Link href={flashcardsPath} className={buttonStyles()}>
-              Continue with flashcards
-            </Link>
-          }
-        >
-          <p>
-            “{question.text}” has no wrong answers. They come from the item’s
-            own list and from the other items in the set.
-          </p>
-        </StudyMessage>
+        <NotEnoughChoicesMessage
+          text={question.text}
+          flashcardsPath={flashcardsPath}
+        />
       );
     }
     return (

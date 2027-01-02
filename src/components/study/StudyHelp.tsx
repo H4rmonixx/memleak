@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Info } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import type { Game } from "@/lib/study/games";
+import type { StudyMode } from "@/lib/study/modes";
 import { REQUIRED_CREDIT } from "@/lib/study/normal-session";
 
 type Help = {
@@ -21,7 +22,7 @@ const CONTINUE =
   "You can leave at any time and continue later, also with another game: the points are shared. The session ends when everything is learned.";
 const START_ROUND = "or start a round";
 
-const HELP: Record<Game | "fsrs", Help> = {
+const NORMAL_HELP: Record<Game, Help> = {
   flashcards: {
     description: "Studying with flashcards",
     steps: [
@@ -70,25 +71,72 @@ const HELP: Record<Game | "fsrs", Help> = {
       { keys: ["Space"], text: `Next question, ${START_ROUND}` },
     ],
   },
-  fsrs: {
-    description: "Studying with flashcards",
+};
+
+const FSRS_RATING =
+  "Then say how well you knew it: Again, Hard, Good or Easy. Each button shows when the item comes back.";
+const FSRS_QUIZ_RATING = `${FSRS_RATING} After a right answer Good is suggested, and after a wrong one Again.`;
+const FSRS_MEMORY =
+  "FSRS plans each review for the day you are about to forget the item. The better you know it, the longer the break.";
+const FSRS_LIMITS =
+  "New items and reviews have daily limits. Once you reach them, you can raise them for today with one button.";
+const FSRS_CONTINUE =
+  "The session has no end: come back every day, with any game. Prompt → Answer and Answer → Prompt are learned separately.";
+const FSRS_SHORTCUTS = [
+  { keys: ["1", "4"], text: "Again, Hard, Good, Easy" },
+  { keys: ["Ctrl", "Z"], text: "Undo the last rating; ⌘ Z on a Mac" },
+];
+const FSRS_HELP: Record<Game, Help> = {
+  flashcards: {
+    description: "Flashcards with spaced repetition",
     steps: [
-      "Go through all items of the set in order.",
-      "Recall the answer, show it, then move to the next item.",
-      "The session stays open, so you can come back to it later.",
+      "Recall the answer and show it.",
+      FSRS_RATING,
+      FSRS_MEMORY,
+      FSRS_LIMITS,
+      FSRS_CONTINUE,
     ],
     shortcuts: [
-      { keys: ["Space"], text: "Show or hide the answer" },
-      { keys: ["ArrowLeft"], text: "Previous item" },
-      { keys: ["ArrowRight"], text: "Next item" },
+      { keys: ["Space"], text: "Show the answer, then rate it Good" },
+      ...FSRS_SHORTCUTS,
+    ],
+  },
+  multiple_choice: {
+    description: "Choosing the right answer with spaced repetition",
+    steps: [
+      "Choose one of up to four answers.",
+      FSRS_QUIZ_RATING,
+      FSRS_MEMORY,
+      FSRS_LIMITS,
+      FSRS_CONTINUE,
+    ],
+    shortcuts: [
+      { keys: ["A", "D"], text: "Choose an answer; 1–4 work too" },
+      { keys: ["Space"], text: "Accept the suggested rating" },
+      ...FSRS_SHORTCUTS,
+    ],
+  },
+  type_answer: {
+    description: "Typing the answer with spaced repetition",
+    steps: [
+      "Type the answer and check it. Letter case, punctuation and small typos don’t matter.",
+      FSRS_QUIZ_RATING,
+      FSRS_MEMORY,
+      FSRS_LIMITS,
+      FSRS_CONTINUE,
+    ],
+    shortcuts: [
+      { keys: ["Enter"], text: "Check, then accept the suggested rating" },
+      ...FSRS_SHORTCUTS,
     ],
   },
 };
 
 /** A button that explains the game and its keyboard shortcuts. */
-export function StudyHelp({ topic }: { topic: Game | "fsrs" }) {
+export function StudyHelp({ game, mode }: { game: Game; mode: StudyMode }) {
   const [open, setOpen] = useState(false);
-  const { description, steps, shortcuts, note } = HELP[topic];
+  const { description, steps, shortcuts, note } =
+    (mode === "normal" ? NORMAL_HELP : FSRS_HELP)[game];
 
   return (
     <>
@@ -120,7 +168,7 @@ export function StudyHelp({ topic }: { topic: Game | "fsrs" }) {
                 <dt className="flex w-20 shrink-0 items-center gap-1">
                   {keys.map((name, index) => (
                     <span key={name} className="flex items-center gap-1">
-                      {index > 0 && "–"}
+                      {index > 0 && (keys[0] === "Ctrl" ? "+" : "–")}
                       <Key name={name} />
                     </span>
                   ))}

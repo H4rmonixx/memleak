@@ -1,0 +1,149 @@
+[
+  {
+    "settings": {"desiredRetention": 0.9, "learningStepsSeconds": [60, 600], "relearningStepsSeconds": [600], "maximumIntervalDays": 36500},
+    "reviews": [
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 60, null, 0.212, 6.413], ["learning", 330, null, 1.2931, 5.112], ["learning", 600, null, 2.3065, 2.118], ["review", null, 8, 8.2956, 1.0]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 60, null, 0.7751, 7.394], ["learning", 600, null, 2.3065, 4.753], ["review", null, 2, 2.3065, 2.111], ["review", null, 4, 3.9461, 1.0]]},
+      {"elapsedDays": 2, "rating": "hard", "outcomes": [["learning", 60, null, 0.2859, 9.129], ["learning", 330, null, 2.4978, 8.255], ["learning", 600, null, 3.6395, 7.382], ["review", null, 6, 6.1399, 6.508]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 60, null, 0.835, 9.412], ["learning", 330, null, 2.4978, 8.827], ["learning", 600, null, 2.4978, 8.242], ["review", null, 4, 4.251, 7.657]]},
+      {"elapsedDays": 0, "rating": "easy", "outcomes": [["learning", 60, null, 0.3, 9.792], ["learning", 330, null, 0.835, 9.595], ["learning", 600, null, 0.8878, 9.398], ["review", null, 2, 1.5273, 9.201]]},
+      {"elapsedDays": 3, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.4595, 9.723], ["review", null, 3, 2.8202, 9.455], ["review", null, 4, 3.6771, 9.187], ["review", null, 6, 5.5536, 8.919]]},
+      {"elapsedDays": 3, "rating": "good", "outcomes": [["relearning", 600, 1, 0.6483, 9.806], ["review", null, 4, 4.0613, 9.623], ["review", null, 5, 4.8839, 9.441], ["review", null, 7, 6.6852, 9.258]]},
+      {"elapsedDays": 5, "rating": "good", "outcomes": [["relearning", 600, 1, 0.9069, 9.801], ["review", null, 7, 6.8101, 9.614], ["review", null, 8, 8.0867, 9.427], ["review", null, 11, 10.8825, 9.239]]},
+      {"elapsedDays": 8, "rating": "good", "outcomes": [["relearning", 600, 1, 1.1971, 9.797], ["review", null, 11, 10.9739, 9.605], ["review", null, 13, 12.8875, 9.413], ["review", null, 17, 17.0781, 9.221]]},
+      {"elapsedDays": 13, "rating": "easy", "outcomes": [["relearning", 600, 2, 1.5214, 9.792], ["review", null, 17, 17.2431, 9.596], ["review", null, 20, 20.1299, 9.399], ["review", null, 26, 26.4519, 9.202]]},
+      {"elapsedDays": 26, "rating": "again", "outcomes": [["relearning", 600, 2, 2.116, 9.723], ["review", null, 35, 35.2719, 9.455], ["review", null, 41, 41.1177, 9.188], ["review", null, 54, 53.9194, 8.921]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["relearning", 600, 1, 0.7151, 9.894], ["relearning", 900, 2, 2.116, 9.801], ["review", null, 2, 2.1163, 9.709], ["review", null, 4, 3.6407, 9.616]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 600, 1, 0.2596, 9.95], ["relearning", 900, 1, 0.7151, 9.915], ["review", null, 1, 0.7681, 9.879], ["review", null, 2, 1.3214, 9.844]]},
+      {"elapsedDays": 2, "rating": "good", "outcomes": [["relearning", 600, 1, 0.2792, 9.945], ["review", null, 1, 1.3023, 9.905], ["review", null, 2, 1.6563, 9.864], ["review", null, 3, 2.4316, 9.824]]},
+      {"elapsedDays": 7, "rating": "again", "outcomes": [["relearning", 600, 1, 0.5453, 9.941], ["review", null, 3, 2.9714, 9.895], ["review", null, 4, 3.843, 9.849], ["review", null, 6, 5.7517, 9.804]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.2015, 9.966], ["relearning", 900, 1, 0.5453, 9.946], ["review", null, 1, 0.5963, 9.926], ["review", null, 2, 1.0258, 9.907]]}
+    ]
+  },
+  {
+    "settings": {"desiredRetention": 0.8, "learningStepsSeconds": [60, 600], "relearningStepsSeconds": [600], "maximumIntervalDays": 36500},
+    "reviews": [
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["learning", 60, null, 0.212, 6.413], ["learning", 330, null, 1.2931, 5.112], ["learning", 600, null, 2.3065, 2.118], ["review", null, 28, 8.2956, 1.0]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 60, null, 0.4514, 8.379], ["learning", 330, null, 1.2931, 6.74], ["learning", 600, null, 1.3359, 5.102], ["review", null, 8, 2.2982, 3.464]]},
+      {"elapsedDays": 1, "rating": "again", "outcomes": [["learning", 60, null, 0.1753, 9.452], ["learning", 330, null, 1.1835, 8.909], ["learning", 600, null, 1.6687, 8.366], ["review", null, 9, 2.7312, 7.823]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 60, null, 0.0698, 9.805], ["learning", 330, null, 0.1753, 9.621], ["learning", 600, null, 0.2066, 9.438], ["review", null, 2, 0.3553, 9.254]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 60, null, 0.0295, 9.921], ["learning", 330, null, 0.0698, 9.856], ["learning", 600, null, 0.0874, 9.79], ["review", null, 2, 0.1503, 9.725]]},
+      {"elapsedDays": 0, "rating": "easy", "outcomes": [["learning", 60, null, 0.0132, 9.959], ["learning", 330, null, 0.0295, 9.933], ["learning", 600, null, 0.0391, 9.906], ["review", null, 2, 0.0672, 9.88]]},
+      {"elapsedDays": 42, "rating": "good", "outcomes": [["relearning", 600, 1, 0.0626, 9.946], ["review", null, 1, 0.3667, 9.906], ["review", null, 2, 0.5653, 9.865], ["review", null, 3, 1.0001, 9.825]]},
+      {"elapsedDays": 3, "rating": "again", "outcomes": [["relearning", 600, 1, 0.2414, 9.941], ["review", null, 4, 1.1602, 9.896], ["review", null, 5, 1.5545, 9.85], ["review", null, 8, 2.418, 9.805]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 600, 1, 0.0941, 9.966], ["relearning", 900, 1, 0.2414, 9.946], ["review", null, 1, 0.2785, 9.926], ["review", null, 2, 0.4791, 9.907]]},
+      {"elapsedDays": 1, "rating": "good", "outcomes": [["relearning", 600, 1, 0.121, 9.961], ["review", null, 2, 0.5385, 9.936], ["review", null, 3, 0.7108, 9.911], ["review", null, 4, 1.0882, 9.887]]},
+      {"elapsedDays": 3, "rating": "again", "outcomes": [["relearning", 600, 1, 0.2822, 9.956], ["review", null, 4, 1.3333, 9.926], ["review", null, 6, 1.7459, 9.896], ["review", null, 9, 2.6494, 9.866]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.1089, 9.971], ["relearning", 900, 1, 0.2822, 9.956], ["review", null, 1, 0.3223, 9.941], ["review", null, 2, 0.5544, 9.927]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["relearning", 600, 1, 0.1089, 9.971], ["relearning", 900, 1, 0.2822, 9.956], ["review", null, 1, 0.3223, 9.941], ["review", null, 2, 0.5544, 9.927]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 600, 1, 0.0447, 9.976], ["relearning", 900, 1, 0.1089, 9.966], ["review", null, 1, 0.1324, 9.956], ["review", null, 2, 0.2278, 9.947]]},
+      {"elapsedDays": 1, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.0679, 9.971], ["review", null, 1, 0.3213, 9.956], ["review", null, 2, 0.4465, 9.941], ["review", null, 3, 0.7206, 9.927]]},
+      {"elapsedDays": 6, "rating": "good", "outcomes": [["relearning", 600, 1, 0.1791, 9.971], ["review", null, 3, 0.8582, 9.956], ["review", null, 4, 1.214, 9.941], ["review", null, 7, 1.9933, 9.927]]}
+    ]
+  },
+  {
+    "settings": {"desiredRetention": 0.9, "learningStepsSeconds": [], "relearningStepsSeconds": [], "maximumIntervalDays": 36500},
+    "reviews": [
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 18316, null, 0.212, 6.413], ["review", null, 1, 1.2931, 5.112], ["review", null, 2, 2.3065, 2.118], ["review", null, 8, 8.2956, 1.0]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 7202, null, 0.0834, 8.806], ["learning", 18316, null, 0.212, 7.604], ["learning", 21313, null, 0.2467, 6.402], ["review", null, 2, 0.4244, 5.2]]},
+      {"elapsedDays": 2, "rating": "again", "outcomes": [["learning", 4534, null, 0.0525, 9.593], ["learning", 41187, null, 0.4767, 9.193], ["review", null, 1, 0.7374, 8.792], ["review", null, 2, 1.3082, 8.392]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 1955, null, 0.0226, 9.851], ["learning", 4536, null, 0.0525, 9.715], ["learning", 5785, null, 0.067, 9.579], ["review", null, 2, 0.1152, 9.442]]},
+      {"elapsedDays": 1, "rating": "again", "outcomes": [["learning", 1361, null, 0.0158, 9.936], ["learning", 8923, null, 0.1033, 9.886], ["learning", 13544, null, 0.1568, 9.836], ["review", null, 2, 0.2739, 9.786]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 636, null, 0.0074, 9.964], ["learning", 1365, null, 0.0158, 9.943], ["learning", 1884, null, 0.0218, 9.921], ["review", null, 2, 0.0375, 9.9]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 313, null, 0.0036, 9.973], ["learning", 639, null, 0.0074, 9.961], ["learning", 927, null, 0.0107, 9.949], ["review", null, 2, 0.0185, 9.937]]},
+      {"elapsedDays": 2, "rating": "hard", "outcomes": [["learning", 775, null, 0.009, 9.968], ["learning", 5395, null, 0.0624, 9.951], ["learning", 8358, null, 0.0967, 9.934], ["review", null, 2, 0.1719, 9.917]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["learning", 2297, null, 0.0266, 9.969], ["learning", 5391, null, 0.0624, 9.953], ["learning", 6799, null, 0.0787, 9.936], ["review", null, 2, 0.1354, 9.92]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 2297, null, 0.0266, 9.97], ["learning", 5391, null, 0.0624, 9.954], ["learning", 6799, null, 0.0787, 9.938], ["review", null, 2, 0.1354, 9.923]]},
+      {"elapsedDays": 9, "rating": "good", "outcomes": [["learning", 5256, null, 0.0608, 9.965], ["learning", 28793, null, 0.3333, 9.944], ["review", null, 1, 0.502, 9.923], ["review", null, 2, 0.8715, 9.903]]},
+      {"elapsedDays": 1, "rating": "hard", "outcomes": [["relearning", 16191, 1, 0.1874, 9.96], ["review", null, 1, 0.8108, 9.934], ["review", null, 2, 1.0155, 9.908], ["review", null, 3, 1.4637, 9.882]]},
+      {"elapsedDays": 1, "rating": "good", "outcomes": [["relearning", 22734, 1, 0.2631, 9.964], ["review", null, 1, 1.1465, 9.941], ["review", null, 2, 1.3689, 9.919], ["review", null, 3, 1.8561, 9.897]]},
+      {"elapsedDays": 2, "rating": "good", "outcomes": [["relearning", 34993, 1, 0.405, 9.959], ["review", null, 2, 1.9584, 9.931], ["review", null, 3, 2.349, 9.904], ["review", null, 4, 3.2046, 9.877]]},
+      {"elapsedDays": 43, "rating": "again", "outcomes": [["review", null, 1, 0.8792, 9.954], ["review", null, 5, 5.2901, 9.921], ["review", null, 7, 7.2394, 9.889], ["review", null, 12, 11.5082, 9.857]]},
+      {"elapsedDays": 41, "rating": "good", "outcomes": [["relearning", 41964, 1, 0.4857, 9.97], ["review", null, 2, 2.4502, 9.955], ["review", null, 3, 3.4915, 9.939], ["review", null, 6, 5.7718, 9.924]]}
+    ]
+  },
+  {
+    "settings": {"desiredRetention": 0.97, "learningStepsSeconds": [], "relearningStepsSeconds": [], "maximumIntervalDays": 60},
+    "reviews": [
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["learning", 4080, null, 0.212, 6.413], ["learning", 24888, null, 1.2931, 5.112], ["review", null, 1, 2.3065, 2.118], ["review", null, 2, 8.2956, 1.0]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 8688, null, 0.4514, 8.379], ["learning", 24888, null, 1.2931, 6.74], ["learning", 25712, null, 1.3359, 5.102], ["review", null, 2, 2.2982, 3.464]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 8956, null, 0.4653, 8.375], ["learning", 25712, null, 1.3359, 6.734], ["learning", 26506, null, 1.3772, 5.092], ["review", null, 2, 2.3691, 3.451]]},
+      {"elapsedDays": 0, "rating": "easy", "outcomes": [["learning", 9215, null, 0.4788, 8.372], ["learning", 26507, null, 1.3772, 6.727], ["learning", 27271, null, 1.4169, 5.082], ["review", null, 2, 2.4375, 3.437]]},
+      {"elapsedDays": 3, "rating": "again", "outcomes": [["relearning", 12266, 1, 0.6373, 7.828], ["review", null, 2, 8.3889, 5.628], ["review", null, 3, 12.3334, 3.429], ["review", null, 5, 20.9716, 1.229]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 4486, 1, 0.2331, 9.271], ["relearning", 12266, 1, 0.6373, 8.543], ["relearning", 13276, 1, 0.6898, 7.815], ["review", null, 2, 1.1866, 7.087]]},
+      {"elapsedDays": 0, "rating": "easy", "outcomes": [["relearning", 4830, 1, 0.251, 9.267], ["relearning", 13276, 1, 0.6898, 8.535], ["relearning", 14295, 1, 0.7427, 7.802], ["review", null, 2, 1.2777, 7.07]]},
+      {"elapsedDays": 3, "rating": "good", "outcomes": [["relearning", 8073, 1, 0.4194, 9.022], ["review", null, 1, 3.9788, 8.04], ["review", null, 2, 5.769, 7.058], ["review", null, 3, 9.6894, 6.076]]},
+      {"elapsedDays": 42, "rating": "hard", "outcomes": [["relearning", 26084, 1, 1.3552, 9.018], ["review", null, 5, 22.1018, 8.032], ["review", null, 7, 32.9269, 7.046], ["review", null, 13, 56.6331, 6.06]]},
+      {"elapsedDays": 5, "rating": "again", "outcomes": [["relearning", 33891, 1, 1.7609, 9.338], ["review", null, 6, 25.8553, 8.679], ["review", null, 7, 28.3431, 8.019], ["review", null, 8, 33.7911, 7.36]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 11593, 1, 0.6023, 9.768], ["relearning", 33892, 1, 1.7609, 9.546], ["relearning", 34309, 1, 1.7826, 9.324], ["review", null, 2, 3.0666, 9.102]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 11593, 1, 0.6023, 9.836], ["relearning", 33892, 1, 1.7609, 9.684], ["relearning", 34309, 1, 1.7826, 9.532], ["review", null, 2, 3.0666, 9.38]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 11593, 1, 0.6023, 9.881], ["relearning", 33892, 1, 1.7609, 9.775], ["relearning", 34309, 1, 1.7826, 9.67], ["review", null, 2, 3.0666, 9.564]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 11726, 1, 0.6093, 9.877], ["relearning", 34309, 1, 1.7826, 9.766], ["relearning", 34704, 1, 1.8031, 9.656], ["review", null, 2, 3.1019, 9.545]]},
+      {"elapsedDays": 2, "rating": "easy", "outcomes": [["relearning", 9227, 1, 0.4794, 9.872], ["review", null, 1, 2.5689, 9.757], ["review", null, 1, 3.0764, 9.642], ["review", null, 2, 4.1879, 9.526]]},
+      {"elapsedDays": 2, "rating": "easy", "outcomes": [["relearning", 14804, 1, 0.7692, 9.829], ["review", null, 1, 5.0784, 9.671], ["review", null, 2, 5.6687, 9.512], ["review", null, 3, 6.9613, 9.353]]}
+    ]
+  },
+  {
+    "settings": {"desiredRetention": 0.85, "learningStepsSeconds": [300], "relearningStepsSeconds": [], "maximumIntervalDays": 36500},
+    "reviews": [
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 300, null, 0.212, 6.413], ["learning", 450, null, 1.2931, 5.112], ["review", null, 4, 2.3065, 2.118], ["review", null, 16, 8.2956, 1.0]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 300, null, 0.0834, 8.806], ["learning", 450, null, 0.212, 7.604], ["review", null, 1, 0.2467, 6.402], ["review", null, 2, 0.4244, 5.2]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 300, null, 0.0349, 9.593], ["learning", 450, null, 0.0834, 9.193], ["review", null, 1, 0.1032, 8.792], ["review", null, 2, 0.1775, 8.392]]},
+      {"elapsedDays": 1, "rating": "again", "outcomes": [["relearning", 9233, 1, 0.0561, 9.588], ["review", null, 1, 0.4595, 9.183], ["review", null, 2, 0.6957, 8.778], ["review", null, 3, 1.2128, 8.374]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["relearning", 3965, 1, 0.0241, 9.85], ["relearning", 9240, 1, 0.0561, 9.712], ["relearning", 11735, 1, 0.0712, 9.574], ["review", null, 2, 0.1226, 9.436]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 1800, 1, 0.0109, 9.936], ["relearning", 3969, 1, 0.0241, 9.886], ["relearning", 5329, 1, 0.0324, 9.835], ["review", null, 2, 0.0557, 9.785]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 2374, 1, 0.0144, 9.931], ["relearning", 5336, 1, 0.0324, 9.876], ["relearning", 7027, 1, 0.0427, 9.82], ["review", null, 2, 0.0734, 9.765]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 2374, 1, 0.0144, 9.944], ["relearning", 5336, 1, 0.0324, 9.903], ["relearning", 7027, 1, 0.0427, 9.861], ["review", null, 2, 0.0734, 9.82]]},
+      {"elapsedDays": 1, "rating": "easy", "outcomes": [["relearning", 3523, 1, 0.0214, 9.953], ["relearning", 21064, 1, 0.1279, 9.921], ["relearning", 31489, 1, 0.1912, 9.888], ["review", null, 2, 0.3298, 9.856]]},
+      {"elapsedDays": 42, "rating": "easy", "outcomes": [["relearning", 39288, 1, 0.2385, 9.938], ["review", null, 2, 1.2517, 9.89], ["review", null, 4, 1.8628, 9.841], ["review", null, 6, 3.2009, 9.793]]},
+      {"elapsedDays": 6, "rating": "good", "outcomes": [["review", null, 1, 0.7552, 9.917], ["review", null, 9, 4.7633, 9.848], ["review", null, 11, 5.7989, 9.778], ["review", null, 15, 8.0666, 9.709]]},
+      {"elapsedDays": 11, "rating": "good", "outcomes": [["review", null, 2, 1.0812, 9.912], ["review", null, 16, 8.4133, 9.838], ["review", null, 19, 10.1461, 9.763], ["review", null, 27, 13.9407, 9.689]]},
+      {"elapsedDays": 20, "rating": "again", "outcomes": [["review", null, 3, 1.4684, 9.907], ["review", null, 28, 14.4631, 9.828], ["review", null, 33, 17.3243, 9.748], ["review", null, 45, 23.5902, 9.669]]},
+      {"elapsedDays": 3, "rating": "hard", "outcomes": [["review", null, 1, 0.4468, 9.955], ["review", null, 4, 2.2466, 9.923], ["review", null, 5, 2.7623, 9.892], ["review", null, 7, 3.8918, 9.861]]},
+      {"elapsedDays": 44, "rating": "hard", "outcomes": [["review", null, 2, 0.8617, 9.96], ["review", null, 10, 5.0864, 9.934], ["review", null, 13, 6.9686, 9.908], ["review", null, 21, 11.0905, 9.882]]},
+      {"elapsedDays": 10, "rating": "hard", "outcomes": [["review", null, 2, 1.007, 9.964], ["review", null, 14, 7.1755, 9.941], ["review", null, 16, 8.5601, 9.919], ["review", null, 22, 11.5923, 9.897]]}
+    ]
+  },
+  {
+    "settings": {"desiredRetention": 0.95, "learningStepsSeconds": [60, 600, 3600], "relearningStepsSeconds": [600, 1200], "maximumIntervalDays": 100},
+    "reviews": [
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 60, null, 0.212, 6.413], ["learning", 330, null, 1.2931, 5.112], ["learning", 600, null, 2.3065, 2.118], ["review", null, 3, 8.2956, 1.0]]},
+      {"elapsedDays": 9, "rating": "hard", "outcomes": [["learning", 60, null, 0.7466, 7.394], ["learning", 600, null, 15.3489, 4.753], ["learning", 3600, null, 23.9933, 2.111], ["review", null, 17, 42.9237, 1.0]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["learning", 60, null, 4.5531, 8.261], ["learning", 600, null, 15.3489, 6.502], ["learning", 3600, null, 15.3489, 4.743], ["review", null, 9, 23.1806, 2.985]]},
+      {"elapsedDays": 0, "rating": "easy", "outcomes": [["learning", 60, null, 1.4631, 9.414], ["learning", 330, null, 4.5531, 8.831], ["learning", 600, null, 4.5531, 8.248], ["review", null, 3, 7.4487, 7.665]]},
+      {"elapsedDays": 3, "rating": "easy", "outcomes": [["relearning", 600, 1, 1.0697, 9.218], ["review", null, 4, 10.2727, 8.435], ["review", null, 5, 12.1445, 7.653], ["review", null, 7, 16.2434, 6.87]]},
+      {"elapsedDays": 12, "rating": "good", "outcomes": [["relearning", 600, 1, 1.6768, 8.956], ["review", null, 11, 27.1651, 7.907], ["review", null, 14, 34.4038, 6.858], ["review", null, 20, 50.2561, 5.809]]},
+      {"elapsedDays": 19, "rating": "good", "outcomes": [["relearning", 600, 1, 2.2785, 8.952], ["review", null, 20, 50.6985, 7.899], ["review", null, 25, 61.4984, 6.846], ["review", null, 34, 85.1493, 5.793]]},
+      {"elapsedDays": 26, "rating": "again", "outcomes": [["relearning", 600, 1, 2.8235, 8.949], ["review", null, 33, 82.7819, 7.891], ["review", null, 39, 96.8884, 6.834], ["review", null, 51, 127.7803, 5.777]]},
+      {"elapsedDays": 1, "rating": "again", "outcomes": [["relearning", 600, 1, 0.5903, 9.64], ["relearning", 900, 1, 3.5169, 9.288], ["relearning", 1200, 1, 3.9766, 8.935], ["review", null, 3, 4.9831, 8.583]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.217, 9.867], ["relearning", 900, 1, 0.5903, 9.746], ["relearning", 1200, 1, 0.6421, 9.626], ["review", null, 2, 1.1047, 9.505]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.217, 9.902], ["relearning", 900, 1, 0.5903, 9.817], ["relearning", 1200, 1, 0.6421, 9.731], ["review", null, 2, 1.1047, 9.646]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 600, 1, 0.217, 9.925], ["relearning", 900, 1, 0.5903, 9.864], ["relearning", 1200, 1, 0.6421, 9.802], ["review", null, 2, 1.1047, 9.741]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["relearning", 600, 1, 0.2347, 9.92], ["relearning", 1200, 1, 0.6421, 9.854], ["review", null, 1, 0.6946, 9.787], ["review", null, 2, 1.195, 9.721]]},
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.0917, 9.959], ["relearning", 900, 1, 0.2347, 9.932], ["relearning", 1200, 1, 0.2713, 9.905], ["review", null, 2, 0.4667, 9.878]]},
+      {"elapsedDays": 0, "rating": "easy", "outcomes": [["relearning", 600, 1, 0.0917, 9.963], ["relearning", 900, 1, 0.2347, 9.94], ["relearning", 1200, 1, 0.2713, 9.917], ["review", null, 2, 0.4667, 9.895]]},
+      {"elapsedDays": 2, "rating": "hard", "outcomes": [["relearning", 600, 1, 0.1977, 9.951], ["review", null, 1, 0.9147, 9.916], ["review", null, 2, 1.2117, 9.88], ["review", null, 3, 1.862, 9.845]]}
+    ]
+  },
+  {
+    "settings": {"desiredRetention": 0.99, "learningStepsSeconds": [60], "relearningStepsSeconds": [60], "maximumIntervalDays": 36500},
+    "reviews": [
+      {"elapsedDays": 0, "rating": "hard", "outcomes": [["learning", 60, null, 0.212, 6.413], ["learning", 90, null, 1.2931, 5.112], ["review", null, 1, 2.3065, 2.118], ["review", null, 2, 8.2956, 1.0]]},
+      {"elapsedDays": 9, "rating": "again", "outcomes": [["learning", 60, null, 0.5122, 8.379], ["learning", 90, null, 8.184, 6.74], ["review", null, 1, 12.7511, 5.102], ["review", null, 2, 22.7529, 3.464]]},
+      {"elapsedDays": 9, "rating": "hard", "outcomes": [["learning", 60, null, 0.2711, 9.452], ["learning", 90, null, 2.4651, 8.909], ["review", null, 1, 3.7594, 8.366], ["review", null, 2, 6.5939, 7.823]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["learning", 60, null, 0.8248, 9.627], ["learning", 90, null, 2.4651, 9.261], ["review", null, 1, 2.4651, 8.895], ["review", null, 2, 4.199, 8.53]]},
+      {"elapsedDays": 6, "rating": "again", "outcomes": [["relearning", 60, 1, 0.6649, 9.622], ["review", null, 1, 5.0182, 9.252], ["review", null, 2, 6.7104, 8.881], ["review", null, 3, 10.4162, 8.511]]},
+      {"elapsedDays": 2, "rating": "again", "outcomes": [["relearning", 60, 1, 0.2536, 9.861], ["relearning", 90, 1, 1.2941, 9.734], ["review", null, 1, 1.7112, 9.608], ["review", null, 2, 2.6245, 9.481]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 60, 1, 0.0985, 9.94], ["relearning", 90, 1, 0.2536, 9.893], ["review", null, 1, 0.2916, 9.846], ["review", null, 2, 0.5017, 9.8]]},
+      {"elapsedDays": 1, "rating": "good", "outcomes": [["relearning", 60, 1, 0.1254, 9.935], ["review", null, 1, 0.5753, 9.883], ["review", null, 2, 0.7633, 9.831], ["review", null, 3, 1.175, 9.78]]},
+      {"elapsedDays": 7, "rating": "again", "outcomes": [["relearning", 60, 1, 0.3392, 9.93], ["review", null, 1, 1.7433, 9.873], ["review", null, 2, 2.3928, 9.816], ["review", null, 3, 3.8151, 9.76]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 60, 1, 0.1293, 9.962], ["relearning", 90, 1, 0.3392, 9.939], ["review", null, 1, 0.3827, 9.915], ["review", null, 2, 0.6583, 9.892]]},
+      {"elapsedDays": 1, "rating": "again", "outcomes": [["relearning", 60, 1, 0.1536, 9.957], ["review", null, 1, 0.6726, 9.929], ["review", null, 2, 0.8647, 9.9], ["review", null, 3, 1.2854, 9.872]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["relearning", 60, 1, 0.0617, 9.971], ["relearning", 90, 1, 0.1536, 9.957], ["review", null, 1, 0.1826, 9.942], ["review", null, 2, 0.3141, 9.928]]},
+      {"elapsedDays": 0, "rating": "good", "outcomes": [["relearning", 60, 1, 0.0263, 9.976], ["relearning", 90, 1, 0.0617, 9.966], ["review", null, 1, 0.0779, 9.956], ["review", null, 2, 0.134, 9.947]]},
+      {"elapsedDays": 2, "rating": "again", "outcomes": [["relearning", 60, 1, 0.0492, 9.971], ["review", null, 1, 0.258, 9.956], ["review", null, 2, 0.3773, 9.941], ["review", null, 3, 0.6386, 9.927]]},
+      {"elapsedDays": 0, "rating": "again", "outcomes": [["relearning", 60, 1, 0.0213, 9.976], ["relearning", 90, 1, 0.0492, 9.966], ["review", null, 1, 0.063, 9.956], ["review", null, 2, 0.1084, 9.947]]},
+      {"elapsedDays": 2, "rating": "good", "outcomes": [["relearning", 60, 1, 0.0164, 9.977], ["relearning", 90, 1, 0.101, 9.969], ["review", null, 1, 0.1539, 9.961], ["review", null, 2, 0.2696, 9.953]]}
+    ]
+  }
+]

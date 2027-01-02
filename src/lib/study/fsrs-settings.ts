@@ -16,6 +16,50 @@ export const DEFAULT_FSRS_SESSION_SETTINGS: FsrsSessionSettings = {
   maximumReviewsPerDay: 200,
 };
 
+/** Reads the copy of the settings saved with a session. */
+export function readFsrsSettings(
+  saved: unknown,
+): FsrsSessionSettings & { parameters?: readonly number[] } {
+  const values: Record<string, unknown> =
+    saved !== null && typeof saved === "object" ? { ...saved } : {};
+  const defaults = DEFAULT_FSRS_SESSION_SETTINGS;
+  const number = (value: unknown, fallback: number) =>
+    typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  const numbers = (value: unknown): value is number[] =>
+    Array.isArray(value) &&
+    value.every((item) => typeof item === "number" && Number.isFinite(item));
+  const {
+    learningStepsSeconds,
+    relearningStepsSeconds,
+    fsrsParameters,
+  } = values;
+
+  return {
+    desiredRetention: number(
+      values["desiredRetention"],
+      defaults.desiredRetention,
+    ),
+    learningStepsSeconds: numbers(learningStepsSeconds)
+      ? learningStepsSeconds
+      : defaults.learningStepsSeconds,
+    relearningStepsSeconds: numbers(relearningStepsSeconds)
+      ? relearningStepsSeconds
+      : defaults.relearningStepsSeconds,
+    maximumIntervalDays: number(
+      values["maximumIntervalDays"],
+      defaults.maximumIntervalDays,
+    ),
+    newCardsPerDay: number(values["newCardsPerDay"], defaults.newCardsPerDay),
+    maximumReviewsPerDay: number(
+      values["maximumReviewsPerDay"],
+      defaults.maximumReviewsPerDay,
+    ),
+    // Without its own parameters, a session uses the default ones.
+    ...(numbers(fsrsParameters) &&
+      fsrsParameters.length === 21 && { parameters: fsrsParameters }),
+  };
+}
+
 export function parseFsrsSessionSettings(
   formData: FormData,
 ): FsrsSessionSettings | null {

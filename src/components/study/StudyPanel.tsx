@@ -1,20 +1,49 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Alert } from "@/components/ui/Alert";
 
-/** The current flashcard on its pile: progress above it, actions below. */
-export function StudyPanel({
+/** How much of a round is done. */
+export function RoundProgress({
   label,
   value,
   total,
+}: {
+  label: string;
+  value: number;
+  total: number;
+}) {
+  return (
+    <div className="mb-4 flex items-center gap-4 text-sm font-semibold">
+      <h2 className="shrink-0 text-slate-900">{label}</h2>
+      <div
+        role="progressbar"
+        aria-label="Flashcard progress"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={value}
+        className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"
+      >
+        <div
+          className="h-full rounded-full bg-violet-600 transition-[width] duration-300 motion-reduce:transition-none"
+          style={{ width: `${(value / total) * 100}%` }}
+        />
+      </div>
+      <span aria-live="polite" className="shrink-0 text-slate-600 tabular-nums">
+        {value} / {total}
+      </span>
+    </div>
+  );
+}
+
+/** The current flashcard on its pile: progress above it, actions below. */
+export function StudyPanel({
+  header,
   cardsBelow,
   actions,
   error,
   stickyActions = true,
   children,
 }: {
-  label: string;
-  value: number;
-  total: number;
+  header: ReactNode;
   /** How many flashcards wait under the current one. */
   cardsBelow: number;
   actions: ReactNode;
@@ -25,28 +54,7 @@ export function StudyPanel({
 }) {
   return (
     <section>
-      <div className="mb-4 flex items-center gap-4 text-sm font-semibold">
-        <h2 className="shrink-0 text-slate-900">{label}</h2>
-        <div
-          role="progressbar"
-          aria-label="Flashcard progress"
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={value}
-          className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"
-        >
-          <div
-            className="h-full rounded-full bg-violet-600 transition-[width] duration-300 motion-reduce:transition-none"
-            style={{ width: `${(value / total) * 100}%` }}
-          />
-        </div>
-        <span
-          aria-live="polite"
-          className="shrink-0 text-slate-600 tabular-nums"
-        >
-          {value} / {total}
-        </span>
-      </div>
+      {header}
 
       {/* The space below is for the edges of the next cards. */}
       <div className="relative isolate pb-4">

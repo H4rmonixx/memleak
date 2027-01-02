@@ -32,6 +32,30 @@ test("a closed side menu casts no shadow on the page", async ({ page }) => {
   await expect(drawer).toHaveCSS("box-shadow", visibleShadow);
 });
 
+test("the links are in the header on a computer and in the menu on a phone", async ({
+  page,
+}) => {
+  const header = page.getByRole("navigation", { name: "Main navigation" });
+  const menu = page.getByRole("navigation", { name: "Menu navigation" });
+  const openMenu = page.getByRole("button", { name: "Open menu" });
+  const drawer = page.getByRole("dialog", { name: "Menu" });
+
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.goto("/");
+  await expect(header.getByRole("link")).toHaveText(["News", "Dashboard"]);
+  await expect(header.getByRole("button", { name: "Profile menu" })).toBeVisible();
+  await openMenu.click();
+  await expect(drawer).toBeVisible();
+  await expect(menu).toBeHidden();
+  await drawer.getByRole("button", { name: "Close menu" }).click();
+
+  await page.setViewportSize({ width: 767, height: 800 });
+  await expect(header).toBeHidden();
+  await openMenu.click();
+  await expect(menu.getByRole("link")).toHaveText(["News", "Dashboard"]);
+  await expect(menu.getByRole("button", { name: "Profile menu" })).toBeVisible();
+});
+
 for (const width of [1280, 390]) {
   test(`opens a profile menu clicked before the user loads, ${width}px`, async ({
     page,

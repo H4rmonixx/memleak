@@ -1,36 +1,53 @@
 "use client";
 
+import { startTransition, type FormEvent, type ReactNode } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { InputField } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 
-export function CreateFsrsSessionModal({
-  studySetId,
+/** The form with the settings of a new or an active FSRS session. */
+export function FsrsSettingsModal({
+  title,
+  description,
+  submitLabel,
+  pendingLabel,
   settings,
   action,
   pending,
   error,
   onClose,
+  children,
 }: {
-  studySetId: number;
+  title: string;
+  description: string;
+  submitLabel: string;
+  pendingLabel: string;
   settings: FsrsSessionSettings;
   action: (formData: FormData) => void;
   pending: boolean;
   error: string | null;
   onClose: () => void;
+  /** Hidden fields. */
+  children: ReactNode;
 }) {
+  // Not the `action` of the form: React would then clear it after an error.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => action(formData));
+  }
+
   return (
     <Modal
-      title="Configure FSRS session"
-      description="Values are prefilled from your default preset. Changes apply only to this session."
+      title={title}
+      description={description}
       dismissible={!pending}
       onClose={onClose}
     >
-      <form action={action} className="space-y-4">
-        <input type="hidden" name="studySetId" value={studySetId} />
-        <input type="hidden" name="mode" value="spaced_repetition" />
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {children}
 
         <InputField
           label="Desired retention"
@@ -98,7 +115,7 @@ export function CreateFsrsSessionModal({
             Cancel
           </Button>
           <Button type="submit" disabled={pending}>
-            {pending ? "Starting…" : "Start FSRS session"}
+            {pending ? pendingLabel : submitLabel}
           </Button>
         </div>
       </form>

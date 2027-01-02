@@ -164,7 +164,9 @@ export function HeaderNavigation({
           </button>
         </div>
 
-        <nav aria-label="Menu navigation" className="p-4">
+        {/* Wider screens have these links in the header. Their menu is empty
+            for now, but the button stays: it will get its own items. */}
+        <nav aria-label="Menu navigation" className="p-4 md:hidden">
           <ul className="flex flex-col gap-1">
             {renderPrimaryLinks(
               "flex items-center gap-3 rounded-md px-3 py-2.5 text-slate-800 transition-colors hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-violet-700",

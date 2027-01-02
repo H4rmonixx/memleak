@@ -5,6 +5,16 @@ import { hashPassword } from "../lib/auth/password.js";
 import { readImage, removeImages, saveImage } from "../lib/images/image-storage";
 import { processImage } from "../lib/images/process-image";
 import type { Game } from "../lib/study/games";
+import { dayNumber, dayStart } from "../lib/study/fsrs/day";
+import { dueAfter } from "../lib/study/fsrs/due";
+import { savedMemory, type Rating } from "../lib/study/fsrs/memory";
+import {
+  NEW_CARD,
+  nextOutcomes,
+  type Card,
+  type Outcome,
+} from "../lib/study/fsrs/scheduler";
+import { readFsrsSettings } from "../lib/study/fsrs-settings";
 import { nextCredit } from "../lib/study/normal-session";
 import { db } from "./db.js";
 import type { Models } from "./contract.d.js";
@@ -445,62 +455,136 @@ async function addRecords(passwordHash: string, savedFiles: string[]) {
       });
     }
 
-    async function ensureProgress(
-      userId: number,
-      flashcardId: number,
-      nextReviewAt: Date,
-      lastReviewedAt: Date,
-      state: "review" | "relearning",
-      learningStep: number | null,
-      stability: number,
-      difficulty: number,
-      scheduledDays: number,
-      legacyIntervalDays: number,
-      legacyEaseFactor: number,
-      repetitions: number,
-      lapses: number,
+    /**
+     * An active FSRS session with cards in every state. The answers go through
+     * the real scheduler, so the saved values are the ones the app would save.
+     */
+    async function ensureActiveFsrsSession(
+      user: { id: number; timeZone: string; dayRolloverHour: number },
+      studySetId: number,
+      preset: FsrsSettingsSnapshot & { id: number },
+      reviews: {
+        flashcardId: number;
+        answers: { daysAgo: number; rating: Rating }[];
+      }[],
     ) {
-      const existing = await tx.orm.public.FlashcardProgress.where({
-        userId,
-        flashcardId,
+      const existing = await tx.orm.public.StudySession.where({
+        userId: user.id,
+        studySetId,
+        mode: "spaced_repetition",
       }).first();
-
       if (existing) {
-        if (existing.stability === null || existing.difficulty === null) {
-          const updated = await tx.orm.public.FlashcardProgress.where({
-            userId,
-            flashcardId,
-          }).updateFirst({
-            nextReviewAt,
-            lastReviewedAt,
-            state,
-            learningStep,
-            stability,
-            difficulty,
-            scheduledDays,
-          });
-
-          return updated ?? existing;
-        }
-
-        return existing;
+        return;
       }
 
-      return tx.orm.public.FlashcardProgress.create({
-        userId,
-        flashcardId,
-        nextReviewAt,
-        lastReviewedAt,
-        state,
-        learningStep,
-        stability,
-        difficulty,
-        scheduledDays,
-        legacyIntervalDays,
-        legacyEaseFactor,
-        repetitions,
-        lapses,
+      const clock = {
+        timeZone: user.timeZone,
+        rolloverHour: user.dayRolloverHour,
+      };
+      const today = dayNumber(new Date(), clock);
+      const settings = readFsrsSettings(createFsrsSettingsSnapshot(preset));
+      const firstDay = Math.max(
+        ...reviews.flatMap(({ answers }) =>
+          answers.map(({ daysAgo }) => daysAgo),
+        ),
+      );
+      const session = await tx.orm.public.StudySession.create({
+        userId: user.id,
+        studySetId,
+        mode: "spaced_repetition",
+        startedAt: dayStart(today - firstDay, clock),
+        endedAt: null,
+        cancelledAt: null,
+        fsrsSettings: createFsrsSettingsSnapshot(preset),
+        studyPresetId: preset.id,
+        timeZone: user.timeZone,
+        dayRolloverHour: user.dayRolloverHour,
       });
+      const days = new Map<number, { new: number; review: number }>();
+
+      for (const [index, { flashcardId, answers }] of reviews.entries()) {
+        let card: Card = NEW_CARD;
+        let previous: { at: Date; dueAt: Date } | null = null;
+
+        for (const [step, { daysAgo, rating }] of answers.entries()) {
+          const day = today - daysAgo;
+          // A few minutes apart, just after the day started.
+          const at = new Date(
+            dayStart(day, clock).getTime() + (step * 12 + index + 1) * 60_000,
+          );
+          const elapsedDays = previous ? day - dayNumber(previous.at, clock) : 0;
+          const outcome: Outcome = nextOutcomes(
+            card,
+            elapsedDays,
+            settings,
+            null,
+          )[rating];
+          const { interval } = outcome;
+          const { dueAt } = dueAfter(interval, at, clock, 0);
+          const memory = savedMemory(outcome.card.memory);
+          const key = {
+            studySessionId: session.id,
+            flashcardId,
+            questionSide: "front" as const,
+          };
+          await tx.orm.public.StudyAttempt.create({
+            ...key,
+            isCorrect: rating !== "again",
+            rating,
+            reviewStateBefore: card.state,
+            reviewStateAfter: outcome.card.state,
+            learningStepBefore: card.learningStep,
+            learningStepAfter: outcome.card.learningStep,
+            elapsedDays,
+            previousScheduledDays: card.scheduledDays,
+            scheduledDays: outcome.card.scheduledDays,
+            scheduledIntervalSeconds:
+              "seconds" in interval ? interval.seconds : null,
+            previousReviewedAt: previous?.at ?? null,
+            previousDueAt: previous?.dueAt ?? null,
+            nextDueAt: dueAt,
+            previousStability: card.memory?.stability ?? null,
+            stability: memory.stability,
+            previousDifficulty: card.memory?.difficulty ?? null,
+            difficulty: memory.difficulty,
+            responseTimeMs: 3200,
+            answeredAt: at,
+          });
+
+          const counts = days.get(day) ?? { new: 0, review: 0 };
+          if (card.state === "new") {
+            counts.new += 1;
+          } else if (card.state === "review") {
+            counts.review += 1;
+          }
+          days.set(day, counts);
+
+          card = { ...outcome.card, memory };
+          previous = { at, dueAt };
+          if (step === answers.length - 1) {
+            await tx.orm.public.FsrsCard.create({
+              ...key,
+              state: outcome.card.state,
+              learningStep: outcome.card.learningStep,
+              ...memory,
+              dueAt,
+              lastReviewedAt: at,
+              scheduledDays: outcome.card.scheduledDays,
+              repetitions: answers.length,
+              lapses: outcome.card.lapses,
+            });
+          }
+        }
+      }
+
+      for (const [day, counts] of days) {
+        await tx.orm.public.FsrsDay.create({
+          studySessionId: session.id,
+          dayStartsAt: dayStart(day, clock),
+          newStudied: counts.new,
+          reviewsStudied: counts.review,
+        });
+      }
     }
 
     const owner = await ensureUser("demo@memleak.local", "Demo Owner");
@@ -686,36 +770,30 @@ async function addRecords(passwordHash: string, savedFiles: string[]) {
       },
     );
 
-    await ensureProgress(
-      owner.id,
-      sharedCards[0]!.id,
-      new Date("2026-12-28T09:02:00.000Z"),
-      new Date("2026-12-21T09:02:00.000Z"),
-      "review",
-      null,
-      6.5,
-      4.1,
-      7,
-      7,
-      2.5,
-      3,
-      0,
-    );
-    await ensureProgress(
-      owner.id,
-      sharedCards[1]!.id,
-      new Date("2026-12-21T09:14:00.000Z"),
-      new Date("2026-12-21T09:04:00.000Z"),
-      "relearning",
-      0,
-      3.5,
-      7.2,
-      0,
-      1,
-      2.3,
-      0,
-      1,
-    );
+    // Two cards to review, one in learning and one in relearning; the other
+    // four are still new.
+    const [apple, house, sun, tree] = pictureCards.map(({ id }) => id) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const learned = (daysAgo: number): { daysAgo: number; rating: Rating }[] => [
+      { daysAgo, rating: "good" },
+      { daysAgo, rating: "good" },
+    ];
+    await ensureActiveFsrsSession(owner, pictureSet.id, ownerPreset, [
+      { flashcardId: apple, answers: learned(5) },
+      {
+        flashcardId: house,
+        answers: [...learned(9), { daysAgo: 6, rating: "hard" }],
+      },
+      {
+        flashcardId: sun,
+        answers: [...learned(4), { daysAgo: 0, rating: "again" }],
+      },
+      { flashcardId: tree, answers: [{ daysAgo: 0, rating: "good" }] },
+    ]);
   });
 }
 

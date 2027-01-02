@@ -70,7 +70,6 @@ model User {
   pinnedStudySets      StudySetPin[]
   studyPresets         StudyPreset[]       @relation("StudyPresetOwner")
   studySessions        StudySession[]
-  flashcardProgress    FlashcardProgress[]
 
   @@map("users")
 }
@@ -153,9 +152,9 @@ model Flashcard {
   studySet   StudySet            @relation(fields: [studySetId], references: [id], onDelete: Cascade)
   images     FlashcardImage[]
   attempts   StudyAttempt[]
-  progress   FlashcardProgress[]
   normalSessionCards NormalSessionCard[]
   normalRoundCards   NormalRoundCard[]
+  fsrsCards          FsrsCard[]
 
   @@index([studySetId, position])
   @@map("flashcards")
@@ -227,8 +226,12 @@ model StudySession {
   attempts        StudyAttempt[]
   normalCards     NormalSessionCard[]
   normalRounds    NormalRound[]
+  fsrsCards       FsrsCard[]
+  fsrsDays        FsrsDay[]
 
   @@index([userId, startedAt])
+  /// A set has one active FSRS session for each user, like a deck in Anki.
+  @@index([userId, studySetId], unique: true, where: sql`((mode = 'spaced_repetition'::text) AND (ended_at IS NULL))`, name: "study_sessions_active_fsrs")
   @@index([studyPresetId])
   @@map("study_sessions")
 }
@@ -239,7 +242,9 @@ model StudyAttempt {
   flashcardId              Int                @map("flashcard_id")
   isCorrect                Boolean            @map("is_correct")
   game                     StudyGame          @default(FLASHCARDS)
+  /// The fields below, up to difficulty, are only filled in by FSRS sessions.
   rating                   StudyReviewRating?
+  questionSide             FlashcardSide?     @map("question_side")
   reviewStateBefore        StudyCardState?    @map("review_state_before")
   reviewStateAfter         StudyCardState?    @map("review_state_after")
   learningStepBefore       Int?               @map("learning_step_before")
@@ -248,6 +253,7 @@ model StudyAttempt {
   previousScheduledDays    Int?               @map("previous_scheduled_days")
   scheduledDays            Int?               @map("scheduled_days")
   scheduledIntervalSeconds Int?               @map("scheduled_interval_seconds")
+  previousReviewedAt       DateTime?          @map("previous_reviewed_at")
   previousDueAt            DateTime?          @map("previous_due_at")
   nextDueAt                DateTime?          @map("next_due_at")
   previousStability        Float?             @map("previous_stability")
@@ -266,7 +272,7 @@ model StudyAttempt {
 }
 
 /// Credit of a flashcard in one session of the normal mode. A flashcard
-/// without a row has no credit yet. Unrelated to FlashcardProgress (FSRS).
+/// without a row has no credit yet. Unrelated to FsrsCard.
 model NormalSessionCard {
   studySessionId Int          @map("study_session_id")
   flashcardId    Int          @map("flashcard_id")
@@ -335,29 +341,50 @@ model StudyPreset {
   @@map("study_presets")
 }
 
-model FlashcardProgress {
-  userId             Int            @map("user_id")
-  flashcardId        Int            @map("flashcard_id")
-  nextReviewAt       DateTime       @default(now()) @onCreate(now()) @map("next_review_at")
-  lastReviewedAt     DateTime?      @map("last_reviewed_at")
-  state              StudyCardState @default(NEW)
-  learningStep       Int?           @map("learning_step")
-  stability          Float?
-  difficulty         Float?
-  scheduledDays      Int            @default(0) @map("scheduled_days")
-  /// Retained so existing SM-2 progress can be migrated without discarding its values.
-  legacyIntervalDays Int            @default(0) @map("interval_days")
-  /// Retained so existing SM-2 progress can be migrated without discarding its values.
-  legacyEaseFactor   Float          @default(2.5) @map("ease_factor")
-  repetitions        Int            @default(0)
-  lapses             Int            @default(0)
-  updatedAt          DateTime       @default(now()) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+/// Memory of a flashcard in one FSRS session, separate for each question side.
+/// A flashcard without a row is new.
+model FsrsCard {
+  studySessionId Int            @map("study_session_id")
+  flashcardId    Int            @map("flashcard_id")
+  questionSide   FlashcardSide  @map("question_side")
+  state          StudyCardState
+  /// Index of the current (re)learning step; null in the review state.
+  learningStep   Int?           @map("learning_step")
+  /// Days until the chance of recall falls to 90%.
+  stability      Float
+  /// From 1 (easy) to 10 (hard).
+  difficulty     Float
+  /// Start of the due day, or the exact time during learning within a day.
+  dueAt          DateTime       @map("due_at")
+  lastReviewedAt DateTime       @map("last_reviewed_at")
+  /// The last interval in days; 0 before the first one.
+  scheduledDays  Int            @default(0) @map("scheduled_days")
+  repetitions    Int            @default(0)
+  lapses         Int            @default(0)
 
-  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  flashcard          Flashcard      @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+  studySession   StudySession   @relation(fields: [studySessionId], references: [id], onDelete: Cascade, index: false)
+  flashcard      Flashcard      @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
 
-  @@id([userId, flashcardId])
-  @@index([userId, nextReviewAt])
-  @@index([userId, state, nextReviewAt])
-  @@map("flashcard_progress")
+  @@id([studySessionId, flashcardId, questionSide])
+  @@index([flashcardId])
+  @@map("fsrs_cards")
+}
+
+/// What was studied in an FSRS session on one day, and how much the daily
+/// limits were extended for that day only.
+model FsrsDay {
+  studySessionId  Int          @map("study_session_id")
+  dayStartsAt     DateTime     @map("day_starts_at")
+  newStudied      Int          @default(0) @map("new_studied")
+  /// Includes interdayStudied.
+  reviewsStudied  Int          @default(0) @map("reviews_studied")
+  /// Learning cards whose step ended on a later day than it began.
+  interdayStudied Int          @default(0) @map("interday_studied")
+  extraNew        Int          @default(0) @map("extra_new")
+  extraReviews    Int          @default(0) @map("extra_reviews")
+
+  studySession    StudySession @relation(fields: [studySessionId], references: [id], onDelete: Cascade, index: false)
+
+  @@id([studySessionId, dayStartsAt])
+  @@map("fsrs_days")
 }

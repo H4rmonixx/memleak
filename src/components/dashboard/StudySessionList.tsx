@@ -6,6 +6,8 @@ import {
   type CancelStudySessionState,
 } from "@/app/actions/study-sessions";
 import { ConfirmationModal } from "@/components/ConfirmationModal";
+import { EditFsrsSessionModal } from "@/components/dashboard/EditFsrsSessionModal";
+import { FsrsSessionCounts } from "@/components/dashboard/FsrsSessionCounts";
 import type { DashboardStudySession } from "@/components/dashboard/types";
 import { Select } from "@/components/Select";
 import { Button } from "@/components/ui/Button";
@@ -105,12 +107,13 @@ function ActiveSessionActions({
 }) {
   const sessionId = session.id;
   const [selected, setSelected] = useState<Partial<Play>>({});
-  // The quizzes only work in the normal mode for now.
-  const hasGames = session.mode === "normal";
+  const isFsrs = session.mode === "spaced_repetition";
   const play: Play = {
-    game: hasGames ? (selected.game ?? lastPlay.game) : "flashcards",
+    game: selected.game ?? lastPlay.game,
     direction: selected.direction ?? lastPlay.direction,
   };
+  const [showSettings, setShowSettings] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
   const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
   const [cancelState, cancelAction, cancelPending] = useActionState(
     async (previousState: CancelStudySessionState, formData: FormData) => {
@@ -125,10 +128,17 @@ function ActiveSessionActions({
 
   return (
     <div className="flex w-full flex-wrap items-center gap-2 pt-2">
+      {isFsrs && (
+        <FsrsSessionCounts
+          sessionId={sessionId}
+          direction={play.direction}
+          refreshKey={session}
+        />
+      )}
       <Select
         ariaLabel={`Game for session ${sessionId}`}
         value={play.game}
-        options={hasGames ? GAME_OPTIONS : GAME_OPTIONS.slice(0, 1)}
+        options={GAME_OPTIONS}
         onChange={(game) => setSelected((selected) => ({ ...selected, game }))}
         className="w-full sm:w-44"
       />
@@ -144,6 +154,18 @@ function ActiveSessionActions({
       <Button size="sm" onClick={() => onPlay(play)}>
         Play
       </Button>
+      {session.fsrsSettings && (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setSettingsSaved(false);
+            setShowSettings(true);
+          }}
+        >
+          Settings
+        </Button>
+      )}
       <form action={cancelAction} className="inline-flex">
         <input type="hidden" name="sessionId" value={sessionId} />
         <Button
@@ -157,7 +179,11 @@ function ActiveSessionActions({
         {showCancelConfirmation && (
           <ConfirmationModal
             title="Cancel study session?"
-            description="Are you sure you want to cancel this active study session? It will remain in history but will not count as completed."
+            description={
+              isFsrs
+                ? "All FSRS progress of this session will be deleted: a new session starts from the beginning. This cannot be undone. Your answers stay in History and Statistics."
+                : "Are you sure you want to cancel this active study session? It will remain in history but will not count as completed."
+            }
             confirmLabel="Yes, cancel"
             cancelLabel="No, keep it"
             confirmButtonType="submit"
@@ -168,6 +194,22 @@ function ActiveSessionActions({
           />
         )}
       </form>
+      {showSettings && session.fsrsSettings && (
+        <EditFsrsSessionModal
+          sessionId={sessionId}
+          settings={session.fsrsSettings}
+          onSaved={() => {
+            setShowSettings(false);
+            setSettingsSaved(true);
+          }}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
+      {settingsSaved && (
+        <p role="status" className="w-full text-xs text-emerald-700">
+          Settings saved.
+        </p>
+      )}
       {cancelState.error && !showCancelConfirmation && (
         <p role="alert" className="w-full text-xs text-rose-700">
           {cancelState.error}

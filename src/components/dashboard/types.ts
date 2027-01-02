@@ -1,3 +1,4 @@
+import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 import type { StudyMode } from "@/lib/study/modes";
 import type { GameStatistics } from "@/lib/study/statistics";
 
@@ -10,6 +11,8 @@ export type DashboardStudySession = {
   cancelledAt: string | null;
   /** Items learned so far; null for modes without such progress. */
   learnedCount: number | null;
+  /** Null for the normal mode. */
+  fsrsSettings: FsrsSessionSettings | null;
 };
 
 export type DashboardFriend = {

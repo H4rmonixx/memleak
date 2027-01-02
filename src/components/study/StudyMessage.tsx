@@ -1,4 +1,22 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { BackToDashboardLink } from "@/components/study/BackToDashboardLink";
+import type { SessionClosedReason } from "@/components/study/types";
+import { buttonStyles } from "@/components/ui/Button";
+
+const CLOSED_MESSAGES: Record<
+  SessionClosedReason,
+  { title: string; text: string }
+> = {
+  unavailable: {
+    title: "This study set is no longer available",
+    text: "It was deleted or is no longer shared with you.",
+  },
+  canceled: {
+    title: "This session was canceled",
+    text: "You can start a new one from the dashboard.",
+  },
+};
 
 /** A card shown instead of a flashcard, e.g. between rounds. */
 export function StudyMessage({
@@ -25,6 +43,45 @@ export function EmptyStudySetMessage({ backLink }: { backLink: ReactNode }) {
   return (
     <StudyMessage title="Nothing to study yet" actions={backLink}>
       <p>Add some items to this study set before starting a session.</p>
+    </StudyMessage>
+  );
+}
+
+export function SessionClosedMessage({
+  reason,
+}: {
+  reason: SessionClosedReason;
+}) {
+  const { title, text } = CLOSED_MESSAGES[reason];
+  return (
+    <StudyMessage title={title} actions={<BackToDashboardLink />}>
+      <p>{text}</p>
+    </StudyMessage>
+  );
+}
+
+/** In a multiple choice with a single answer. */
+export function NotEnoughChoicesMessage({
+  text,
+  flashcardsPath,
+}: {
+  text: string;
+  /** The same session with flashcards. */
+  flashcardsPath: string;
+}) {
+  return (
+    <StudyMessage
+      title="Not enough answers to choose from"
+      actions={
+        <Link href={flashcardsPath} className={buttonStyles()}>
+          Continue with flashcards
+        </Link>
+      }
+    >
+      <p>
+        “{text}” has no wrong answers. They come from the item’s own list and
+        from the other items in the set.
+      </p>
     </StudyMessage>
   );
 }

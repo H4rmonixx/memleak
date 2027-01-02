@@ -9,6 +9,7 @@ import type {
 import { canAccessStudySet } from "@/lib/authorization/study-sets";
 import type { CurrentUser } from "@/lib/auth/session";
 import { loadPage, type Page } from "@/lib/pagination";
+import { readFsrsSettings } from "@/lib/study/fsrs-settings";
 import { REQUIRED_CREDIT } from "@/lib/study/normal-session";
 import { db } from "@/prisma/db";
 
@@ -143,6 +144,7 @@ async function loadDetails(
         "startedAt",
         "endedAt",
         "cancelledAt",
+        "fsrsSettings",
       )
       .include("normalCards", (cards) =>
         cards.where((card) => card.credit.gte(REQUIRED_CREDIT)).count(),
@@ -169,6 +171,10 @@ async function loadDetails(
         ? dateFormat.format(session.cancelledAt)
         : null,
       learnedCount: session.mode === "normal" ? session.normalCards : null,
+      fsrsSettings:
+        session.mode === "spaced_repetition"
+          ? readFsrsSettings(session.fsrsSettings)
+          : null,
     });
     sessionsBySet.set(session.studySetId, sessions);
   }

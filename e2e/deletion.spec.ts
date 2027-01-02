@@ -26,7 +26,7 @@ function countCardRows(cardIds: number[]) {
       (select count(*)::int from normal_round_cards where flashcard_id = any($1)) as round_cards,
       (select count(*)::int from normal_session_cards where flashcard_id = any($1)) as session_cards,
       (select count(*)::int from study_attempts where flashcard_id = any($1)) as attempts,
-      (select count(*)::int from flashcard_progress where flashcard_id = any($1)) as progress,
+      (select count(*)::int from fsrs_cards where flashcard_id = any($1)) as fsrs_cards,
       (select count(*)::int from flashcard_images where flashcard_id = any($1)) as images`,
     [cardIds],
   );
@@ -100,12 +100,19 @@ test("deletes a set with everything that belongs to it", async ({
       [id],
     );
   }
-  await query("insert into flashcard_progress (user_id, flashcard_id) select u, c from unnest($1::int[]) u, unnest($2::int[]) c", [users, cardIds]);
+  await query(
+    `insert into fsrs_cards
+       (study_session_id, flashcard_id, question_side, state, stability, difficulty, due_at, last_reviewed_at)
+     select s.id, c.id, 'front', 'review', 2, 5, now(), now() from study_sessions s
+     join flashcards c on c.study_set_id = s.study_set_id where s.study_set_id = $1`,
+    [id],
+  );
+  await query("insert into fsrs_days (study_session_id, day_starts_at) select id, now() from study_sessions where study_set_id = $1", [id]);
   expect(await query(COUNT_SET_ROWS, [id])).toEqual([
     { cards: 2, sessions: 2, rounds: 2, shares: 1, pins: 1 },
   ]);
   expect(await countCardRows(cardIds)).toEqual([
-    { round_cards: 4, session_cards: 4, attempts: 4, progress: 4, images: 1 },
+    { round_cards: 4, session_cards: 4, attempts: 4, fsrs_cards: 4, images: 1 },
   ]);
 
   await page.getByRole("button", { name: "Delete set" }).click();
@@ -125,7 +132,7 @@ test("deletes a set with everything that belongs to it", async ({
     { cards: 0, sessions: 0, rounds: 0, shares: 0, pins: 0 },
   ]);
   expect(await countCardRows(cardIds)).toEqual([
-    { round_cards: 0, session_cards: 0, attempts: 0, progress: 0, images: 0 },
+    { round_cards: 0, session_cards: 0, attempts: 0, fsrs_cards: 0, images: 0 },
   ]);
   expect(await Promise.all(files.map(exists))).toEqual([false, false]);
 });

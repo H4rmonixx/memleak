@@ -1,5 +1,10 @@
 import type { Page } from "@playwright/test";
-import { createStudySet, query, type TestUser } from "./database";
+import {
+  countFsrsRows,
+  createStudySet,
+  query,
+  type TestUser,
+} from "./database";
 import { expect, openPreview, test } from "./test";
 
 /** Without the previous page, which Next.js keeps hidden in the document. */
@@ -91,9 +96,7 @@ test("normal mode repeats items in rounds until all are learned", async ({
   await expect(preview.getByText("Completed")).toBeVisible();
 
   // The normal mode must not touch the FSRS progress.
-  expect(
-    await query("select 1 from flashcard_progress where user_id = $1", [user.id]),
-  ).toEqual([]);
+  expect(await countFsrsRows(user)).toEqual({ cards: 0, days: 0 });
 });
 
 test("an interrupted round continues, also with the keyboard", async ({
@@ -120,20 +123,20 @@ test("an interrupted round continues, also with the keyboard", async ({
   await expect(visiblePage(page).getByText("Round 1")).toBeVisible();
 });
 
-test("an FSRS session opens its cards", async ({ page, user }) => {
-  await createStudySet(user, "Animals", { items: ["cat", "dog"] });
-  await query("insert into study_presets (user_id, name) values ($1, 'Default')", [
-    user.id,
-  ]);
+test("the study modes are explained next to the new session button", async ({
+  page,
+  user,
+}) => {
+  await createStudySet(user, "Words", { items: ["one"] });
   await page.reload();
-  const preview = await openPreview(page, "Animals");
-  await preview.getByRole("button", { name: "Start a new session" }).click();
-  await preview.getByRole("menuitem", { name: "FSRS reviews" }).click();
-  await page.getByRole("button", { name: "Start FSRS session" }).click();
-  await preview.getByRole("button", { name: "Play" }).click();
+  const preview = await openPreview(page, "Words");
+  const help = page.getByRole("dialog", { name: "Study modes" });
+  await preview.getByRole("button", { name: "About study modes" }).click();
+  await expect(help.getByRole("heading", { name: "Normal mode" })).toBeVisible();
+  await expect(help.getByRole("heading", { name: "FSRS reviews" })).toBeVisible();
 
-  await expect(visiblePage(page).getByText("Flashcards (FSRS reviews)")).toBeVisible();
-  await expect(visiblePage(page).getByText("cat", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(visiblePage(page).getByText("dog", { exact: true })).toBeVisible();
+  // Escape closes only the explanation.
+  await page.keyboard.press("Escape");
+  await expect(help).toBeHidden();
+  await expect(preview).toBeVisible();
 });

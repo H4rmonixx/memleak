@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseFsrsSessionSettings } from "./fsrs-settings";
+import {
+  DEFAULT_FSRS_SESSION_SETTINGS,
+  parseFsrsSessionSettings,
+  readFsrsSettings,
+} from "./fsrs-settings";
 
 function createFormData(overrides: Record<string, string> = {}) {
   const values = {
@@ -54,5 +58,33 @@ test("accepts empty learning steps and rejects invalid settings", () => {
   assert.equal(
     parseFsrsSessionSettings(createFormData({ newCardsPerDay: "-1" })),
     null,
+  );
+});
+
+test("reads saved settings and replaces missing ones with the defaults", () => {
+  for (const saved of [null, undefined, "text", {}]) {
+    assert.deepEqual(readFsrsSettings(saved), DEFAULT_FSRS_SESSION_SETTINGS);
+  }
+  const parameters = Array.from({ length: 21 }, (_, index) => index);
+  assert.deepEqual(
+    readFsrsSettings({
+      desiredRetention: 0.8,
+      learningStepsSeconds: [],
+      relearningStepsSeconds: "600",
+      newCardsPerDay: 0,
+      fsrsParameters: parameters,
+    }),
+    {
+      ...DEFAULT_FSRS_SESSION_SETTINGS,
+      desiredRetention: 0.8,
+      learningStepsSeconds: [],
+      newCardsPerDay: 0,
+      parameters,
+    },
+  );
+  // An incomplete list would give wrong intervals.
+  assert.equal(
+    readFsrsSettings({ fsrsParameters: [1, 2, 3] }).parameters,
+    undefined,
   );
 });

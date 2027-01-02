@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
+  countFsrsRows,
   createSession,
   createStudySet,
   createUser,
@@ -110,7 +111,7 @@ test("multiple choice: a whole session, with one mistake", async ({
   const attempts = await readAttempts(user);
   expect(attempts).toHaveLength(13);
   expect(new Set(attempts.map(({ game }) => game))).toEqual(new Set(["multiple_choice"]));
-  expect(await query("select 1 from flashcard_progress where user_id = $1", [user.id])).toEqual([]);
+  expect(await countFsrsRows(user)).toEqual({ cards: 0, days: 0 });
 });
 
 test("typing: right answers, typos and answers to other items", async ({
@@ -228,23 +229,15 @@ test("the game is chosen at every play, remembered and shares points", async ({
   await expect(page.getByText("Correct!")).toBeVisible();
   expect(await readCredits(user)).toEqual({ [word]: 1, [expected]: 1 });
 
-  // An FSRS session has only flashcards and does not change the chosen game.
+  // An FSRS session has the same games and remembers the same choice.
   await createSession(user, studySet.id, "spaced_repetition");
   await page.goto("/dashboard");
   await openPreview(page, "Words");
   const fsrs = preview.getByRole("listitem").filter({ hasText: "FSRS reviews" });
-  await expect(fsrs.getByRole("combobox", { name: /^Game for/ })).toHaveText("Flashcards");
+  await expect(fsrs.getByRole("combobox", { name: /^Game for/ })).toHaveText("Type the answer");
   await fsrs.getByRole("button", { name: "Play" }).click();
-  await expect(page).toHaveURL(/\/flashcards\?direction=reverse$/);
+  await expect(page).toHaveURL(/\/type-answer\?direction=reverse$/);
   await readQuestion(page, ["dom"]);
-  await page.goto("/dashboard");
-  await openPreview(page, "Words");
-  await expect(
-    preview
-      .getByRole("listitem")
-      .filter({ hasText: "Normal mode" })
-      .getByRole("combobox", { name: /^Game for/ }),
-  ).toHaveText("Type the answer");
 });
 
 test("flashcards and choices work from the answer to the prompt", async ({
@@ -368,7 +361,8 @@ test("addresses: FSRS sessions, old titles and unknown games", async ({
   const { studySet, session } = await createWords(user);
   const fsrs = await createSession(user, studySet.id, "spaced_repetition");
   await page.goto(`${fsrs}/type-answer?direction=mixed`);
-  await expect(page).toHaveURL(`${fsrs}/flashcards?direction=mixed`);
+  await expect(page).toHaveURL(`${fsrs}/type-answer?direction=mixed`);
+  await readQuestion(page, ["house"]);
 
   await page.goto(`${session.replace("words", "old-title")}/type-answer?direction=reverse`);
   await expect(page).toHaveURL(`${session}/type-answer?direction=reverse`);
@@ -493,7 +487,8 @@ test("typing: the browser does not get the answer in advance", async ({
     const word = await readWord(page);
     const data = (await Promise.all(received)).join("");
     expect(data).toContain(word);
-    expect(data).not.toContain(WORDS[word]);
+    // As a whole word: random file names and ids can contain "dom".
+    expect(data).not.toMatch(new RegExp(`(?<![\\w-])${WORDS[word]}(?![\\w-])`));
     await button(page, "Don’t know").click();
     await button(page, "Next").click();
   }

@@ -8,16 +8,20 @@
       "model": "FlashcardImage",
       "namespace": "public"
     },
-    "flashcard_progress": {
-      "model": "FlashcardProgress",
-      "namespace": "public"
-    },
     "flashcards": {
       "model": "Flashcard",
       "namespace": "public"
     },
     "friendships": {
       "model": "Friendship",
+      "namespace": "public"
+    },
+    "fsrs_cards": {
+      "model": "FsrsCard",
+      "namespace": "public"
+    },
+    "fsrs_days": {
+      "model": "FsrsDay",
       "namespace": "public"
     },
     "login_attempt_counters": {
@@ -274,6 +278,21 @@
                   "namespace": "public"
                 }
               },
+              "fsrsCards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flashcardId"
+                  ]
+                },
+                "to": {
+                  "model": "FsrsCard",
+                  "namespace": "public"
+                }
+              },
               "images": {
                 "cardinality": "1:N",
                 "on": {
@@ -316,21 +335,6 @@
                 },
                 "to": {
                   "model": "NormalSessionCard",
-                  "namespace": "public"
-                }
-              },
-              "progress": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "flashcardId"
-                  ]
-                },
-                "to": {
-                  "model": "FlashcardProgress",
                   "namespace": "public"
                 }
               },
@@ -505,205 +509,6 @@
               "table": "flashcard_images"
             }
           },
-          "FlashcardProgress": {
-            "fields": {
-              "difficulty": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/float8@1",
-                  "kind": "scalar"
-                }
-              },
-              "flashcardId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "lapses": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "lastReviewedAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "learningStep": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "legacyEaseFactor": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/float8@1",
-                  "kind": "scalar"
-                }
-              },
-              "legacyIntervalDays": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "nextReviewAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "repetitions": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "scheduledDays": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "stability": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/float8@1",
-                  "kind": "scalar"
-                }
-              },
-              "state": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "StudyCardState",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "userId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "flashcard": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "flashcardId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Flashcard",
-                  "namespace": "public"
-                }
-              },
-              "user": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "difficulty": {
-                  "column": "difficulty"
-                },
-                "flashcardId": {
-                  "column": "flashcard_id"
-                },
-                "lapses": {
-                  "column": "lapses"
-                },
-                "lastReviewedAt": {
-                  "column": "last_reviewed_at"
-                },
-                "learningStep": {
-                  "column": "learning_step"
-                },
-                "legacyEaseFactor": {
-                  "column": "ease_factor"
-                },
-                "legacyIntervalDays": {
-                  "column": "interval_days"
-                },
-                "nextReviewAt": {
-                  "column": "next_review_at"
-                },
-                "repetitions": {
-                  "column": "repetitions"
-                },
-                "scheduledDays": {
-                  "column": "scheduled_days"
-                },
-                "stability": {
-                  "column": "stability"
-                },
-                "state": {
-                  "column": "state"
-                },
-                "updatedAt": {
-                  "column": "updated_at"
-                },
-                "userId": {
-                  "column": "user_id"
-                }
-              },
-              "namespaceId": "public",
-              "table": "flashcard_progress"
-            }
-          },
           "Friendship": {
             "fields": {
               "createdAt": {
@@ -779,6 +584,289 @@
               },
               "namespaceId": "public",
               "table": "friendships"
+            }
+          },
+          "FsrsCard": {
+            "fields": {
+              "difficulty": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "dueAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "flashcardId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "lapses": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastReviewedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "learningStep": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "questionSide": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "FlashcardSide",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "repetitions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "scheduledDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "stability": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "state": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StudyCardState",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "studySessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "flashcard": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flashcardId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flashcard",
+                  "namespace": "public"
+                }
+              },
+              "studySession": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studySessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StudySession",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "difficulty": {
+                  "column": "difficulty"
+                },
+                "dueAt": {
+                  "column": "due_at"
+                },
+                "flashcardId": {
+                  "column": "flashcard_id"
+                },
+                "lapses": {
+                  "column": "lapses"
+                },
+                "lastReviewedAt": {
+                  "column": "last_reviewed_at"
+                },
+                "learningStep": {
+                  "column": "learning_step"
+                },
+                "questionSide": {
+                  "column": "question_side"
+                },
+                "repetitions": {
+                  "column": "repetitions"
+                },
+                "scheduledDays": {
+                  "column": "scheduled_days"
+                },
+                "stability": {
+                  "column": "stability"
+                },
+                "state": {
+                  "column": "state"
+                },
+                "studySessionId": {
+                  "column": "study_session_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "fsrs_cards"
+            }
+          },
+          "FsrsDay": {
+            "fields": {
+              "dayStartsAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "extraNew": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "extraReviews": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "interdayStudied": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "newStudied": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewsStudied": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "studySessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "studySession": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "studySessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StudySession",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "dayStartsAt": {
+                  "column": "day_starts_at"
+                },
+                "extraNew": {
+                  "column": "extra_new"
+                },
+                "extraReviews": {
+                  "column": "extra_reviews"
+                },
+                "interdayStudied": {
+                  "column": "interday_studied"
+                },
+                "newStudied": {
+                  "column": "new_studied"
+                },
+                "reviewsStudied": {
+                  "column": "reviews_studied"
+                },
+                "studySessionId": {
+                  "column": "study_session_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "fsrs_days"
             }
           },
           "LoginAttemptCounter": {
@@ -1293,6 +1381,16 @@
                   }
                 }
               },
+              "previousReviewedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "previousScheduledDays": {
                 "nullable": true,
                 "type": {
@@ -1305,6 +1403,19 @@
                 "type": {
                   "codecId": "pg/float8@1",
                   "kind": "scalar"
+                }
+              },
+              "questionSide": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "FlashcardSide",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "rating": {
@@ -1454,11 +1565,17 @@
                 "previousDueAt": {
                   "column": "previous_due_at"
                 },
+                "previousReviewedAt": {
+                  "column": "previous_reviewed_at"
+                },
                 "previousScheduledDays": {
                   "column": "previous_scheduled_days"
                 },
                 "previousStability": {
                   "column": "previous_stability"
+                },
+                "questionSide": {
+                  "column": "question_side"
                 },
                 "rating": {
                   "column": "rating"
@@ -1791,6 +1908,36 @@
                 },
                 "to": {
                   "model": "StudyAttempt",
+                  "namespace": "public"
+                }
+              },
+              "fsrsCards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studySessionId"
+                  ]
+                },
+                "to": {
+                  "model": "FsrsCard",
+                  "namespace": "public"
+                }
+              },
+              "fsrsDays": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studySessionId"
+                  ]
+                },
+                "to": {
+                  "model": "FsrsDay",
                   "namespace": "public"
                 }
               },
@@ -2328,21 +2475,6 @@
               }
             },
             "relations": {
-              "flashcardProgress": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
-                },
-                "to": {
-                  "model": "FlashcardProgress",
-                  "namespace": "public"
-                }
-              },
               "initiatedFriendships": {
                 "cardinality": "1:N",
                 "on": {
@@ -2622,220 +2754,6 @@
                 }
               ]
             },
-            "flashcard_progress": {
-              "checks": [
-                {
-                  "expression": "\"state\" IN ('new', 'learning', 'review', 'relearning')",
-                  "name": "flashcard_progress_state_check_75024d8c",
-                  "prefix": "flashcard_progress_state_check"
-                }
-              ],
-              "columns": {
-                "difficulty": {
-                  "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
-                  "nullable": true
-                },
-                "ease_factor": {
-                  "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
-                  "default": {
-                    "kind": "literal",
-                    "value": 2.5
-                  },
-                  "nullable": false
-                },
-                "flashcard_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "interval_days": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "lapses": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "last_reviewed_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "learning_step": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": true
-                },
-                "next_review_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "repetitions": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "scheduled_days": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "stability": {
-                  "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
-                  "nullable": true
-                },
-                "state": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "new"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "StudyCardState",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "updated_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "user_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "flashcard_progress_flashcard_id_idx_7e7e4f48"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "flashcard_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "flashcard_progress"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "flashcards"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "flashcard_progress_user_id_idx_6c952402"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "user_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "flashcard_progress"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "users"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "flashcard_id"
-                  ],
-                  "name": "flashcard_progress_flashcard_id_idx_7e7e4f48",
-                  "prefix": "flashcard_progress_flashcard_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "user_id"
-                  ],
-                  "name": "flashcard_progress_user_id_idx_6c952402",
-                  "prefix": "flashcard_progress_user_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "user_id",
-                    "next_review_at"
-                  ],
-                  "name": "flashcard_progress_user_id_next_review_at_idx_8ea0b1b0",
-                  "prefix": "flashcard_progress_user_id_next_review_at_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "user_id",
-                    "state",
-                    "next_review_at"
-                  ],
-                  "name": "flashcard_progress_user_id_state_next_review_at_idx_487b9c57",
-                  "prefix": "flashcard_progress_user_id_state_next_review_at_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "user_id",
-                  "flashcard_id"
-                ]
-              },
-              "uniques": []
-            },
             "flashcards": {
               "checks": [
                 {
@@ -3081,6 +2999,258 @@
                 "columns": [
                   "user_id",
                   "friend_id"
+                ]
+              },
+              "uniques": []
+            },
+            "fsrs_cards": {
+              "checks": [
+                {
+                  "expression": "\"question_side\" IN ('front', 'back')",
+                  "name": "fsrs_cards_question_side_check_e26b95d1",
+                  "prefix": "fsrs_cards_question_side_check"
+                },
+                {
+                  "expression": "\"state\" IN ('new', 'learning', 'review', 'relearning')",
+                  "name": "fsrs_cards_state_check_75024d8c",
+                  "prefix": "fsrs_cards_state_check"
+                }
+              ],
+              "columns": {
+                "difficulty": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": false
+                },
+                "due_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "flashcard_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "lapses": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "last_reviewed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "learning_step": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "question_side": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "FlashcardSide",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "repetitions": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "scheduled_days": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "stability": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": false
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StudyCardState",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "study_session_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "fsrs_cards_flashcard_id_idx_7e7e4f48"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "flashcard_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "fsrs_cards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "flashcards"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "study_session_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "fsrs_cards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "study_sessions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "flashcard_id"
+                  ],
+                  "name": "fsrs_cards_flashcard_id_idx_7e7e4f48",
+                  "prefix": "fsrs_cards_flashcard_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "study_session_id",
+                  "flashcard_id",
+                  "question_side"
+                ]
+              },
+              "uniques": []
+            },
+            "fsrs_days": {
+              "columns": {
+                "day_starts_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "extra_new": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "extra_reviews": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "interday_studied": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "new_studied": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "reviews_studied": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "study_session_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "study_session_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "fsrs_days"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "study_sessions"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "study_session_id",
+                  "day_starts_at"
                 ]
               },
               "uniques": []
@@ -3513,6 +3683,11 @@
                   "prefix": "study_attempts_game_check"
                 },
                 {
+                  "expression": "\"question_side\" IN ('front', 'back')",
+                  "name": "study_attempts_question_side_check_e26b95d1",
+                  "prefix": "study_attempts_question_side_check"
+                },
+                {
                   "expression": "\"rating\" IN ('again', 'hard', 'good', 'easy')",
                   "name": "study_attempts_rating_check_b87cc3d3",
                   "prefix": "study_attempts_rating_check"
@@ -3616,6 +3791,14 @@
                     "precision": 3
                   }
                 },
+                "previous_reviewed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "previous_scheduled_days": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -3625,6 +3808,17 @@
                   "codecId": "pg/float8@1",
                   "dataType": "pg/float8",
                   "nullable": true
+                },
+                "question_side": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "FlashcardSide",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "rating": {
                   "codecId": "pg/text@1",
@@ -4125,6 +4319,16 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "user_id",
+                    "study_set_id"
+                  ],
+                  "name": "study_sessions_active_fsrs_23327d0c",
+                  "prefix": "study_sessions_active_fsrs",
+                  "unique": true,
+                  "where": "((mode = 'spaced_repetition'::text) AND (ended_at IS NULL))"
+                },
                 {
                   "columns": [
                     "study_preset_id"
@@ -4651,10 +4855,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c1443bcd0ef919086f7958c4cf4effe2a09363ab429fa7591c13a004f62bce3c"
+    "storageHash": "9e583610fc02b27608ef88f384364ded2e80156a9b08894e87f8cc5a635d4a34"
   },
   "execution": {
-    "executionHash": "0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354",
+    "executionHash": "15a0a71de5fbfa3f000115fdb4402fe843a72c8b3e98e77f94ee29a2d6fd542d",
     "mutations": {
       "defaults": [
         {
@@ -4668,41 +4872,6 @@
           "ref": {
             "entry": "flashcard_images",
             "field": "created_at",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "flashcard_progress",
-            "field": "next_review_at",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "flashcard_progress",
-            "field": "updated_at",
             "namespace": "public"
           }
         },

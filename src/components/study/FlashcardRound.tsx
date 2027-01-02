@@ -6,6 +6,7 @@ import { Credit } from "@/components/study/Credit";
 import { Flashcard } from "@/components/study/Flashcard";
 import {
   isSecondClick,
+  RoundProgress,
   STUDY_ACTION_STYLES,
   StudyPanel,
 } from "@/components/study/StudyPanel";
@@ -50,9 +51,13 @@ export function FlashcardRound({
 
   return (
     <StudyPanel
-      label={`Round ${round.number}`}
-      value={round.answeredCount}
-      total={round.totalCount}
+      header={
+        <RoundProgress
+          label={`Round ${round.number}`}
+          value={round.answeredCount}
+          total={round.totalCount}
+        />
+      }
       cardsBelow={round.totalCount - round.answeredCount - 1}
       error={error}
       actions={

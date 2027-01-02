@@ -4,16 +4,13 @@ import type {
   AnswerFeedback,
   NormalSessionState,
   SessionClosedReason,
-  StudyQuestion,
 } from "@/components/study/types";
 import { canAccessStudySet } from "@/lib/authorization/study-sets";
 import {
-  otherSide,
   questionSide,
   type Direction,
   type Game,
   type Play,
-  type Side,
 } from "@/lib/study/games";
 import {
   isLearned,
@@ -22,11 +19,11 @@ import {
   shuffle,
 } from "@/lib/study/normal-session";
 import {
-  buildAnswerKey,
-  buildChoices,
-  type AnswerKey,
-} from "@/lib/study/question";
-import { checkTypedAnswer } from "@/lib/study/typed-answer";
+  canAnswer,
+  checkAnswer,
+  loadQuestionItem,
+  toQuestion,
+} from "@/lib/study/study-question";
 import { db } from "@/prisma/db";
 
 type Client = Pick<typeof db, "orm">;
@@ -90,79 +87,20 @@ async function findCredit(
   return card?.credit ?? 0;
 }
 
-/** An item with everything needed to ask about it and to check the answer. */
-async function loadItem(
+/** The item to ask about in a round. */
+function loadItem(
   { studySetId }: ActiveSession,
   { game, direction }: Play,
   roundId: number,
   flashcardId: number,
 ) {
-  const [item, setItems] = await Promise.all([
-    db.orm.public.Flashcard
-      .where({ id: flashcardId, studySetId })
-      .select(
-        "id",
-        "front",
-        "back",
-        "acceptedAnswers",
-        "wrongAnswers",
-        "explanation",
-        "position",
-      )
-      .include("images", (images) =>
-        images.select("id", "side", "width", "height"),
-      )
-      .first(),
-    game === "flashcards"
-      ? []
-      : db.orm.public.Flashcard
-          .where({ studySetId })
-          .select("id", "front", "back")
-          .orderBy((flashcard) => flashcard.id.asc())
-          .all(),
-  ]);
-  if (!item) {
-    return null;
-  }
-
-  const side = questionSide(direction, roundId, flashcardId);
-  const key = buildAnswerKey(item, side, setItems);
-  return { item, side, key, choices: findChoices(key, roundId, flashcardId) };
-}
-
-type LoadedItem = NonNullable<Awaited<ReturnType<typeof loadItem>>>;
-
-function findChoices(key: AnswerKey, roundId: number, flashcardId: number) {
-  return buildChoices(key, `choices-${roundId}-${flashcardId}`);
-}
-
-function findImage({ item }: LoadedItem, side: Side) {
-  return item.images.find((image) => image.side === side) ?? null;
-}
-
-function toQuestion(
-  loaded: LoadedItem,
-  game: Game,
-  credit: number,
-): StudyQuestion {
-  const { item, side, choices } = loaded;
-  const base = { flashcardId: item.id, credit, side };
-
-  if (game === "flashcards") {
-    const { id, front, back, explanation, position, images } = item;
-    return {
-      ...base,
-      game,
-      card: { id, front, back, explanation, position, images },
-    };
-  }
-  return {
-    ...base,
+  return loadQuestionItem({
+    studySetId,
+    flashcardId,
     game,
-    text: item[side],
-    image: findImage(loaded, side),
-    choices: game === "multiple_choice" ? choices : [],
-  };
+    side: questionSide(direction, roundId, flashcardId),
+    choicesSeed: `choices-${roundId}-${flashcardId}`,
+  });
 }
 
 export async function loadNormalSession(
@@ -209,7 +147,7 @@ export async function loadNormalSession(
     ? {
         ...state,
         status: "round",
-        current: toQuestion(item, play.game, credit),
+        current: { ...toQuestion(item, play.game), credit },
       }
     : { ...state, status: "ready" };
 }
@@ -433,28 +371,15 @@ export async function answerQuestion(
   if (
     !loaded ||
     // The owner has just changed the answers: they are shown again.
-    (play.game === "multiple_choice" &&
-      answer !== null &&
-      !loaded.choices.includes(answer))
+    !canAnswer(loaded, play.game, answer)
   ) {
     return { state, feedback: null };
   }
 
-  const { item, side, key } = loaded;
-  const result =
-    play.game === "multiple_choice"
-      ? {
-          verdict:
-            answer === key.correct[0] ? ("correct" as const) : ("wrong" as const),
-          expected: key.correct[0]!,
-        }
-      : checkTypedAnswer(answer ?? "", {
-          correct: key.correct,
-          incorrect: [...key.wrong, ...key.others],
-        });
+  const feedback = checkAnswer(loaded, play.game, answer);
   const isSaved =
     play.game === "multiple_choice" ||
-    result.verdict !== "wrong" ||
+    feedback.verdict !== "wrong" ||
     answer === null;
 
   return {
@@ -462,15 +387,9 @@ export async function answerQuestion(
       ? await answerCard(userId, sessionId, play, {
           roundId,
           flashcardId,
-          isCorrect: result.verdict !== "wrong",
+          isCorrect: feedback.verdict !== "wrong",
         })
       : state,
-    feedback: {
-      ...result,
-      answer,
-      explanation: item.explanation,
-      image: findImage(loaded, otherSide(side)),
-      isSaved,
-    },
+    feedback: { ...feedback, isSaved },
   };
 }

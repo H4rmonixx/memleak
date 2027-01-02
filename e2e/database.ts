@@ -96,6 +96,18 @@ export async function createStudySet(
   return { id, title, linkCode: row!.link_code };
 }
 
+/** Rows of the FSRS progress of a user, in all sessions. */
+export async function countFsrsRows(user: TestUser) {
+  const [counts] = await query<{ cards: number; days: number }>(
+    `select
+       (select count(*)::int from fsrs_cards where study_session_id = any(ids)) as cards,
+       (select count(*)::int from fsrs_days where study_session_id = any(ids)) as days
+     from (select array(select id from study_sessions where user_id = $1) as ids) s`,
+    [user.id],
+  );
+  return counts!;
+}
+
 /** Starts a session and returns its address, without the game at the end. */
 export async function createSession(
   user: TestUser,

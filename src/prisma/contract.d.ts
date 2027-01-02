@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c1443bcd0ef919086f7958c4cf4effe2a09363ab429fa7591c13a004f62bce3c'>;
+  StorageHashBase<'9e583610fc02b27608ef88f384364ded2e80156a9b08894e87f8cc5a635d4a34'>;
 export type ExecutionHash =
-  ExecutionHashBase<'0e45b7d424ea936386947e896691aea0a5484ee90cda8aeedb6d1d9d8c8dc354'>;
+  ExecutionHashBase<'15a0a71de5fbfa3f000115fdb4402fe843a72c8b3e98e77f94ee29a2d6fd542d'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -296,7 +296,11 @@ type FieldTypeOverrides = {
       readonly FlashcardImage: {
         readonly side: { readonly output: 'front' | 'back'; readonly input: 'front' | 'back' };
       };
-      readonly FlashcardProgress: {
+      readonly FsrsCard: {
+        readonly questionSide: {
+          readonly output: 'front' | 'back';
+          readonly input: 'front' | 'back';
+        };
         readonly state: {
           readonly output: 'new' | 'learning' | 'review' | 'relearning';
           readonly input: 'new' | 'learning' | 'review' | 'relearning';
@@ -306,6 +310,10 @@ type FieldTypeOverrides = {
         readonly game: {
           readonly output: 'flashcards' | 'multiple_choice' | 'type_answer';
           readonly input: 'flashcards' | 'multiple_choice' | 'type_answer';
+        };
+        readonly questionSide: {
+          readonly output: 'front' | 'back';
+          readonly input: 'front' | 'back';
         };
         readonly rating: {
           readonly output: 'again' | 'hard' | 'good' | 'easy';
@@ -353,7 +361,11 @@ type ColumnTypeOverrides = {
     readonly flashcard_images: {
       readonly side: { readonly output: 'front' | 'back'; readonly input: 'front' | 'back' };
     };
-    readonly flashcard_progress: {
+    readonly fsrs_cards: {
+      readonly question_side: {
+        readonly output: 'front' | 'back';
+        readonly input: 'front' | 'back';
+      };
       readonly state: {
         readonly output: 'new' | 'learning' | 'review' | 'relearning';
         readonly input: 'new' | 'learning' | 'review' | 'relearning';
@@ -363,6 +375,10 @@ type ColumnTypeOverrides = {
       readonly game: {
         readonly output: 'flashcards' | 'multiple_choice' | 'type_answer';
         readonly input: 'flashcards' | 'multiple_choice' | 'type_answer';
+      };
+      readonly question_side: {
+        readonly output: 'front' | 'back';
+        readonly input: 'front' | 'back';
       };
       readonly rating: {
         readonly output: 'again' | 'hard' | 'good' | 'easy';
@@ -416,13 +432,13 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Flashcard']['updatedAt'];
     wrongAnswers: FieldOutputTypes['public']['Flashcard']['wrongAnswers'];
     attempts: public_StudyAttempt[];
+    fsrsCards: public_FsrsCard[];
     images: public_FlashcardImage[];
     normalRoundCards: public_NormalRoundCard[];
     normalSessionCards: public_NormalSessionCard[];
-    progress: public_FlashcardProgress[];
     studySet: public_StudySet;
     readonly [RelationKeys]?:
-      'attempts' | 'images' | 'normalRoundCards' | 'normalSessionCards' | 'progress' | 'studySet';
+      'attempts' | 'fsrsCards' | 'images' | 'normalRoundCards' | 'normalSessionCards' | 'studySet';
   };
   export type public_FlashcardImage = {
     byteSize: FieldOutputTypes['public']['FlashcardImage']['byteSize'];
@@ -436,25 +452,6 @@ export namespace Models {
     flashcard: public_Flashcard;
     readonly [RelationKeys]?: 'flashcard';
   };
-  export type public_FlashcardProgress = {
-    difficulty: FieldOutputTypes['public']['FlashcardProgress']['difficulty'];
-    flashcardId: FieldOutputTypes['public']['FlashcardProgress']['flashcardId'];
-    lapses: FieldOutputTypes['public']['FlashcardProgress']['lapses'];
-    lastReviewedAt: FieldOutputTypes['public']['FlashcardProgress']['lastReviewedAt'];
-    learningStep: FieldOutputTypes['public']['FlashcardProgress']['learningStep'];
-    legacyEaseFactor: FieldOutputTypes['public']['FlashcardProgress']['legacyEaseFactor'];
-    legacyIntervalDays: FieldOutputTypes['public']['FlashcardProgress']['legacyIntervalDays'];
-    nextReviewAt: FieldOutputTypes['public']['FlashcardProgress']['nextReviewAt'];
-    repetitions: FieldOutputTypes['public']['FlashcardProgress']['repetitions'];
-    scheduledDays: FieldOutputTypes['public']['FlashcardProgress']['scheduledDays'];
-    stability: FieldOutputTypes['public']['FlashcardProgress']['stability'];
-    state: FieldOutputTypes['public']['FlashcardProgress']['state'];
-    updatedAt: FieldOutputTypes['public']['FlashcardProgress']['updatedAt'];
-    userId: FieldOutputTypes['public']['FlashcardProgress']['userId'];
-    flashcard: public_Flashcard;
-    user: public_User;
-    readonly [RelationKeys]?: 'flashcard' | 'user';
-  };
   export type public_Friendship = {
     createdAt: FieldOutputTypes['public']['Friendship']['createdAt'];
     friendId: FieldOutputTypes['public']['Friendship']['friendId'];
@@ -462,6 +459,34 @@ export namespace Models {
     friend: public_User;
     user: public_User;
     readonly [RelationKeys]?: 'friend' | 'user';
+  };
+  export type public_FsrsCard = {
+    difficulty: FieldOutputTypes['public']['FsrsCard']['difficulty'];
+    dueAt: FieldOutputTypes['public']['FsrsCard']['dueAt'];
+    flashcardId: FieldOutputTypes['public']['FsrsCard']['flashcardId'];
+    lapses: FieldOutputTypes['public']['FsrsCard']['lapses'];
+    lastReviewedAt: FieldOutputTypes['public']['FsrsCard']['lastReviewedAt'];
+    learningStep: FieldOutputTypes['public']['FsrsCard']['learningStep'];
+    questionSide: FieldOutputTypes['public']['FsrsCard']['questionSide'];
+    repetitions: FieldOutputTypes['public']['FsrsCard']['repetitions'];
+    scheduledDays: FieldOutputTypes['public']['FsrsCard']['scheduledDays'];
+    stability: FieldOutputTypes['public']['FsrsCard']['stability'];
+    state: FieldOutputTypes['public']['FsrsCard']['state'];
+    studySessionId: FieldOutputTypes['public']['FsrsCard']['studySessionId'];
+    flashcard: public_Flashcard;
+    studySession: public_StudySession;
+    readonly [RelationKeys]?: 'flashcard' | 'studySession';
+  };
+  export type public_FsrsDay = {
+    dayStartsAt: FieldOutputTypes['public']['FsrsDay']['dayStartsAt'];
+    extraNew: FieldOutputTypes['public']['FsrsDay']['extraNew'];
+    extraReviews: FieldOutputTypes['public']['FsrsDay']['extraReviews'];
+    interdayStudied: FieldOutputTypes['public']['FsrsDay']['interdayStudied'];
+    newStudied: FieldOutputTypes['public']['FsrsDay']['newStudied'];
+    reviewsStudied: FieldOutputTypes['public']['FsrsDay']['reviewsStudied'];
+    studySessionId: FieldOutputTypes['public']['FsrsDay']['studySessionId'];
+    studySession: public_StudySession;
+    readonly [RelationKeys]?: 'studySession';
   };
   export type public_LoginAttemptCounter = {
     attempts: FieldOutputTypes['public']['LoginAttemptCounter']['attempts'];
@@ -520,8 +545,10 @@ export namespace Models {
     nextDueAt: FieldOutputTypes['public']['StudyAttempt']['nextDueAt'];
     previousDifficulty: FieldOutputTypes['public']['StudyAttempt']['previousDifficulty'];
     previousDueAt: FieldOutputTypes['public']['StudyAttempt']['previousDueAt'];
+    previousReviewedAt: FieldOutputTypes['public']['StudyAttempt']['previousReviewedAt'];
     previousScheduledDays: FieldOutputTypes['public']['StudyAttempt']['previousScheduledDays'];
     previousStability: FieldOutputTypes['public']['StudyAttempt']['previousStability'];
+    questionSide: FieldOutputTypes['public']['StudyAttempt']['questionSide'];
     rating: FieldOutputTypes['public']['StudyAttempt']['rating'];
     responseTimeMs: FieldOutputTypes['public']['StudyAttempt']['responseTimeMs'];
     reviewStateAfter: FieldOutputTypes['public']['StudyAttempt']['reviewStateAfter'];
@@ -566,13 +593,22 @@ export namespace Models {
     timeZone: FieldOutputTypes['public']['StudySession']['timeZone'];
     userId: FieldOutputTypes['public']['StudySession']['userId'];
     attempts: public_StudyAttempt[];
+    fsrsCards: public_FsrsCard[];
+    fsrsDays: public_FsrsDay[];
     normalCards: public_NormalSessionCard[];
     normalRounds: public_NormalRound[];
     studyPreset: public_StudyPreset | null;
     studySet: public_StudySet;
     user: public_User;
     readonly [RelationKeys]?:
-      'attempts' | 'normalCards' | 'normalRounds' | 'studyPreset' | 'studySet' | 'user';
+      | 'attempts'
+      | 'fsrsCards'
+      | 'fsrsDays'
+      | 'normalCards'
+      | 'normalRounds'
+      | 'studyPreset'
+      | 'studySet'
+      | 'user';
   };
   export type public_StudySet = {
     createdAt: FieldOutputTypes['public']['StudySet']['createdAt'];
@@ -616,7 +652,6 @@ export namespace Models {
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     timeZone: FieldOutputTypes['public']['User']['timeZone'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
-    flashcardProgress: public_FlashcardProgress[];
     initiatedFriendships: public_Friendship[];
     loginSessions: public_LoginSession[];
     ownedStudySets: public_StudySet[];
@@ -626,7 +661,6 @@ export namespace Models {
     studySessions: public_StudySession[];
     studySetShares: public_StudySetShare[];
     readonly [RelationKeys]?:
-      | 'flashcardProgress'
       | 'initiatedFriendships'
       | 'loginSessions'
       | 'ownedStudySets'
@@ -642,8 +676,9 @@ export declare const models: {
   public: {
     Flashcard: Models.public_Flashcard;
     FlashcardImage: Models.public_FlashcardImage;
-    FlashcardProgress: Models.public_FlashcardProgress;
     Friendship: Models.public_Friendship;
+    FsrsCard: Models.public_FsrsCard;
+    FsrsDay: Models.public_FsrsDay;
     LoginAttemptCounter: Models.public_LoginAttemptCounter;
     LoginSession: Models.public_LoginSession;
     NormalRound: Models.public_NormalRound;
@@ -757,177 +792,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'flashcards';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly flashcard_progress: {
-              columns: {
-                readonly difficulty: {
-                  readonly dataType: 'pg/float8';
-                  readonly codecId: 'pg/float8@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly ease_factor: {
-                  readonly dataType: 'pg/float8';
-                  readonly codecId: 'pg/float8@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/float8@1', 2.5>;
-                  };
-                  readonly many: false;
-                };
-                readonly flashcard_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly interval_days: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
-                readonly lapses: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
-                readonly last_reviewed_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly learning_step: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly next_review_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly repetitions: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
-                readonly scheduled_days: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
-                readonly stability: {
-                  readonly dataType: 'pg/float8';
-                  readonly codecId: 'pg/float8@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly state: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'new'>;
-                  };
-                  readonly many: false;
-                };
-                readonly updated_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly user_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['user_id', 'flashcard_id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'flashcard_progress_flashcard_id_idx_7e7e4f48';
-                  readonly prefix: 'flashcard_progress_flashcard_id_idx';
-                  readonly columns: readonly ['flashcard_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'flashcard_progress_user_id_idx_6c952402';
-                  readonly prefix: 'flashcard_progress_user_id_idx';
-                  readonly columns: readonly ['user_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'flashcard_progress_user_id_next_review_at_idx_8ea0b1b0';
-                  readonly prefix: 'flashcard_progress_user_id_next_review_at_idx';
-                  readonly columns: readonly ['user_id', 'next_review_at'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'flashcard_progress_user_id_state_next_review_at_idx_487b9c57';
-                  readonly prefix: 'flashcard_progress_user_id_state_next_review_at_idx';
-                  readonly columns: readonly ['user_id', 'state', 'next_review_at'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'flashcard_progress';
-                    readonly columns: readonly ['flashcard_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'flashcards';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'flashcard_progress';
-                    readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1108,6 +972,218 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly fsrs_cards: {
+              columns: {
+                readonly difficulty: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly due_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly flashcard_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lapses: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly last_reviewed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly learning_step: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly question_side: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly repetitions: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly scheduled_days: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly stability: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly state: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly study_session_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['study_session_id', 'flashcard_id', 'question_side'];
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'fsrs_cards_flashcard_id_idx_7e7e4f48';
+                  readonly prefix: 'fsrs_cards_flashcard_id_idx';
+                  readonly columns: readonly ['flashcard_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'fsrs_cards';
+                    readonly columns: readonly ['flashcard_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'flashcards';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'fsrs_cards';
+                    readonly columns: readonly ['study_session_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'study_sessions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly fsrs_days: {
+              columns: {
+                readonly day_starts_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly extra_new: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly extra_reviews: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly interday_studied: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly new_studied: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly reviews_studied: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly study_session_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['study_session_id', 'day_starts_at'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'fsrs_days';
+                    readonly columns: readonly ['study_session_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'study_sessions';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1521,6 +1597,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly previous_reviewed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly previous_scheduled_days: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1530,6 +1613,12 @@ type ContractBase = Omit<
                 readonly previous_stability: {
                   readonly dataType: 'pg/float8';
                   readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly question_side: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -1876,6 +1965,13 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['link_code'] }];
               indexes: readonly [
+                {
+                  readonly name: 'study_sessions_active_fsrs_23327d0c';
+                  readonly prefix: 'study_sessions_active_fsrs';
+                  readonly columns: readonly ['user_id', 'study_set_id'];
+                  readonly where: "((mode = 'spaced_repetition'::text) AND (ended_at IS NULL))";
+                  readonly unique: true;
+                },
                 {
                   readonly name: 'study_sessions_study_preset_id_idx_056377e9';
                   readonly prefix: 'study_sessions_study_preset_id_idx';
@@ -2299,10 +2395,6 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FlashcardImage';
     };
-    readonly flashcard_progress: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'FlashcardProgress';
-    };
     readonly flashcards: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Flashcard';
@@ -2311,6 +2403,8 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Friendship';
     };
+    readonly fsrs_cards: { readonly namespace: 'public' & NamespaceId; readonly model: 'FsrsCard' };
+    readonly fsrs_days: { readonly namespace: 'public' & NamespaceId; readonly model: 'FsrsDay' };
     readonly login_attempt_counters: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LoginAttemptCounter';
@@ -2423,6 +2517,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['flashcardId'];
                 };
               };
+              readonly fsrsCards: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FsrsCard';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flashcardId'];
+                };
+              };
               readonly images: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2449,17 +2554,6 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'NormalSessionCard';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['flashcardId'];
-                };
-              };
-              readonly progress: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'FlashcardProgress';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2565,121 +2659,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly FlashcardProgress: {
-            readonly fields: {
-              readonly difficulty: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
-              };
-              readonly flashcardId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly lapses: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly lastReviewedAt: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly learningStep: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly legacyEaseFactor: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
-              };
-              readonly legacyIntervalDays: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly nextReviewAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly repetitions: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly scheduledDays: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly stability: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
-              };
-              readonly state: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-            };
-            readonly relations: {
-              readonly flashcard: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Flashcard';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['flashcardId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly user: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'flashcard_progress';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly difficulty: { readonly column: 'difficulty' };
-                readonly flashcardId: { readonly column: 'flashcard_id' };
-                readonly lapses: { readonly column: 'lapses' };
-                readonly lastReviewedAt: { readonly column: 'last_reviewed_at' };
-                readonly learningStep: { readonly column: 'learning_step' };
-                readonly legacyEaseFactor: { readonly column: 'ease_factor' };
-                readonly legacyIntervalDays: { readonly column: 'interval_days' };
-                readonly nextReviewAt: { readonly column: 'next_review_at' };
-                readonly repetitions: { readonly column: 'repetitions' };
-                readonly scheduledDays: { readonly column: 'scheduled_days' };
-                readonly stability: { readonly column: 'stability' };
-                readonly state: { readonly column: 'state' };
-                readonly updatedAt: { readonly column: 'updated_at' };
-                readonly userId: { readonly column: 'user_id' };
-              };
-            };
-          };
           readonly Friendship: {
             readonly fields: {
               readonly createdAt: {
@@ -2726,6 +2705,173 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly friendId: { readonly column: 'friend_id' };
                 readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly FsrsCard: {
+            readonly fields: {
+              readonly difficulty: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly dueAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly flashcardId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly lapses: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly lastReviewedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly learningStep: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly questionSide: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly repetitions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly scheduledDays: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly stability: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly state: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly studySessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly flashcard: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flashcard';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flashcardId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly studySession: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StudySession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studySessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'fsrs_cards';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly difficulty: { readonly column: 'difficulty' };
+                readonly dueAt: { readonly column: 'due_at' };
+                readonly flashcardId: { readonly column: 'flashcard_id' };
+                readonly lapses: { readonly column: 'lapses' };
+                readonly lastReviewedAt: { readonly column: 'last_reviewed_at' };
+                readonly learningStep: { readonly column: 'learning_step' };
+                readonly questionSide: { readonly column: 'question_side' };
+                readonly repetitions: { readonly column: 'repetitions' };
+                readonly scheduledDays: { readonly column: 'scheduled_days' };
+                readonly stability: { readonly column: 'stability' };
+                readonly state: { readonly column: 'state' };
+                readonly studySessionId: { readonly column: 'study_session_id' };
+              };
+            };
+          };
+          readonly FsrsDay: {
+            readonly fields: {
+              readonly dayStartsAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly extraNew: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly extraReviews: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly interdayStudied: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly newStudied: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reviewsStudied: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly studySessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly studySession: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'StudySession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['studySessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'fsrs_days';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly dayStartsAt: { readonly column: 'day_starts_at' };
+                readonly extraNew: { readonly column: 'extra_new' };
+                readonly extraReviews: { readonly column: 'extra_reviews' };
+                readonly interdayStudied: { readonly column: 'interday_studied' };
+                readonly newStudied: { readonly column: 'new_studied' };
+                readonly reviewsStudied: { readonly column: 'reviews_studied' };
+                readonly studySessionId: { readonly column: 'study_session_id' };
               };
             };
           };
@@ -3068,6 +3214,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly previousReviewedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly previousScheduledDays: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3075,6 +3229,10 @@ type ContractBase = Omit<
               readonly previousStability: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly questionSide: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly rating: {
                 readonly nullable: true;
@@ -3151,8 +3309,10 @@ type ContractBase = Omit<
                 readonly nextDueAt: { readonly column: 'next_due_at' };
                 readonly previousDifficulty: { readonly column: 'previous_difficulty' };
                 readonly previousDueAt: { readonly column: 'previous_due_at' };
+                readonly previousReviewedAt: { readonly column: 'previous_reviewed_at' };
                 readonly previousScheduledDays: { readonly column: 'previous_scheduled_days' };
                 readonly previousStability: { readonly column: 'previous_stability' };
+                readonly questionSide: { readonly column: 'question_side' };
                 readonly rating: { readonly column: 'rating' };
                 readonly responseTimeMs: { readonly column: 'response_time_ms' };
                 readonly reviewStateAfter: { readonly column: 'review_state_after' };
@@ -3341,6 +3501,28 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'StudyAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studySessionId'];
+                };
+              };
+              readonly fsrsCards: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FsrsCard';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studySessionId'];
+                };
+              };
+              readonly fsrsDays: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FsrsDay';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -3689,17 +3871,6 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly flashcardProgress: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'FlashcardProgress';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
-                };
-              };
               readonly initiatedFriendships: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3927,35 +4098,6 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'flashcard_images';
             readonly field: 'created_at';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'flashcard_progress';
-            readonly field: 'next_review_at';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'flashcard_progress';
-            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },
