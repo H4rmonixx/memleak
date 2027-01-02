@@ -43,7 +43,7 @@ Szczegóły bazy, kont przykładowych i rozwiązywania problemów opisuje [SEED.
 ## Struktura
 
 - `src/app` – strony, server actions (`actions`) i endpointy (`api`)
-- `src/components` – komponenty; wspólne elementy, takie jak `Button`, `Input` i `Modal`, są w `ui`
+- `src/components` – komponenty; wspólne elementy, takie jak `Button`, `Input` i `Modal`, są w `ui`, a reszta według miejsca: `dashboard`, `editor` (edytor zestawu) i `study` (sesja nauki)
 - `src/hooks` – hooki React
 - `src/lib` – logika: logowanie, uprawnienia, znajomi, nauka, zdjęcia
 - `src/prisma` – kontrakt bazy, klient i seed

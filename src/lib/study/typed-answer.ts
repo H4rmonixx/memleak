@@ -169,7 +169,7 @@ export function checkTypedAnswer(
     : { verdict: "typo", expected: mistyped };
 }
 
-export type TextPart = { text: string; isDifferent: boolean };
+type TextPart = { text: string; isDifferent: boolean };
 
 /** Splits a text into parts, marking the letters missing from the other one. */
 export function markDifferences(text: string, other: string): TextPart[] {

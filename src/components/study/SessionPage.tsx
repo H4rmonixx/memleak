@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { IllustratedMain } from "@/components/IllustratedMain";
+import { PageHeader } from "@/components/PageHeader";
 import { FlashcardGame } from "@/components/study/FlashcardGame";
 import { NormalSession } from "@/components/study/NormalSession";
 import { StudyHelp } from "@/components/study/StudyHelp";
@@ -14,6 +14,7 @@ import { requireCurrentUser } from "@/lib/auth/session";
 import { linkSegment, parseLinkCode, sessionPath } from "@/lib/links";
 import { redirectToCurrentPath } from "@/lib/redirectToCurrentPath";
 import { GAMES, isDirection, type Game } from "@/lib/study/games";
+import { STUDY_MODES } from "@/lib/study/modes";
 import { loadNormalSession } from "@/lib/study/normal-session-store";
 import { db } from "@/prisma/db";
 
@@ -94,36 +95,25 @@ async function SessionContent({
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-        <div className="min-w-0">
-          <h1 className="text-4xl font-bold tracking-tight wrap-anywhere text-slate-950 sm:text-5xl">
-            {title}
-          </h1>
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Dashboard", href: "/dashboard" },
-              {
-                label: <span className="wrap-anywhere">{title}</span>,
-              },
-              {
-                label: `${GAMES[game].label} (${isNormal ? "Normal mode" : "FSRS reviews"})`,
-              },
-            ]}
-            className="mt-2"
-          />
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <StudyHelp topic={isNormal ? game : "fsrs"} />
-          <Link
-            href="/dashboard"
-            className={buttonStyles({ variant: "secondary" })}
-          >
-            <LogOut aria-hidden="true" className="size-4" />
-            Exit session
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title={title}
+        breadcrumbs={[
+          { label: <span className="wrap-anywhere">{title}</span> },
+          { label: `${GAMES[game].label} (${STUDY_MODES[session.mode]})` },
+        ]}
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <StudyHelp topic={isNormal ? game : "fsrs"} />
+            <Link
+              href="/dashboard"
+              className={buttonStyles({ variant: "secondary" })}
+            >
+              <LogOut aria-hidden="true" className="size-4" />
+              Exit session
+            </Link>
+          </div>
+        }
+      />
 
       {isNormal ? (
         <NormalSession

@@ -1,11 +1,7 @@
 import "server-only";
 
+import type { DashboardFriend } from "@/components/dashboard/types";
 import { db } from "@/prisma/db";
-
-export type FriendSummary = {
-  id: number;
-  name: string | null;
-};
 
 export function canonicalFriendshipPair(
   firstUserId: number,
@@ -17,7 +13,7 @@ export function canonicalFriendshipPair(
   };
 }
 
-export async function listFriends(userId: number): Promise<FriendSummary[]> {
+export async function listFriends(userId: number): Promise<DashboardFriend[]> {
   const [initiated, received] = await Promise.all([
     db.orm.public.Friendship.where({ userId })
       .include("friend", (friend) => friend.select("id", "name"))
@@ -31,7 +27,7 @@ export async function listFriends(userId: number): Promise<FriendSummary[]> {
     ...initiated.map(({ friend }) => friend),
     ...received.map(({ user }) => user),
   ]
-    .filter((friend): friend is FriendSummary => friend !== null)
+    .filter((friend): friend is DashboardFriend => friend !== null)
     .sort((first, second) =>
       (first.name ?? "").localeCompare(second.name ?? "", "en-US"),
     );

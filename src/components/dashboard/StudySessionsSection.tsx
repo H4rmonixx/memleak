@@ -3,45 +3,26 @@
 import { useActionState, useState } from "react";
 import { Plus } from "lucide-react";
 import {
-  cancelStudySessionAction,
-  type CancelStudySessionState,
   createStudySessionAction,
   type CreateStudySessionState,
 } from "@/app/actions/study-sessions";
 import { DropdownButton } from "@/components/DropdownButton";
 import { CreateFsrsSessionModal } from "@/components/dashboard/CreateFsrsSessionModal";
-import { ConfirmationModal } from "@/components/ConfirmationModal";
-import { Select } from "@/components/Select";
 import { TabbedSection, type TabbedSectionTab } from "@/components/TabbedSection";
+import { StudySessionList } from "@/components/dashboard/StudySessionList";
 import { StudyStatistics } from "@/components/dashboard/StudyStatistics";
-import { countNoun } from "@/components/dashboard/countNoun";
 import type { DashboardStudySession } from "@/components/dashboard/types";
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
+import { countNoun } from "@/lib/countNoun";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
-import {
-  DIRECTIONS,
-  GAMES,
-  type Direction,
-  type Game,
-  type Play,
-} from "@/lib/study/games";
+import type { Play } from "@/lib/study/games";
 import { readLastPlay, saveLastPlay } from "@/lib/study/lastPlay";
-
-const GAME_OPTIONS = (Object.keys(GAMES) as Game[]).map((value) => ({
-  value,
-  label: GAMES[value].label,
-}));
-const DIRECTION_OPTIONS = (Object.keys(DIRECTIONS) as Direction[]).map(
-  (value) => ({ value, label: DIRECTIONS[value] }),
-);
+import { STUDY_MODES } from "@/lib/study/modes";
 
 const initialActionState: CreateStudySessionState = {
   error: null,
   studySetId: null,
 };
-
-const initialCancelState: CancelStudySessionState = { error: null };
 
 export function StudySessionsSection({
   studySetId,
@@ -130,7 +111,7 @@ export function StudySessionsSection({
   const sessionActionItems = [
     {
       id: "normal",
-      label: "Normal mode",
+      label: STUDY_MODES.normal,
       action: formAction,
       fields: [
         { name: "studySetId", value: String(studySetId) },
@@ -139,7 +120,7 @@ export function StudySessionsSection({
     },
     {
       id: "fsrs",
-      label: "FSRS reviews",
+      label: STUDY_MODES.spaced_repetition,
       onSelect: () => {
         setFsrsFormError(null);
         setFsrsModalOpen(true);
@@ -221,158 +202,5 @@ export function StudySessionsSection({
         />
       )}
     </section>
-  );
-}
-
-function StudySessionList({
-  sessions,
-  flashcardCount,
-  emptyMessage,
-  lastPlay,
-  onPlaySession,
-}: {
-  sessions: DashboardStudySession[];
-  flashcardCount: number;
-  emptyMessage: string;
-  lastPlay?: Play;
-  onPlaySession?: (session: DashboardStudySession, play: Play) => void;
-}) {
-  if (sessions.length === 0) {
-    return (
-      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-        {emptyMessage}
-      </p>
-    );
-  }
-
-  return (
-    <div className="max-h-72 overflow-y-auto overscroll-contain pr-1">
-      <ul className="space-y-2">
-        {sessions.map((session) => (
-          <li
-            key={session.id}
-            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-slate-200 px-4 py-3 text-sm"
-          >
-            <div>
-              <p className="font-medium text-slate-900">
-                {session.mode === "normal" ? "Normal mode" : "FSRS reviews"}
-              </p>
-              <p className="mt-1 text-slate-500">
-                Started: {session.startedAt}
-                {session.endedAt ? ` · Ended: ${session.endedAt}` : ""}
-              </p>
-              {!session.endedAt && session.learnedCount !== null && (
-                <p className="mt-1 font-medium text-violet-700">
-                  {session.learnedCount}/{flashcardCount} learned
-                </p>
-              )}
-            </div>
-            <span
-              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                session.endedAt
-                  ? "bg-slate-100 text-slate-600"
-                  : "bg-emerald-50 text-emerald-700"
-              }`}
-            >
-              {session.cancelledAt
-                ? "Canceled"
-                : session.endedAt
-                  ? "Completed"
-                  : "In progress"}
-            </span>
-            {!session.endedAt && lastPlay && onPlaySession && (
-              <ActiveSessionActions
-                session={session}
-                lastPlay={lastPlay}
-                onPlay={(play) => onPlaySession(session, play)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ActiveSessionActions({
-  session,
-  lastPlay,
-  onPlay,
-}: {
-  session: DashboardStudySession;
-  lastPlay: Play;
-  onPlay: (play: Play) => void;
-}) {
-  const sessionId = session.id;
-  const [selected, setSelected] = useState<Partial<Play>>({});
-  // The quizzes only work in the normal mode for now.
-  const hasGames = session.mode === "normal";
-  const play: Play = {
-    game: hasGames ? (selected.game ?? lastPlay.game) : "flashcards",
-    direction: selected.direction ?? lastPlay.direction,
-  };
-  const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
-  const [cancelState, cancelAction, cancelPending] = useActionState(
-    async (previousState: CancelStudySessionState, formData: FormData) => {
-      const result = await cancelStudySessionAction(previousState, formData);
-      if (!result.error) {
-        setShowCancelConfirmation(false);
-      }
-      return result;
-    },
-    initialCancelState,
-  );
-
-  return (
-    <div className="flex w-full flex-wrap items-center gap-2 pt-2">
-      <Select
-        ariaLabel={`Game for session ${sessionId}`}
-        value={play.game}
-        options={hasGames ? GAME_OPTIONS : GAME_OPTIONS.slice(0, 1)}
-        onChange={(game) => setSelected((selected) => ({ ...selected, game }))}
-        className="w-full sm:w-44"
-      />
-      <Select
-        ariaLabel={`Direction for session ${sessionId}`}
-        value={play.direction}
-        options={DIRECTION_OPTIONS}
-        onChange={(direction) =>
-          setSelected((selected) => ({ ...selected, direction }))
-        }
-        className="w-full sm:mr-auto sm:w-48"
-      />
-      <Button size="sm" onClick={() => onPlay(play)}>
-        Play
-      </Button>
-      <form action={cancelAction} className="inline-flex">
-        <input type="hidden" name="sessionId" value={sessionId} />
-        <Button
-          variant="dangerOutline"
-          size="sm"
-          onClick={() => setShowCancelConfirmation(true)}
-          disabled={cancelPending}
-        >
-          {cancelPending ? "Canceling…" : "Cancel"}
-        </Button>
-        {showCancelConfirmation && (
-          <ConfirmationModal
-            title="Cancel study session?"
-            description="Are you sure you want to cancel this active study session? It will remain in history but will not count as completed."
-            confirmLabel="Yes, cancel"
-            cancelLabel="No, keep it"
-            confirmButtonType="submit"
-            isPending={cancelPending}
-            error={cancelState.error}
-            variant="danger"
-            onCancel={() => setShowCancelConfirmation(false)}
-          />
-        )}
-      </form>
-      {cancelState.error && !showCancelConfirmation && (
-        <p role="alert" className="w-full text-xs text-rose-700">
-          {cancelState.error}
-        </p>
-      )}
-    </div>
   );
 }

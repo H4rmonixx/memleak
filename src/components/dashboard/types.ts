@@ -1,9 +1,10 @@
+import type { StudyMode } from "@/lib/study/modes";
 import type { GameStatistics } from "@/lib/study/statistics";
 
 export type DashboardStudySession = {
   id: number;
   linkCode: string;
-  mode: "normal" | "spaced_repetition";
+  mode: StudyMode;
   startedAt: string;
   endedAt: string | null;
   cancelledAt: string | null;
@@ -16,7 +17,7 @@ export type DashboardFriend = {
   name: string | null;
 };
 
-export type StudySetFlashcard = {
+type StudySetFlashcard = {
   id: number;
   front: string;
   back: string;
@@ -47,7 +48,6 @@ export type DashboardStudySet = {
   description: string | null;
   isPublic: boolean;
   ownership: "owned" | "shared" | "public";
-  sharedBy: string | null;
   creatorName: string | null;
   permission: "read" | "edit" | null;
   isPinned: boolean;

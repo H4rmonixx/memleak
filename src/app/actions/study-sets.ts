@@ -7,6 +7,7 @@ import {
   ownedStudySetQuery,
 } from "@/lib/authorization/study-sets";
 import { requireCurrentUser } from "@/lib/auth/session";
+import { countNoun } from "@/lib/countNoun";
 import {
   hasImageUpload,
   saveFlashcardWithImages,
@@ -27,8 +28,6 @@ import {
 } from "@/lib/study/study-set-validation";
 import { db } from "@/prisma/db";
 
-const EDITOR_ROUTE = "/(site)/edit/[set]";
-
 export type CreateStudySetState = {
   error: string | null;
 };
@@ -47,6 +46,16 @@ export type FlashcardActionState = StudySetActionState & {
   /** What the user typed, returned with an error because the form resets. */
   values?: FlashcardFormValues;
 };
+
+const NOT_OWNED: StudySetActionState = {
+  error: "Study set not found or you do not own it.",
+  message: null,
+};
+
+function revalidateStudySets() {
+  revalidatePath("/dashboard");
+  revalidatePath("/(site)/edit/[set]", "page");
+}
 
 function flashcardError(
   error: string,
@@ -110,11 +119,10 @@ export async function updateStudySetAction(
   );
 
   if (!updatedSet) {
-    return { error: "Study set not found or you do not own it.", message: null };
+    return NOT_OWNED;
   }
 
-  revalidatePath("/dashboard");
-  revalidatePath(EDITOR_ROUTE, "page");
+  revalidateStudySets();
   return { error: null, message: "Saved." };
 }
 
@@ -138,7 +146,7 @@ export async function createFlashcardAction(
     .select("id")
     .first();
   if (!studySet) {
-    return { error: "Study set not found or you do not own it.", message: null };
+    return NOT_OWNED;
   }
 
   try {
@@ -162,8 +170,7 @@ export async function createFlashcardAction(
     throw error;
   }
 
-  revalidatePath("/dashboard");
-  revalidatePath(EDITOR_ROUTE, "page");
+  revalidateStudySets();
   return { error: null, message: "Added." };
 }
 
@@ -190,7 +197,7 @@ export async function importContentAction(
     .select("id")
     .first();
   if (!studySet) {
-    return { error: "Study set not found or you do not own it.", message: null };
+    return NOT_OWNED;
   }
 
   const content = parseContentCsv(decodeCsv(await file.arrayBuffer()));
@@ -235,14 +242,13 @@ export async function importContentAction(
     };
   }
 
-  revalidatePath("/dashboard");
-  revalidatePath(EDITOR_ROUTE, "page");
-  const imported = `Imported ${newItems.length} ${newItems.length === 1 ? "item" : "items"}`;
+  revalidateStudySets();
+  const imported = `Imported ${newItems.length} ${countNoun(newItems.length, "item", "items")}`;
   const skippedParts = [
     duplicateCount > 0 &&
-      `${duplicateCount} ${duplicateCount === 1 ? "duplicate" : "duplicates"}`,
+      `${duplicateCount} ${countNoun(duplicateCount, "duplicate", "duplicates")}`,
     skipped.length > 0 &&
-      `${skipped.length} ${skipped.length === 1 ? "row" : "rows"} with errors`,
+      `${skipped.length} ${countNoun(skipped.length, "row", "rows")} with errors`,
   ].filter(Boolean);
   return {
     error: null,
@@ -265,7 +271,7 @@ export async function wipeContentAction(
       ? null
       : await ownedStudySetQuery(user.id, id).select("id").first();
   if (!studySet) {
-    return { error: "Study set not found or you do not own it.", message: null };
+    return NOT_OWNED;
   }
 
   const deleted = await db.transaction(async (tx) => {
@@ -283,11 +289,10 @@ export async function wipeContentAction(
     deleted.flatMap(({ images }) => images.map(({ fileKey }) => fileKey)),
   );
 
-  revalidatePath("/dashboard");
-  revalidatePath(EDITOR_ROUTE, "page");
+  revalidateStudySets();
   return {
     error: null,
-    message: `Deleted ${deleted.length} ${deleted.length === 1 ? "item" : "items"}.`,
+    message: `Deleted ${deleted.length} ${countNoun(deleted.length, "item", "items")}.`,
   };
 }
 
@@ -332,7 +337,7 @@ export async function deleteStudySetAction(
           return images.map(({ fileKey }) => fileKey);
         });
   if (fileKeys === null) {
-    return { error: "Study set not found or you do not own it.", message: null };
+    return NOT_OWNED;
   }
   await removeImages(fileKeys);
 
@@ -381,8 +386,7 @@ export async function updateFlashcardAction(
     }
     await removeImages(images.map(({ fileKey }) => fileKey));
 
-    revalidatePath("/dashboard");
-    revalidatePath(EDITOR_ROUTE, "page");
+    revalidateStudySets();
     return { error: null, message: "Deleted." };
   }
 
@@ -413,7 +417,6 @@ export async function updateFlashcardAction(
     throw error;
   }
 
-  revalidatePath("/dashboard");
-  revalidatePath(EDITOR_ROUTE, "page");
+  revalidateStudySets();
   return { error: null, message: "Saved." };
 }

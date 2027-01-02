@@ -6,7 +6,7 @@ import type { ProcessedImage } from "./process-image";
 // The only module that knows where image files are. To move them to an object
 // store, replace the three functions exported below.
 
-export type ImageSize = "full" | "thumb";
+type ImageSize = "full" | "thumb";
 
 const FILE_KEY_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 

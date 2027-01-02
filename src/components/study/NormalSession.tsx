@@ -8,7 +8,6 @@ import {
   startRoundAction,
   type NormalSessionResult,
 } from "@/app/actions/normal-session";
-import { countNoun } from "@/components/dashboard/countNoun";
 import { BackToDashboardLink } from "@/components/study/BackToDashboardLink";
 import { FlashcardRound } from "@/components/study/FlashcardRound";
 import { QuizRound } from "@/components/study/QuizRound";
@@ -24,6 +23,7 @@ import type {
 import { Alert } from "@/components/ui/Alert";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { useStudyShortcuts } from "@/hooks/useStudyShortcuts";
+import { countNoun } from "@/lib/countNoun";
 import type { Play } from "@/lib/study/games";
 
 const CLOSED_MESSAGES: Record<

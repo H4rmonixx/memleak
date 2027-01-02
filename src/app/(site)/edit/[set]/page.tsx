@@ -1,10 +1,10 @@
 import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { DeleteStudySetButton } from "@/components/dashboard/DeleteStudySetButton";
-import { StudySetEditor } from "@/components/dashboard/StudySetEditor";
-import { StudySetEditorSkeleton } from "@/components/dashboard/StudySetEditorSkeleton";
+import { DeleteStudySetButton } from "@/components/editor/DeleteStudySetButton";
+import { StudySetEditor } from "@/components/editor/StudySetEditor";
+import { StudySetEditorSkeleton } from "@/components/editor/StudySetEditorSkeleton";
 import { IllustratedMain } from "@/components/IllustratedMain";
+import { PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { formatMegabytes } from "@/lib/images/image-limits";
@@ -20,31 +20,24 @@ export default function EditStudySetPage({
 }) {
   return (
     <IllustratedMain>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-        <div className="min-w-0">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
-            Set editor
-          </h1>
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Dashboard", href: "/dashboard" },
-              {
-                label: (
-                  <Suspense fallback={<Skeleton className="h-4 w-28" />}>
-                    <StudySetTitle params={params} />
-                  </Suspense>
-                ),
-              },
-              { label: "Editor" },
-            ]}
-            className="mt-2"
-          />
-        </div>
-        <Suspense fallback={<Skeleton className="h-10 w-32" />}>
-          <DeleteButton params={params} />
-        </Suspense>
-      </div>
+      <PageHeader
+        title="Set editor"
+        breadcrumbs={[
+          {
+            label: (
+              <Suspense fallback={<Skeleton className="h-4 w-28" />}>
+                <StudySetTitle params={params} />
+              </Suspense>
+            ),
+          },
+          { label: "Editor" },
+        ]}
+        actions={
+          <Suspense fallback={<Skeleton className="h-10 w-32" />}>
+            <DeleteButton params={params} />
+          </Suspense>
+        }
+      />
       <Suspense fallback={<StudySetEditorSkeleton />}>
         <EditStudySetContent params={params} />
       </Suspense>

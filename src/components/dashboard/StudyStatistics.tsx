@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { countNoun } from "@/components/dashboard/countNoun";
 import type { StudySetStatistics } from "@/components/dashboard/types";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { EmptyNote } from "@/components/ui/EmptyNote";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { countNoun } from "@/lib/countNoun";
 import { GAMES } from "@/lib/study/games";
 
 /** The user's results in a set: every game and the hardest items. */
@@ -75,9 +76,9 @@ export function StudyStatistics({
   const { games, hardItems } = statistics;
   if (games.length === 0) {
     return (
-      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+      <EmptyNote>
         No answers yet. Play a session to see how you are doing.
-      </p>
+      </EmptyNote>
     );
   }
 

@@ -3,7 +3,7 @@ import { Worker } from "node:worker_threads";
 
 const DECODE_TIMEOUT_MS = 30_000;
 
-export type RawImage = {
+type RawImage = {
   width: number;
   height: number;
   data: Uint8ClampedArray;

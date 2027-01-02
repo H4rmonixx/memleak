@@ -188,7 +188,6 @@ async function loadDetails(
           description: studySet.description,
           isPublic: studySet.isPublic,
           ownership: isOwned ? "owned" : share ? "shared" : "public",
-          sharedBy: !isOwned && share ? ownerName : null,
           creatorName: isOwned ? null : ownerName,
           permission: share?.permission ?? null,
           isPinned: studySet.pins > 0,
@@ -223,7 +222,6 @@ export async function loadStudySetPage(
       ? studySets.map((studySet) => ({
           ...studySet,
           ownership: "public",
-          sharedBy: null,
           permission: null,
         }))
       : studySets,

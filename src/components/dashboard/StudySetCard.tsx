@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Globe2, LockKeyhole } from "lucide-react";
-import { countNoun } from "@/components/dashboard/countNoun";
+import { studySetOrigin } from "@/components/dashboard/studySetOrigin";
 import type { DashboardStudySet } from "@/components/dashboard/types";
+import { countNoun } from "@/lib/countNoun";
 
 export function StudySetCard({
   studySet,
@@ -16,6 +17,8 @@ export function StudySetCard({
   action?: ReactNode;
   layout?: "grid" | "list";
 }) {
+  const origin = studySetOrigin(studySet);
+
   return (
     <article
       className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md ${
@@ -47,16 +50,8 @@ export function StudySetCard({
             />
           )}
         </div>
-        {(studySet.ownership === "shared" ||
-          studySet.ownership === "public") && (
-          <p className="mt-1 text-xs font-medium text-violet-700">
-            {studySet.ownership === "public" ? "Author: " : "Shared by: "}
-            {studySet.creatorName || "User"}
-            {studySet.ownership === "shared" &&
-            studySet.permission === "read"
-              ? " · read-only"
-              : ""}
-          </p>
+        {origin && (
+          <p className="mt-1 text-xs font-medium text-violet-700">{origin}</p>
         )}
         <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">
           {studySet.description || "No description provided."}

@@ -10,13 +10,13 @@ import {
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { LogoTile } from "@/components/LogoTile";
 import { SearchInput } from "@/components/SearchInput";
-import { countNoun } from "@/components/dashboard/countNoun";
 import type {
   DashboardFriend,
   DashboardStudySet,
 } from "@/components/dashboard/types";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { countNoun } from "@/lib/countNoun";
 
 const initialState: FriendActionState = { error: null, message: null };
 

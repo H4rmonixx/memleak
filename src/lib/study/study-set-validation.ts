@@ -1,7 +1,7 @@
 export const MAX_SET_TITLE_LENGTH = 120;
 export const MAX_SET_DESCRIPTION_LENGTH = 1000;
 export const MAX_FLASHCARD_SIDE_LENGTH = 500;
-export const MAX_EXTRA_ANSWERS = 10;
+const MAX_EXTRA_ANSWERS = 10;
 export const MAX_EXPLANATION_LENGTH = 1000;
 
 type Parsed<Value> =

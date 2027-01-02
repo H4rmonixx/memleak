@@ -7,9 +7,9 @@ import {
   type StudySetActionState,
 } from "@/app/actions/study-sets";
 import { ConfirmationModal } from "@/components/ConfirmationModal";
-import { countNoun } from "@/components/dashboard/countNoun";
 import { Button } from "@/components/ui/Button";
 import { actionFailure } from "@/lib/actionFailure";
+import { countNoun } from "@/lib/countNoun";
 
 /** Deletes all items of the set, after asking. */
 export function WipeContentButton({

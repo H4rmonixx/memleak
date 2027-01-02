@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { SearchInput } from "@/components/SearchInput";
-import { countNoun } from "@/components/dashboard/countNoun";
 import { FlashcardThumbnail } from "@/components/dashboard/FlashcardThumbnail";
 import type { FlashcardWithImages } from "@/components/dashboard/types";
 import { Alert } from "@/components/ui/Alert";
+import { EmptyNote } from "@/components/ui/EmptyNote";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { countNoun } from "@/lib/countNoun";
 
 const MAX_SKELETON_ROWS = 6;
 
@@ -69,9 +70,9 @@ export function FlashcardPreview({
       ) : flashcards === null ? (
         <FlashcardListSkeleton cardCount={flashcardCount} />
       ) : flashcards.length === 0 ? (
-        <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+        <EmptyNote>
           This study set does not contain any flashcards yet.
-        </p>
+        </EmptyNote>
       ) : (
         <>
           <SearchInput
@@ -153,9 +154,9 @@ function FlashcardList({
             </div>
           ))
         ) : (
-          <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+          <EmptyNote>
             No flashcards match your search.
-          </p>
+          </EmptyNote>
         )}
       </div>
     </>

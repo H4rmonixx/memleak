@@ -15,29 +15,32 @@ export type FriendActionState = {
   message: string | null;
 };
 
-const initialState: FriendActionState = { error: null, message: null };
+/** The own set and the friend chosen in a sharing form. */
+async function findShareTarget(userId: number, formData: FormData) {
+  const studySetId = parseDatabaseId(formData.get("studySetId"));
+  const friendId = parseDatabaseId(formData.get("friendId"));
+  if (studySetId === null || friendId === null) {
+    return { error: "Invalid study set or friend." };
+  }
+
+  const ownedSet = await ownedStudySetQuery(userId, studySetId)
+    .select("id")
+    .first();
+  return ownedSet
+    ? { error: null, studySetId, friendId }
+    : { error: "Study set not found or you do not own it." };
+}
 
 export async function shareStudySetAction(
   _previousState: FriendActionState,
   formData: FormData,
 ): Promise<FriendActionState> {
   const user = await requireCurrentUser();
-  const studySetId = parseDatabaseId(formData.get("studySetId"));
-  const friendId = parseDatabaseId(formData.get("friendId"));
-
-  if (studySetId === null || friendId === null) {
-    return { error: "Invalid study set or friend.", message: null };
+  const target = await findShareTarget(user.id, formData);
+  if (target.error !== null) {
+    return { error: target.error, message: null };
   }
-
-  const ownedSet = await ownedStudySetQuery(user.id, studySetId)
-    .select("id")
-    .first();
-  if (!ownedSet) {
-    return {
-      error: "Study set not found or you do not own it.",
-      message: null,
-    };
-  }
+  const { studySetId, friendId } = target;
 
   if (user.id === friendId) {
     return { error: "You cannot share a study set with yourself.", message: null };
@@ -90,22 +93,11 @@ export async function stopSharingStudySetAction(
   formData: FormData,
 ): Promise<FriendActionState> {
   const user = await requireCurrentUser();
-  const studySetId = parseDatabaseId(formData.get("studySetId"));
-  const friendId = parseDatabaseId(formData.get("friendId"));
-
-  if (studySetId === null || friendId === null) {
-    return { error: "Invalid study set or friend.", message: null };
+  const target = await findShareTarget(user.id, formData);
+  if (target.error !== null) {
+    return { error: target.error, message: null };
   }
-
-  const ownedSet = await ownedStudySetQuery(user.id, studySetId)
-    .select("id")
-    .first();
-  if (!ownedSet) {
-    return {
-      error: "Study set not found or you do not own it.",
-      message: null,
-    };
-  }
+  const { studySetId, friendId } = target;
 
   await db.orm.public.StudySetShare
     .where({ studySetId, userId: friendId })
@@ -133,5 +125,5 @@ export async function removeFriendshipAction(
 
   revalidatePath("/dashboard");
   revalidatePath("/colleagues");
-  return { ...initialState, message: "Friendship removed." };
+  return { error: null, message: "Friendship removed." };
 }

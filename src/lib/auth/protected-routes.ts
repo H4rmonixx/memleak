@@ -1,5 +1,5 @@
 // Add protected page prefixes here; protected pages must still verify the session server-side.
-export const PROTECTED_ROUTE_PREFIXES = [
+const PROTECTED_ROUTE_PREFIXES = [
   "/dashboard",
   "/edit",
   "/study",

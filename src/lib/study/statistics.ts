@@ -10,7 +10,7 @@ export type AnswerCount = {
 
 export type GameStatistics = { game: Game; answers: number; correct: number };
 
-export type HardItem = { flashcardId: number; answers: number; wrong: number };
+type HardItem = { flashcardId: number; answers: number; wrong: number };
 
 const MAX_HARD_ITEMS = 5;
 

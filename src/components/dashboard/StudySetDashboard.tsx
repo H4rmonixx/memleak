@@ -11,11 +11,11 @@ import { StudySetPreviewModal } from "@/components/dashboard/StudySetPreviewModa
 import { StudySetCollectionTabs } from "@/components/dashboard/StudySetCollectionTabs";
 import { useOpenStudySet } from "@/components/dashboard/useOpenStudySet";
 import type { StudySetPage } from "@/components/dashboard/useStudySetPage";
-import { countNoun } from "@/components/dashboard/countNoun";
 import type {
   DashboardFriend,
   DashboardStudySet,
 } from "@/components/dashboard/types";
+import { countNoun } from "@/lib/countNoun";
 import { sessionPath } from "@/lib/links";
 import type { FsrsSessionSettings } from "@/lib/study/fsrs-settings";
 

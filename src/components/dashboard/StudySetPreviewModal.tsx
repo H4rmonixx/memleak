@@ -4,6 +4,7 @@ import { Pencil, Share2 } from "lucide-react";
 import Link from "next/link";
 import { FlashcardPreview } from "@/components/dashboard/FlashcardPreview";
 import { StudySessionsSection } from "@/components/dashboard/StudySessionsSection";
+import { studySetOrigin } from "@/components/dashboard/studySetOrigin";
 import type {
   DashboardStudySession,
   DashboardStudySet,
@@ -80,14 +81,7 @@ export function StudySetPreviewModal({
 }
 
 function StudySetSummary({ studySet }: { studySet: DashboardStudySet }) {
-  const origin =
-    studySet.ownership === "shared"
-      ? `Shared by: ${studySet.sharedBy || "User"}${
-          studySet.permission === "read" ? " · read-only" : ""
-        }`
-      : studySet.ownership === "public"
-        ? `Author: ${studySet.creatorName || "User"}`
-        : null;
+  const origin = studySetOrigin(studySet);
 
   return (
     <p className="line-clamp-2 text-xs">

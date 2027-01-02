@@ -9,7 +9,7 @@ import {
 import { ChevronDown } from "lucide-react";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 
-export type SelectOption<Value extends string> = {
+type SelectOption<Value extends string> = {
   value: Value;
   label: string;
   disabled?: boolean;

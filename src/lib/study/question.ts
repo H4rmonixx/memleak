@@ -3,7 +3,7 @@ import { shuffle } from "@/lib/study/normal-session";
 import { seededRandom } from "@/lib/study/random";
 import { normalizeAnswer } from "@/lib/study/typed-answer";
 
-export const MAX_CHOICES = 4;
+const MAX_CHOICES = 4;
 
 type SetItem = { id: number; front: string; back: string };
 

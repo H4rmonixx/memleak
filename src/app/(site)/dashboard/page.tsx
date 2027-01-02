@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { and } from "@prisma/orm-postgres/orm-client";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { StudySetDashboard } from "@/components/dashboard/StudySetDashboard";
 import { IllustratedMain } from "@/components/IllustratedMain";
+import { PageHeader } from "@/components/PageHeader";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { listFriends } from "@/lib/friends/friendships";
 import { DEFAULT_FSRS_SESSION_SETTINGS } from "@/lib/study/fsrs-settings";
@@ -13,18 +13,7 @@ import { db } from "@/prisma/db";
 export default function DashboardPage() {
   return (
     <IllustratedMain picture="dashboard">
-      <div className="mb-6 sm:mb-8">
-        <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
-          Dashboard
-        </h1>
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Dashboard" },
-          ]}
-          className="mt-2"
-        />
-      </div>
+      <PageHeader title="Dashboard" />
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent />
       </Suspense>
@@ -68,22 +57,11 @@ async function DashboardContent() {
       .first(),
   ]);
 
-  const fsrsDefaults = defaultStudyPreset
-    ? {
-        desiredRetention: defaultStudyPreset.desiredRetention,
-        learningStepsSeconds: defaultStudyPreset.learningStepsSeconds,
-        relearningStepsSeconds: defaultStudyPreset.relearningStepsSeconds,
-        maximumIntervalDays: defaultStudyPreset.maximumIntervalDays,
-        newCardsPerDay: defaultStudyPreset.newCardsPerDay,
-        maximumReviewsPerDay: defaultStudyPreset.maximumReviewsPerDay,
-      }
-    : DEFAULT_FSRS_SESSION_SETTINGS;
-
   return (
     <StudySetDashboard
       ownedPage={ownedPage}
       friends={friends}
-      fsrsDefaults={fsrsDefaults}
+      fsrsDefaults={defaultStudyPreset ?? DEFAULT_FSRS_SESSION_SETTINGS}
       completedSessionCount={completedSessions.count}
       activeSessionCount={activeSessions.count}
     />
